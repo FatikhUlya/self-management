@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { isGoogleCalendarConfigured } from '@/lib/google-calendar';
 import { DateStamp } from '@/components/ui/DateStamp';
+import { BackupPanel } from '@/components/settings/BackupPanel';
 
 export default function SettingsPage() {
   const { 
@@ -18,16 +19,6 @@ export default function SettingsPage() {
   } = useLifeOS();
   const { locale, setLocale, t } = useI18n();
   const [copiedStatus, setCopiedStatus] = useState(false);
-
-  const handleExportData = () => {
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute('download', `lifeos_backup_${state.selectedDate || new Date().toISOString().split('T')[0]}.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-  };
 
   const handleCopyDiagnostics = () => {
     const diagnostics = {
@@ -75,14 +66,6 @@ export default function SettingsPage() {
             onClick={handleCopyDiagnostics}
           >
             {copiedStatus ? 'Diagnostik Tersalin' : 'Salin Diagnostik'}
-          </Button>
-          <Button 
-            variant="primary" 
-            size="sm" 
-            icon="plus" 
-            onClick={handleExportData}
-          >
-            {t('settings_export')} JSON
           </Button>
         </div>
       </div>
@@ -328,54 +311,7 @@ export default function SettingsPage() {
         </div>
       </Surface>
 
-      {/* Data Administration & Statistics */}
-      <Surface className="p-6 space-y-4">
-        <div className="border-b border-border pb-3">
-          <h3 className="text-sm font-medium text-foreground ">
-            Manajemen Data & Cadangan
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Statistik repositori lokal dan ekspor berkas JSON lengkap
-          </p>
-        </div>
-
-        {/* Database counter grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="p-3 rounded-lg bg-muted/20 border border-border">
-            <span className="text-lg font-medium text-foreground block">{state.tasks.length}</span>
-            <span className="text-xs text-muted-foreground font-medium ">Tasks</span>
-          </div>
-          <div className="p-3 rounded-lg bg-muted/20 border border-border">
-            <span className="text-lg font-medium text-foreground block">{state.projects.length}</span>
-            <span className="text-xs text-muted-foreground font-medium ">Projects</span>
-          </div>
-          <div className="p-3 rounded-lg bg-muted/20 border border-border">
-            <span className="text-lg font-medium text-foreground block">{state.habits.length}</span>
-            <span className="text-xs text-muted-foreground font-medium ">Habits</span>
-          </div>
-          <div className="p-3 rounded-lg bg-muted/20 border border-border">
-            <span className="text-lg font-medium text-foreground block">{state.journals.length}</span>
-            <span className="text-xs text-muted-foreground font-medium ">Journals</span>
-          </div>
-        </div>
-
-        <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 bg-muted/10 p-4 rounded-xl border border-border">
-          <div>
-            <h4 className="text-xs font-medium text-foreground">Ekspor Salinan Cadangan (JSON)</h4>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Unduh seluruh snapshot data Life OS Anda ke dalam file JSON terenkode aman.
-            </p>
-          </div>
-          <Button 
-            variant="secondary" 
-            icon="plus" 
-            onClick={handleExportData}
-            className="shrink-0 w-full sm:w-auto"
-          >
-            {t('settings_export')} JSON
-          </Button>
-        </div>
-      </Surface>
+      <BackupPanel />
     </div>
   );
 }
