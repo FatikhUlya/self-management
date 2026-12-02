@@ -610,6 +610,7 @@ interface LifeOSContextProps {
  updateLearningSessionNotes: (id: string, cues: string, notes: string, summary: string) => Promise<void>;
  addDictionaryEntry: (entry: Omit<DictionaryEntry, 'id' | 'createdAt'>) => Promise<void>;
  deleteDictionaryEntry: (id: string) => Promise<void>;
+ swapDictionaryEntry: (id: string) => Promise<void>;
 
  // Learning Paths
  addLearningSubject: (title: string, description?: string) => Promise<void>;
@@ -2235,6 +2236,34 @@ export function LifeOSProvider({ children }: { children: ReactNode }) {
  });
  }, [isDbConnected, updateStateAndPersist]);
 
+ // Swap the Indonesian word and its translation (fixes entries saved in reverse).
+ const swapDictionaryEntry = useCallback(async (id: string) => {
+ const entry = state.dictionary.find(item => item.id === id);
+ if (!entry) return;
+ const swapped = { indonesian: entry.translation, translation: entry.indonesian };
+
+ let savedToDb = false;
+ if (isDbConnected) {
+ const { error } = await supabase.from('dictionary').update(swapped).eq('id', id);
+ if (!error) {
+ savedToDb = true;
+ } else {
+ console.warn('[LifeOS] Failed to update dictionary in Supabase, saving locally:', error);
+ }
+ }
+
+ updateStateAndPersist(prev => {
+ const updatedDict = prev.dictionary.map(item => (item.id === id ? { ...item, ...swapped } : item));
+ if (!savedToDb) {
+ localStorage.setItem('lifeos_dictionary', JSON.stringify(updatedDict));
+ }
+ return {
+ ...prev,
+ dictionary: updatedDict
+ };
+ });
+ }, [state.dictionary, isDbConnected, updateStateAndPersist]);
+
  // =========================================================================
  // HEALTH & FITNESS MODULE
  // =========================================================================
@@ -3597,6 +3626,7 @@ export function LifeOSProvider({ children }: { children: ReactNode }) {
  updateLearningSessionNotes,
  addDictionaryEntry,
  deleteDictionaryEntry,
+ swapDictionaryEntry,
  updateHealthProfile,
  saveWeightLog,
  deleteWeightLog,
