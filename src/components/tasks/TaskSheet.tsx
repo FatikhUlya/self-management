@@ -12,6 +12,9 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { NumberInput } from '@/components/ui/NumberInput';
 import { DatePicker, TimeInput } from '@/components/ui/DatePicker';
 import { Icon } from '@/components/ui/Icon';
+import { Switch } from '@/components/ui/Checkbox';
+import { isGoogleCalendarConfigured } from '@/lib/google/calendar';
+import { useGoogleStatus } from '@/lib/google/useGoogle';
 import { useT } from '@/lib/i18n/context';
 import { useTable } from '@/lib/data/store';
 import type { NewItem } from '@/lib/data/store';
@@ -52,6 +55,7 @@ interface FormState {
   energy_requirement: string;
   context: string;
   work_category: string;
+  google_sync: boolean;
 }
 
 function initialState(task: Task | null | undefined, defaults: TaskDefaults | undefined): FormState {
@@ -74,6 +78,7 @@ function initialState(task: Task | null | undefined, defaults: TaskDefaults | un
     energy_requirement: taskEnergy(task?.energy_requirement ?? null) ?? '',
     context: task?.context ?? '',
     work_category: task?.work_category ?? '',
+    google_sync: Boolean(task?.google_sync),
   };
 }
 
@@ -89,6 +94,7 @@ export function TaskSheet({ open, onClose, task, defaults, onSaved }: TaskSheetP
   const [titleError, setTitleError] = useState<string | null>(null);
   const [timeError, setTimeError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const googleStatus = useGoogleStatus();
 
   // Fresh form each time the sheet opens.
   useEffect(() => {
@@ -147,6 +153,7 @@ export function TaskSheet({ open, onClose, task, defaults, onSaved }: TaskSheetP
       energy_requirement: form.energy_requirement || null,
       context: form.context || null,
       work_category: form.work_category || null,
+      google_sync: form.google_sync,
     };
     if (task) {
       const wasDone = task.status === 'done';
@@ -227,6 +234,15 @@ export function TaskSheet({ open, onClose, task, defaults, onSaved }: TaskSheetP
               <TimeInput value={form.end_time} onValueChange={(v) => set('end_time', v)} disabled={!form.start_time} />
             </Field>
           </div>
+        )}
+        {form.due && isGoogleCalendarConfigured() && (
+          <Switch
+            checked={form.google_sync && Boolean(form.start_time)}
+            onCheckedChange={(v) => set('google_sync', v)}
+            disabled={!form.start_time}
+            label={t('gcal_sync_switch')}
+            description={!form.start_time ? t('gcal_sync_task_hint') : googleStatus === 'connected' ? undefined : t('gcal_sync_off_hint')}
+          />
         )}
 
         <Field label={t('task_priority')}>

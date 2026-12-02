@@ -13,6 +13,8 @@ import { todayISO } from '@/lib/date';
 import { useTableActions } from '@/lib/data/useTableActions';
 import { eventsStore, eventSchema, type CalendarEvent } from '@/lib/data/tables/events';
 import type { TranslationKey } from '@/lib/i18n/id';
+import { isGoogleCalendarConfigured } from '@/lib/google/calendar';
+import { useGoogleStatus } from '@/lib/google/useGoogle';
 
 interface EventSheetProps {
   open: boolean;
@@ -27,9 +29,10 @@ function nextHour(): string {
   const h = Math.min(new Date().getHours() + 1, 23);
   return `${String(h).padStart(2, '0')}:00`;
 }
+/** One hour later, or empty when that would pass midnight (end time is optional). */
 function plusHour(time: string): string {
   const [h, m] = time.split(':').map(Number);
-  return `${String(Math.min(h + 1, 23)).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  return h >= 23 ? '' : `${String(h + 1).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
 export function EventSheet({ open, onClose, event, date }: EventSheetProps) {
@@ -42,6 +45,8 @@ export function EventSheet({ open, onClose, event, date }: EventSheetProps) {
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [notes, setNotes] = useState('');
+  const [googleSync, setGoogleSync] = useState(false);
+  const googleStatus = useGoogleStatus();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
@@ -55,6 +60,7 @@ export function EventSheet({ open, onClose, event, date }: EventSheetProps) {
     setStartTime(s);
     setEndTime(event ? event.end_time?.slice(0, 5) ?? '' : plusHour(s));
     setNotes(event?.notes ?? '');
+    setGoogleSync(Boolean(event?.google_sync));
     setErrors({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, event?.id]);
@@ -69,6 +75,7 @@ export function EventSheet({ open, onClose, event, date }: EventSheetProps) {
       start_time: allDay ? null : startTime || null,
       end_time: allDay ? null : endTime || null,
       notes: notes.trim() || null,
+      google_sync: googleSync,
     };
     const check = eventSchema.safeParse(values);
     if (!check.success) {
@@ -143,6 +150,14 @@ export function EventSheet({ open, onClose, event, date }: EventSheetProps) {
         <Field label={t('event_notes')} hint={t('ui_optional')}>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
         </Field>
+        {isGoogleCalendarConfigured() && (
+          <Switch
+            checked={googleSync}
+            onCheckedChange={setGoogleSync}
+            label={t('gcal_sync_switch')}
+            description={googleStatus === 'connected' ? undefined : t('gcal_sync_off_hint')}
+          />
+        )}
       </div>
     </Sheet>
   );

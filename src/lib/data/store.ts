@@ -33,6 +33,12 @@ export interface PendingRemoval {
   commit(): Promise<void>;
 }
 
+/** A write that reached the database (used by Google Calendar sync). */
+export type WriteEvent<N extends TableName> =
+  | { op: 'add'; item: Item<N> }
+  | { op: 'update'; item: Item<N>; prev: Item<N>; patch: Patch<N> }
+  | { op: 'remove'; prev: Item<N> };
+
 export interface TableStore<N extends TableName> {
   readonly table: N;
   subscribe(fn: () => void): () => void;
@@ -44,6 +50,10 @@ export interface TableStore<N extends TableName> {
   remove(id: string): Promise<void>;
   /** Hides the item now; it is deleted on commit() or restored on undo(). */
   removeLater(id: string): PendingRemoval;
+  /** Current item by id, if loaded. */
+  get(id: string): Item<N> | undefined;
+  /** Called after each successful write. */
+  onWrite(fn: (event: WriteEvent<N>) => void): () => void;
 }
 
 const EMPTY: TableState<never> = { status: 'idle', items: [], error: null };
@@ -58,6 +68,8 @@ export function createTableStore<N extends TableName>(table: N, options: StoreOp
   let all: T[] = [];
   const hidden = new Set<string>();
   const listeners = new Set<() => void>();
+  const writeListeners = new Set<(event: WriteEvent<N>) => void>();
+  const wrote = (event: WriteEvent<N>) => writeListeners.forEach((fn) => fn(event));
   let loading: Promise<void> | null = null;
   let generation = 0;
 
@@ -132,6 +144,7 @@ export function createTableStore<N extends TableName>(table: N, options: StoreOp
         const saved = await adapterFor(session()).insert(table, item as unknown as DbRow);
         const fresh = strip(saved);
         setItems(all.map((i) => (i.id === fresh.id ? fresh : i)));
+        wrote({ op: 'add', item: fresh });
         return fresh;
       } catch (e) {
         setItems(all.filter((i) => i.id !== item.id));
@@ -147,6 +160,7 @@ export function createTableStore<N extends TableName>(table: N, options: StoreOp
       setItems(all.map((i) => (i.id === id ? next : i)));
       try {
         await adapterFor(session()).update(table, id, patch as Record<string, unknown>);
+        wrote({ op: 'update', item: next, prev, patch });
       } catch (e) {
         // Roll back only if nothing else changed the row meanwhile.
         setItems(all.map((i) => (i === next ? prev : i)));
@@ -161,12 +175,19 @@ export function createTableStore<N extends TableName>(table: N, options: StoreOp
       setItems(all.filter((i) => i.id !== id));
       try {
         await adapterFor(session()).remove(table, id);
+        wrote({ op: 'remove', prev });
       } catch (e) {
         const restored = [...all];
         restored.splice(Math.min(index, restored.length), 0, prev);
         setItems(restored);
         throw toDataError(e);
       }
+    },
+
+    get: (id) => all.find((i) => i.id === id),
+    onWrite(fn) {
+      writeListeners.add(fn);
+      return () => writeListeners.delete(fn);
     },
 
     removeLater(id) {

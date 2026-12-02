@@ -7,7 +7,8 @@ import { Surface } from '@/components/ui/Surface';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
-import { isGoogleCalendarConfigured } from '@/lib/google-calendar';
+import { isGoogleCalendarConfigured } from '@/lib/google/calendar';
+import { GoogleConnectCard } from '@/components/google/GoogleConnect';
 import { DateStamp } from '@/components/ui/DateStamp';
 import { BackupPanel } from '@/components/settings/BackupPanel';
 
@@ -291,22 +292,8 @@ export default function SettingsPage() {
             </Badge>
           </div>
 
-          {/* Google Calendar status */}
-          <div className="p-4 rounded-xl bg-card border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 mt-0.5 shrink-0">
-                <Icon name="calendar" size={18} />
-              </div>
-              <div>
-                <strong className="text-sm font-medium text-foreground block">Google Calendar API</strong>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Sinkronisasi jadwal dan time block 2 arah dengan Google Calendar.
-                </p>
-              </div>
-            </div>
-            <Badge tone={isGoogleCalendarConfigured() ? 'amber' : 'gray'}>
-              {isGoogleCalendarConfigured() ? t('settings_google_connected') : t('settings_google_disconnected')}
-            </Badge>
+          <div className="p-4 rounded-xl bg-card border border-border">
+            <GoogleConnectCard />
           </div>
         </div>
       </Surface>

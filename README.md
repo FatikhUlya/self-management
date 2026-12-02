@@ -49,9 +49,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGci...
 # Optional: AI review and food photo analysis (server-side only, never prefix with NEXT_PUBLIC_)
 GEMINI_API_KEY=
 
-# Optional: Google Calendar sync
+# Optional: Google Calendar (see docs/google-calendar-setup.md)
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=
-NEXT_PUBLIC_GOOGLE_API_KEY=
 ```
 
 `.env*` files are git-ignored. Never commit real keys.

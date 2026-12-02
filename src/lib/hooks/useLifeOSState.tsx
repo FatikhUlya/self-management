@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 import { supabase as supabaseClient, isSupabaseConfigured } from '@/lib/supabase/client';
-import { createCalendarEvent, deleteCalendarEvent } from '../google-calendar';
 import { todayISO, generateId, clamp } from '@/lib/utils';
 import type { Priority } from '@/lib/constants';
 
@@ -1511,25 +1510,6 @@ export function LifeOSProvider({ children }: { children: ReactNode }) {
  createdAt: new Date().toISOString()
  };
 
- // Auto-push event/task to Google Calendar if connected (only if it didn't come from GCal already)
- if (!newPlan.googleEventId && (item.kind === 'event' || item.kind === 'task') && typeof window !== 'undefined' && window.gapi?.client?.calendar) {
- try {
- const titlePrefix = item.kind === 'task' ? '[Tugas] ' : '';
- const gEventId = await createCalendarEvent({
- title: `${titlePrefix}${item.title}`,
- date: item.date,
- startTime: item.startTime || '09:00',
- endTime: item.endTime || '10:00',
- notes: item.notes
- });
- if (gEventId) {
- item.googleEventId = gEventId;
- }
- } catch (err) {
- console.error('[Google Calendar] Auto-push failed:', err);
- }
- }
-
  if (isDbConnected) {
  const { data: { user } } = await supabase.auth.getUser();
  if (user) {
@@ -1577,41 +1557,10 @@ export function LifeOSProvider({ children }: { children: ReactNode }) {
  }, [isDbConnected, updateStateAndPersist, checkError]);
 
  const deletePlan = useCallback(async (id: string) => {
- // Find plan to check for Google Calendar Event ID
- let googleEventIdToDelete = '';
- updateStateAndPersist(prev => {
- const plan = prev.nextDayPlans.find(p => p.id === id);
- if (plan?.googleEventId) {
- googleEventIdToDelete = plan.googleEventId;
- }
- return {
+ updateStateAndPersist(prev => ({
  ...prev,
  nextDayPlans: prev.nextDayPlans.filter(p => p.id !== id)
- };
- });
-
- // Always add to dismissed list so sync won't re-import this event
- if (googleEventIdToDelete && typeof window !== 'undefined') {
- try {
- const raw = localStorage.getItem('dismissed_gcal_ids') || '[]';
- const dismissed: string[] = JSON.parse(raw);
- if (!dismissed.includes(googleEventIdToDelete)) {
- dismissed.push(googleEventIdToDelete);
- // Keep list manageable — only store last 500 IDs
- if (dismissed.length > 500) dismissed.splice(0, dismissed.length - 500);
- localStorage.setItem('dismissed_gcal_ids', JSON.stringify(dismissed));
- }
- } catch { /* ignore parse errors */ }
- }
-
- // Try to delete from Google Calendar if available
- if (googleEventIdToDelete && typeof window !== 'undefined' && window.gapi?.client?.calendar) {
- try {
- await deleteCalendarEvent(googleEventIdToDelete);
- } catch (err) {
- console.error('[Google Calendar] Auto-delete failed:', err);
- }
- }
+ }));
 
  if (isDbConnected) {
  const { error } = await supabase.from('next_day_plans').delete().eq('id', id);
@@ -1672,24 +1621,6 @@ export function LifeOSProvider({ children }: { children: ReactNode }) {
  createdAt: new Date().toISOString()
  };
 
- // Auto-push deadline to Google Calendar if connected and due date exists
- if (item.due && typeof window !== 'undefined' && window.gapi?.client?.calendar) {
- try {
- const gEventId = await createCalendarEvent({
- title: `[Tugas] ${item.title}`,
- date: item.due,
- startTime: '09:00',
- endTime: '10:00',
- notes: `Prioritas: ${item.priority}\nStatus: ${item.status}\nDiintegrasikan dari Life OS Tasks.`
- });
- if (gEventId) {
- item.googleEventId = gEventId;
- }
- } catch (err) {
- console.error('[Google Calendar Task Sync] Auto-push failed:', err);
- }
- }
-
  if (isDbConnected) {
  const { data: { user } } = await supabase.auth.getUser();
  if (user) {
@@ -1749,25 +1680,10 @@ export function LifeOSProvider({ children }: { children: ReactNode }) {
  }, [isDbConnected, updateStateAndPersist, checkError]);
 
  const deleteTask = useCallback(async (id: string) => {
- let googleEventIdToDelete = '';
- updateStateAndPersist(prev => {
- const task = prev.tasks.find(t => t.id === id);
- if (task?.googleEventId) {
- googleEventIdToDelete = task.googleEventId;
- }
- return {
+ updateStateAndPersist(prev => ({
  ...prev,
  tasks: prev.tasks.filter(t => t.id !== id)
- };
- });
-
- if (googleEventIdToDelete && typeof window !== 'undefined' && window.gapi?.client?.calendar) {
- try {
- await deleteCalendarEvent(googleEventIdToDelete);
- } catch (err) {
- console.error('[Google Calendar Task Sync] Auto-delete failed:', err);
- }
- }
+ }));
 
  if (isDbConnected) {
  const { error } = await supabase.from('tasks').delete().eq('id', id);
