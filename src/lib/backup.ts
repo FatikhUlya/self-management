@@ -93,7 +93,6 @@ async function fetchAll(table: string, userId: string): Promise<Row[]> {
   const rows: Row[] = [];
   for (let from = 0; ; from += PAGE) {
     // Tables are dynamic here; the typed client only knows the generated subset.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let query = (supabase as any).from(table).select('*').order('id').range(from, from + PAGE - 1);
     if (table === 'users') query = query.eq('id', userId);
     const { data, error } = await query;
@@ -217,7 +216,6 @@ export async function restoreBackup(file: BackupFile): Promise<RestoreSummary> {
     if (table === 'users') rows = rows.filter((r) => r.id === userId);
     let done = 0;
     for (let i = 0; i < rows.length; i += CHUNK) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { error } = await (supabase as any).from(table).upsert(rows.slice(i, i + CHUNK), { onConflict: 'id' });
       if (error) {
         summary.failed[table] = error.message;
