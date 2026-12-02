@@ -3,7 +3,7 @@ import { Inter } from 'next/font/google';
 import '@/styles/tokens.css';
 import './globals.css';
 import { AppProviders } from '@/providers/AppProviders';
-import { ClientLayout } from '@/components/layout/ClientLayout';
+import { AppShell } from '@/components/layout/AppShell';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 
 const sansFont = Inter({
@@ -35,7 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="font-sans antialiased">
         <AppProviders>
-          <ClientLayout>{children}</ClientLayout>
+          <AppShell>{children}</AppShell>
         </AppProviders>
       </body>
     </html>

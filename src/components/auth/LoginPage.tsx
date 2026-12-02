@@ -1,6 +1,6 @@
 'use client';
 
-import { Logo } from '@/components/layout/Sidebar';
+import { Logo } from '@/components/layout/Logo';
 import React, { useState } from 'react';
 
 interface LoginPageProps {

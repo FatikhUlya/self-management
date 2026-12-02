@@ -145,7 +145,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-live="polite"
         className={cn(
           'pointer-events-none fixed z-toast flex flex-col items-center gap-2 px-4',
-          'inset-x-0 bottom-[calc(var(--bottom-nav-h)+16px+env(safe-area-inset-bottom))]',
+          'inset-x-0 bottom-[calc(var(--bottom-nav-h)+88px+env(safe-area-inset-bottom))]',
           'md:inset-x-auto md:right-6 md:bottom-6 md:items-end',
         )}
       >

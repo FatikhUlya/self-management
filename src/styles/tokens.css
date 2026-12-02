@@ -45,7 +45,7 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
   --sidebar-w: 240px;
-  --rail-w: 72px;
+  --rail-w: 84px;
   --bottom-nav-h: 64px;
   --content-max: 1120px;
 }

@@ -1,12 +1,14 @@
-﻿'use client';
+'use client';
 
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import React, { useState } from 'react';
+import { todayISO } from '@/lib/date';
 import { useLifeOS } from '@/lib/hooks/useLifeOSState';
 import { useI18n } from '@/lib/i18n/context';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
+import type { QuickAddFormProps } from '@/components/quick-add/registry';
 
 const EXPENSE_CATEGORIES = [
  'Makanan & Minuman',
@@ -50,8 +52,8 @@ const getCategoryLabel = (cat: string, locale: string) => {
  return labels[cat] || cat;
 };
 
-export function QuickAddTransaction() {
- const [isOpen, setIsOpen] = useState(false);
+export function QuickAddTransaction({ open: isOpen, onClose }: QuickAddFormProps) {
+ const setIsOpen = (next: boolean) => { if (!next) onClose(); };
  const { addTransaction, state } = useLifeOS();
  const { t, locale } = useI18n();
  const [title, setTitle] = useState('');
@@ -74,7 +76,7 @@ export function QuickAddTransaction() {
  category,
  account: account,
  notes: '',
- date: new Date().toISOString().split('T')[0],
+ date: todayISO(),
  isRecurring: false,
  recurringInterval: 'none'
  });
@@ -88,14 +90,6 @@ export function QuickAddTransaction() {
 
  return (
  <>
- <button
- onClick={() => setIsOpen(true)}
- className="fixed right-4 bottom-[calc(var(--mobile-nav-h)+env(safe-area-inset-bottom)+4px)] md:bottom-8 md:right-8 w-14 h-14 md:w-12 md:h-12 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-float hover:opacity-90 active:scale-[0.97] transition-[opacity,transform] z-30"
- aria-label="Catat transaksi cepat" title="Catat transaksi"
- >
- <Icon name="plus" size={20} />
- </button>
-
  <Modal
  isOpen={isOpen}
  onClose={() => setIsOpen(false)}

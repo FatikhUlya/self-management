@@ -1,8 +1,18 @@
 // ─── Life OS Utility Functions ───
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 
-/** Merge Tailwind classes with clsx — shadcn/ui standard */
+// Teach tailwind-merge the custom type scale (tailwind.config.ts), otherwise
+// text-caption and text-fg look like two colors and one is dropped.
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      "font-size": [{ text: ["caption", "title-sm", "title", "h1", "h1-lg", "figure"] }],
+    },
+  },
+});
+
+/** Join class names; later Tailwind classes win over earlier conflicting ones. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
