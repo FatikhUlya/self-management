@@ -1,6 +1,7 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
+import { setDataSession } from '@/lib/data/session';
 import { I18nProvider } from '@/lib/i18n/context';
 import { LifeOSProvider, useLifeOS } from '@/lib/hooks/useLifeOSState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -118,6 +119,14 @@ function AuthGate({ children }: { children: ReactNode }) {
  const { loading, isDbConnected, user, signIn, signUp } = useLifeOS();
  const pathname = usePathname();
  const isPublicRoute = pathname?.startsWith('/f/');
+ const userId: string | undefined = user?.id;
+
+ // Tells the data stores whose data to load, and from where.
+ useEffect(() => {
+ if (loading) return;
+ if (!isDbConnected) setDataSession({ mode: 'local', userId: 'local' });
+ else setDataSession(userId ? { mode: 'remote', userId } : null);
+ }, [loading, isDbConnected, userId]);
 
  if (isPublicRoute) {
  return <>{children}</>;
