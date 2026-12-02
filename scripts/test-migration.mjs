@@ -89,7 +89,8 @@ eq('tasks follow goal and objective', (await q(`SELECT t.title, g.title AS goal 
 const j30 = await one(`SELECT win, day_score, day_note, checks, wellbeing, legacy ? 'daily_plan' AS has_plan FROM journals WHERE date = '2026-11-30'`);
 eq('evening review merged into existing journal', [j30.win, j30.day_score, j30.day_note, j30.has_plan], ['Selesai laporan', 4, 'Olahraga pagi', true]);
 eq('daily checks and stress moved', [j30.checks, j30.wellbeing], [{ water: 6, prayers: { subuh: true } }, { stress: 3 }]);
-const j28 = await one(`SELECT win, day_score, day_note FROM journals WHERE date = '2026-11-28'`);
+const j28 = await one(`SELECT win, day_score, day_note, mood, energy FROM journals WHERE date = '2026-11-28'`);
+eq('created entry has no made-up mood or energy', [j28.mood, j28.energy], [null, null]);
 eq('daily review became journal', [j28.win, j28.day_score, j28.day_note], ['Menang kecil', 4, 'Pelajaran: Tidur cukup\n\nFokus besok: Besok olahraga']);
 eq('morning-only check-in kept', (await one(`SELECT legacy->'daily_plan'->'morning_checkin'->>'intention' AS i FROM journals WHERE date = '2026-11-29'`)).i, 'Santai');
 

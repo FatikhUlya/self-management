@@ -47,7 +47,8 @@ BEGIN
   SELECT id INTO jid FROM public.journals WHERE user_id = p_user AND date = p_date;
   IF jid IS NULL THEN
     jid := gen_random_uuid();
-    INSERT INTO public.journals (id, user_id, date) VALUES (jid, p_user, p_date);
+    -- Mood and energy stay empty: this entry only carries moved data.
+    INSERT INTO public.journals (id, user_id, date, mood, energy) VALUES (jid, p_user, p_date, NULL, NULL);
   END IF;
   RETURN jid;
 END $fn$;

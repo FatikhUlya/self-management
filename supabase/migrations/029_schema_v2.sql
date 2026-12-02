@@ -183,6 +183,10 @@ ALTER TABLE public.journals ADD COLUMN IF NOT EXISTS checks JSONB;
 -- {"drains": "...", "stress": "...", "helpers": "..."}
 ALTER TABLE public.journals ADD COLUMN IF NOT EXISTS wellbeing JSONB;
 ALTER TABLE public.journals ADD COLUMN IF NOT EXISTS legacy JSONB;
+-- An entry can now start from a water or prayer check: mood and energy stay
+-- empty until written, instead of defaulting to 3.
+ALTER TABLE public.journals ALTER COLUMN mood DROP DEFAULT;
+ALTER TABLE public.journals ALTER COLUMN energy DROP DEFAULT;
 
 -- ── Periodic reviews ────────────────────────────────────────
 
