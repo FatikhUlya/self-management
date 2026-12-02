@@ -47,7 +47,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             type="button"
             role="radio"
             aria-checked={active}
-            tabIndex={active ? 0 : -1}
+            // Nothing chosen yet: the first option takes the Tab stop.
+            tabIndex={active || (i === 0 && !options.some((x) => x.value === value)) ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
