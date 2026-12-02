@@ -155,7 +155,7 @@ export function LineChart({
  cx={xFor(index)}
  cy={yFor(p.value)}
  r={4}
- fill="hsl(var(--card))"
+ fill="rgb(var(--card))"
  strokeWidth={2}
  >
  <title>

@@ -213,7 +213,7 @@ export default function WishlistPage() {
             <MoneyInput className="glass-input tabular-nums" min={0} value={buy.amount || ''} onChange={(e) => setBuy((b) => ({ ...b, amount: Number(e.target.value) }))} />
           </label>
           <label className="flex items-start gap-3 well cursor-pointer">
-            <input type="checkbox" className="mt-0.5 w-5 h-5 accent-[hsl(var(--primary))]" checked={buy.log} onChange={(e) => setBuy((b) => ({ ...b, log: e.target.checked }))} />
+            <input type="checkbox" className="mt-0.5 w-5 h-5 accent-[rgb(var(--primary))]" checked={buy.log} onChange={(e) => setBuy((b) => ({ ...b, log: e.target.checked }))} />
             <span className="text-sm">
               {id ? 'Catat juga sebagai pengeluaran di Buku Kas' : 'Also log it as an expense'}
               <span className="block text-xs text-muted-foreground mt-0.5">{id ? 'Kategori Belanja & Kebutuhan. Ikut terhitung di Anggaran dan Laporan.' : 'Counts in Budget and Reports.'}</span>

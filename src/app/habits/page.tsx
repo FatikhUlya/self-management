@@ -448,7 +448,7 @@ export default function HabitsDashboardPage() {
                               key={d}
                               className={cn(
                                 "flex flex-col items-center justify-center w-10 h-12 gap-0.5",
-                                isCurrentDay && "text-ink font-medium bg-ink/5 shadow-[inset_0_-2px_0_hsl(var(--ink))]"
+                                isCurrentDay && "text-ink font-medium bg-ink/5 shadow-[inset_0_-2px_0_rgb(var(--ink))]"
                               )}
                             >
                               <span className="text-xs">{dayName(d, 'id-ID')}</span>

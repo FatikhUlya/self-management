@@ -1,9 +1,10 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 type Ramp = Record<string, string>;
 
-// Scarlet direction (docs/STYLE_GUIDE.md): cool neutral, one bright blue,
-// and three status ramps. Legacy color families alias onto these below.
+// LEGACY ramps: old pages still use raw Tailwind color classes (text-teal-600 …).
+// They are aliased onto these until each page is rebuilt on the tokens below.
 const GRAY: Ramp = {
   50: "#f8f9fb", 100: "#f1f3f6", 200: "#e4e7ec", 300: "#d0d5dd", 400: "#98a2b3",
   500: "#667085", 600: "#475467", 700: "#344054", 800: "#1d2939", 900: "#101828", 950: "#0c111d",
@@ -25,6 +26,9 @@ const AMBER: Ramp = {
   500: "#f79009", 600: "#dc6803", 700: "#b54708", 800: "#93370d", 900: "#7a2e0e", 950: "#431a06",
 };
 
+/** A color token as rgb(var(--name) / alpha). */
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const alias = (ramp: Ramp, names: string[]) =>
   Object.fromEntries(names.map(n => [n, ramp]));
 const grayFamilies = () => alias(GRAY, ["zinc", "slate", "gray", "neutral", "stone"]);
@@ -40,165 +44,118 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
-        display: ["var(--font-display)", "Outfit", "var(--font-sans)", "system-ui", "sans-serif"],
-        heading: ["var(--font-display)", "Outfit", "var(--font-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+        /* legacy names, same family; removed with the old pages */
+        display: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
+        heading: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
+        mono: ["var(--font-sans)", "Inter", "ui-monospace", "monospace"],
       },
-      letterSpacing: {
-        'tight-h1': '-0.025em',
-        'tight-h2': '-0.015em',
-        micro: '0.02em',
-      },
-      lineHeight: {
-        'heading-1': '1.15',
-        'heading-2': '1.3',
-        body: '1.6',
+      fontSize: {
+        caption: ["12px", { lineHeight: "16px" }],
+        "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+        title: ["20px", { lineHeight: "28px", fontWeight: "600" }],
+        h1: ["24px", { lineHeight: "32px", fontWeight: "600" }],
+        "h1-lg": ["28px", { lineHeight: "36px", fontWeight: "600" }],
+        figure: ["32px", { lineHeight: "40px", fontWeight: "600" }],
       },
       maxWidth: {
-        prose: '65ch',
+        prose: "65ch",
+        content: "var(--content-max)",
       },
       colors: {
-        /* Legacy families collapse into the Scarlet ramps so old classes
-           (text-indigo-500, bg-emerald-50 …) stay on-palette. */
+        /* ── Design tokens (src/styles/tokens.css) ── */
+        canvas: token("bg"),
+        surface: { DEFAULT: token("surface"), 2: token("surface-2") },
+        border: { DEFAULT: token("border"), strong: token("border-strong") },
+        fg: { DEFAULT: token("fg"), muted: token("fg-muted") },
+        primary: {
+          DEFAULT: token("primary"),
+          fg: token("primary-fg"),
+          soft: token("primary-soft"),
+          text: token("primary-text"),
+          foreground: token("primary-fg"),
+        },
+        success: { DEFAULT: token("success"), soft: token("success-soft"), foreground: token("primary-fg") },
+        warning: { DEFAULT: token("warning"), soft: token("warning-soft"), foreground: token("primary-fg") },
+        danger: { DEFAULT: token("danger"), soft: token("danger-soft"), fg: token("primary-fg") },
+        chart: { 1: token("chart-1"), 2: token("chart-2"), 3: token("chart-3"), 4: token("chart-4"), 5: token("chart-5") },
+
+        /* ── LEGACY: old names used by pages not yet rebuilt. Removed in the cleanup step. ── */
         ...grayFamilies(),
         ...alias(BLUE, ["indigo", "violet", "purple", "fuchsia", "blue", "sky", "cyan"]),
         ...alias(GREEN, ["emerald", "green", "teal", "lime"]),
         ...alias(RED, ["rose", "red", "pink"]),
         ...alias(AMBER, ["amber", "yellow", "orange"]),
-        ink: { ...BLUE, DEFAULT: "hsl(var(--ink) / <alpha-value>)", foreground: "hsl(var(--ink-foreground))" },
+        ink: { ...BLUE, DEFAULT: token("ink"), foreground: token("ink-foreground") },
         moss: GREEN,
         brick: RED,
         ochre: AMBER,
-        /* ── Surface & semantic tokens (CSS variable driven) ── */
-        border: "hsl(var(--border) / <alpha-value>)",
-        input: "hsl(var(--input) / <alpha-value>)",
-        ring: "hsl(var(--ring) / <alpha-value>)",
-        background: "hsl(var(--background) / <alpha-value>)",
-        foreground: "hsl(var(--foreground) / <alpha-value>)",
-        primary: {
-          DEFAULT: "hsl(var(--primary) / <alpha-value>)",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary) / <alpha-value>)",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted) / <alpha-value>)",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent) / <alpha-value>)",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover) / <alpha-value>)",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card) / <alpha-value>)",
-          foreground: "hsl(var(--card-foreground))",
-        },
-        /* ── Brand accent tokens (Option 1: Executive Monolith) ── */
-        brand: {
-          DEFAULT: "#2f83ff",
-          deep: "#0a66e8",
-          soft: "#dcebff",
-        },
-        /* ── Status colors (flat, muted, professional) ── */
-        success: {
-          DEFAULT: "hsl(var(--success) / <alpha-value>)",
-          foreground: "hsl(var(--success-foreground))",
-        },
-        warning: {
-          DEFAULT: "hsl(var(--warning) / <alpha-value>)",
-          foreground: "hsl(var(--warning-foreground))",
-        },
-        info: {
-          DEFAULT: "hsl(var(--info) / <alpha-value>)",
-          foreground: "hsl(var(--info-foreground))",
-        },
-        /* ── Legacy life-* aliases (backward compat) ── */
+        input: token("input"),
+        ring: token("ring"),
+        background: token("background"),
+        foreground: token("foreground"),
+        secondary: { DEFAULT: token("secondary"), foreground: token("secondary-foreground") },
+        destructive: { DEFAULT: token("destructive"), foreground: token("destructive-foreground") },
+        muted: { DEFAULT: token("muted"), foreground: token("muted-foreground") },
+        accent: { DEFAULT: token("accent"), foreground: token("accent-foreground") },
+        popover: { DEFAULT: token("popover"), foreground: token("popover-foreground") },
+        card: { DEFAULT: token("card"), foreground: token("card-foreground") },
+        info: { DEFAULT: token("info"), foreground: token("info-foreground") },
+        brand: { DEFAULT: token("primary"), deep: token("primary"), soft: token("primary-soft") },
         duo: {
-          white: "hsl(var(--card) / <alpha-value>)",
-          snow: "hsl(var(--muted) / 0.5)",
-          eel: "hsl(var(--foreground) / <alpha-value>)",
-          "eel-light": "hsl(var(--foreground) / 0.8)",
-          slug: "hsl(var(--muted-foreground))",
-          swan: "hsl(var(--border) / <alpha-value>)",
-          green: "hsl(var(--primary) / <alpha-value>)",
-          "green-hover": "hsl(160 84% 33%)",
-          "green-dark": "hsl(160 84% 28%)",
-          bee: "hsl(var(--warning) / <alpha-value>)",
-          fox: "hsl(25 95% 53%)",
-          cardinal: "hsl(var(--destructive) / <alpha-value>)",
-          macaw: "hsl(var(--info) / <alpha-value>)",
-          regalia: "hsl(262 83% 58%)",
-          basil: "hsl(199 89% 48%)",
+          white: token("surface"), snow: token("surface-2"), eel: token("fg"), "eel-light": token("fg"),
+          slug: token("fg-muted"), swan: token("border"), green: token("primary"), "green-hover": token("primary"),
+          "green-dark": token("primary"), bee: token("warning"), fox: token("warning"), cardinal: token("danger"),
+          macaw: token("primary"), regalia: token("primary"), basil: token("primary"),
         },
         life: {
-          bg: "hsl(var(--background) / <alpha-value>)",
-          panel: "hsl(var(--card) / <alpha-value>)",
-          "panel-hover": "hsl(var(--accent) / <alpha-value>)",
-          "panel-active": "hsl(var(--accent) / <alpha-value>)",
-          line: "hsl(var(--border) / <alpha-value>)",
-          "line-strong": "hsl(var(--border) / <alpha-value>)",
-          text: "hsl(var(--foreground) / <alpha-value>)",
-          muted: "hsl(var(--muted-foreground))",
-          teal: {
-            DEFAULT: "hsl(var(--success) / <alpha-value>)",
-            soft: "hsl(var(--success) / 0.1)",
-            glow: "hsl(var(--success) / 0.2)",
-          },
-          indigo: {
-            DEFAULT: "hsl(var(--info) / <alpha-value>)",
-            soft: "hsl(var(--info) / 0.1)",
-            glow: "hsl(var(--info) / 0.2)",
-          },
-          amber: {
-            DEFAULT: "hsl(var(--warning) / <alpha-value>)",
-            soft: "hsl(var(--warning) / 0.1)",
-            glow: "hsl(var(--warning) / 0.2)",
-          },
-          rose: {
-            DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
-            soft: "hsl(var(--destructive) / 0.1)",
-            glow: "hsl(var(--destructive) / 0.2)",
-          },
-          green: {
-            DEFAULT: "hsl(var(--success) / <alpha-value>)",
-            soft: "hsl(var(--success) / 0.1)",
-            glow: "hsl(var(--success) / 0.2)",
-          },
+          bg: token("bg"), panel: token("surface"), "panel-hover": token("surface-2"), "panel-active": token("surface-2"),
+          line: token("border"), "line-strong": token("border-strong"), text: token("fg"), muted: token("fg-muted"),
+          teal: { DEFAULT: token("success"), soft: token("success-soft"), glow: token("success-soft") },
+          indigo: { DEFAULT: token("primary"), soft: token("primary-soft"), glow: token("primary-soft") },
+          amber: { DEFAULT: token("warning"), soft: token("warning-soft"), glow: token("warning-soft") },
+          rose: { DEFAULT: token("danger"), soft: token("danger-soft"), glow: token("danger-soft") },
+          green: { DEFAULT: token("success"), soft: token("success-soft"), glow: token("success-soft") },
         },
       },
       borderRadius: {
-        sm: "8px",
+        sm: "6px",
         md: "10px",
         lg: "14px",
         xl: "20px",
-        "2xl": "24px",
-        "3xl": "28px",
+        /* legacy */
+        "2xl": "20px",
+        "3xl": "20px",
       },
       boxShadow: {
-        card: "var(--shadow-card)",
-        float: "var(--shadow-float)",
-        sheet: "var(--shadow-sheet)",
-        /* legacy names map onto the same three steps */
-        glass: "var(--shadow-card)",
-        "glass-hover": "var(--shadow-float)",
-        subtle: "var(--shadow-card)",
-        xs: "var(--shadow-card)",
-        "2xs": "var(--shadow-card)",
-        sm: "var(--shadow-card)",
-        md: "var(--shadow-card)",
-        lg: "var(--shadow-float)",
-        xl: "var(--shadow-float)",
-        "2xl": "var(--shadow-sheet)",
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+        /* legacy */
+        card: "var(--shadow-sm)",
+        float: "var(--shadow-md)",
+        sheet: "var(--shadow-lg)",
+        glass: "var(--shadow-sm)",
+        "glass-hover": "var(--shadow-md)",
+        subtle: "var(--shadow-sm)",
+        xs: "var(--shadow-sm)",
+        "2xs": "var(--shadow-sm)",
+        xl: "var(--shadow-md)",
+        "2xl": "var(--shadow-lg)",
+      },
+      transitionDuration: {
+        fast: "120ms",
+        base: "200ms",
+        slow: "300ms",
+      },
+      transitionTimingFunction: {
+        standard: "cubic-bezier(0.2, 0, 0, 1)",
+      },
+      zIndex: {
+        sticky: "20",
+        nav: "30",
+        fab: "40",
+        overlay: "50",
+        toast: "60",
       },
       keyframes: {
         "accordion-down": {
@@ -224,6 +181,10 @@ const config: Config = {
   plugins: [
     require("@tailwindcss/typography"),
     require("tailwindcss-animate"),
+    // coarse: touch screens, where targets must be at least 44px
+    plugin(({ addVariant }) => {
+      addVariant("coarse", "@media (pointer: coarse)");
+    }),
   ],
 };
 export default config;

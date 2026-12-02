@@ -3,9 +3,10 @@
 import { ReactNode } from 'react';
 import { I18nProvider } from '@/lib/i18n/context';
 import { LifeOSProvider, useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { usePathname } from 'next/navigation';
 import { LoginPage } from '@/components/auth/LoginPage';
+import { ToastProvider } from '@/components/ui/Toast';
 
 function LoadingSkeleton() {
  return (
@@ -137,11 +138,13 @@ function AuthGate({ children }: { children: ReactNode }) {
 export function AppProviders({ children }: { children: ReactNode }) {
  return (
  <I18nProvider>
+ <ToastProvider>
  <LifeOSProvider>
  <AuthGate>
  {children}
  </AuthGate>
  </LifeOSProvider>
+ </ToastProvider>
  </I18nProvider>
  );
 }

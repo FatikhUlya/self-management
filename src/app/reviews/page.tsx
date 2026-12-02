@@ -5,7 +5,6 @@ import { useLifeOS } from '@/lib/hooks/useLifeOSState';
 import { useI18n } from '@/lib/i18n/context';
 import { Surface } from '@/components/ui/Surface';
 import { DashboardCard } from '@/components/ui/DashboardCard';
-import { QuickNavGrid } from '@/components/ui/QuickNavGrid';
 import { SubpageLinks } from '@/components/ui/SubpageLinks';
 import { Icon } from '@/components/ui/Icon';
 import { MiniChart } from '@/components/ui/MiniChart';

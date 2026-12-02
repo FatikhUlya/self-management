@@ -1,66 +1,44 @@
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
-const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 h-6 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-transparent bg-muted text-muted-foreground",
-        destructive: "border-transparent bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
-        outline: "text-foreground border-border bg-card",
-        success: "border-transparent bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
-        warning: "border-transparent bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-);
+export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
 
-type BadgeTone = 'teal' | 'indigo' | 'amber' | 'rose' | 'green' | 'gray' | 'blue' | 'purple';
+/** @deprecated old tone and variant names, mapped until the last old page is rebuilt. */
+type LegacyTone = 'teal' | 'indigo' | 'amber' | 'rose' | 'green' | 'gray' | 'blue' | 'purple';
+type LegacyVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning';
 
-const toneMap: Record<BadgeTone, string> = {
-  teal: 'bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300',
-  green: 'bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300',
-  amber: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-  rose: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300',
-  indigo: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-  blue: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-  purple: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-  gray: 'bg-muted text-muted-foreground',
+const TONE: Record<BadgeTone, string> = {
+  neutral: 'bg-surface-2 text-fg-muted',
+  primary: 'bg-primary-soft text-primary-text',
+  success: 'bg-success-soft text-success',
+  warning: 'bg-warning-soft text-warning',
+  danger: 'bg-danger-soft text-danger',
 };
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {
-  tone?: BadgeTone;
+const LEGACY: Record<LegacyTone | LegacyVariant, BadgeTone> = {
+  teal: 'success', green: 'success', success: 'success',
+  amber: 'warning', warning: 'warning',
+  rose: 'danger', destructive: 'danger',
+  indigo: 'primary', blue: 'primary', purple: 'primary', default: 'primary',
+  gray: 'neutral', secondary: 'neutral', outline: 'neutral',
+};
+
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  tone?: BadgeTone | LegacyTone;
+  /** @deprecated use tone */
+  variant?: LegacyVariant | null;
 }
 
-function Badge({ className, variant, tone, children, ...props }: BadgeProps) {
-  if (tone) {
-    return (
-      <div
-        className={cn(
-          "status",
-          toneMap[tone],
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </div>
-    );
-  }
-
+/** Short status label: priority, category, state. */
+export function Badge({ tone, variant, className, children, ...props }: BadgeProps) {
+  const key = tone ?? variant ?? 'neutral';
+  const resolved: BadgeTone = key in TONE ? (key as BadgeTone) : LEGACY[key as LegacyTone];
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props}>
+    <span
+      className={cn('inline-flex items-center gap-1 h-6 rounded-sm px-2 text-caption font-medium whitespace-nowrap', TONE[resolved], className)}
+      {...props}
+    >
       {children}
-    </div>
+    </span>
   );
 }
-
-export { Badge, badgeVariants };
