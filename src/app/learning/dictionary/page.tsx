@@ -10,9 +10,10 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
+import { FlashcardGame } from '@/components/learning/FlashcardGame';
 
 export default function DictionaryPage() {
- const { state, addDictionaryEntry, deleteDictionaryEntry } = useLifeOS();
+ const { state, addDictionaryEntry, deleteDictionaryEntry, swapDictionaryEntry } = useLifeOS();
  const { t, locale } = useI18n();
 
  // Dictionary states
@@ -23,6 +24,7 @@ export default function DictionaryPage() {
  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
  const [copiedNotification, setCopiedNotification] = useState(false);
  const [selectedFilterLang, setSelectedFilterLang] = useState<string | null>(null);
+ const [isFlashcardMode, setIsFlashcardMode] = useState(false);
  const [exportLanguageFilter, setExportLanguageFilter] = useState<string>('all');
  
  const [vocabFlipDirection, setVocabFlipDirection] = useState<'indo-target' | 'target-indo'>(() => {
@@ -73,6 +75,11 @@ export default function DictionaryPage() {
  }
  });
  }, [state.dictionary, vocabFlipDirection, locale]);
+
+ const filteredEntries = React.useMemo(
+ () => (state.dictionary || []).filter((item) => (selectedFilterLang ? item.language === selectedFilterLang : true)),
+ [state.dictionary, selectedFilterLang]
+ );
 
  return (
  <div className="space-y-6 max-w-5xl mx-auto">
@@ -178,7 +185,7 @@ export default function DictionaryPage() {
 
  <Surface className="p-6 lg:col-span-2">
  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-border pb-4 mb-4">
- <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2 w-full sm:w-auto">
  <button
  onClick={handleFlipDirectionToggle}
  className="w-8 h-8 flex items-center justify-center rounded-lg bg-muted/30 border border-border text-muted-foreground hover:text-foreground hover:border-primary/25 transition-colors"
@@ -189,6 +196,15 @@ export default function DictionaryPage() {
  <h3 className="text-sm font-medium text-foreground ">
  Daftar Kamus Pribadi
  </h3>
+ <Button
+ variant={isFlashcardMode ? 'primary' : 'outline'}
+ size="sm"
+ icon="sparkles"
+ onClick={() => setIsFlashcardMode(!isFlashcardMode)}
+ className="ml-auto sm:ml-2 text-xs"
+ >
+ {isFlashcardMode ? 'Daftar' : 'Flashcard'}
+ </Button>
  </div>
  
  <div className="flex gap-2 overflow-x-auto max-w-full">
@@ -218,6 +234,9 @@ export default function DictionaryPage() {
  </div>
  </div>
 
+ {isFlashcardMode && filteredEntries.length > 0 ? (
+ <FlashcardGame key={filteredEntries.map((e) => e.id).join(',')} entries={filteredEntries} />
+ ) : (
  <div className="space-y-2">
  {sortedDictionary.length > 0 ? (
  sortedDictionary
@@ -237,6 +256,14 @@ export default function DictionaryPage() {
  {item.language || 'English'}
  </span>
  <button
+ onClick={() => swapDictionaryEntry(item.id)}
+ className="text-muted-foreground hover:text-foreground transition-colors p-1.5 md:opacity-0 md:group-hover:opacity-100"
+ title="Tukar kata & arti (jika tersimpan terbalik)"
+ aria-label={`Tukar kata dan arti untuk "${item.indonesian}"`}
+ >
+ <Icon name="shuffle" size={12} />
+ </button>
+ <button
  onClick={() => deleteDictionaryEntry(item.id)}
  className="text-muted-foreground hover:text-destructive transition-colors md:opacity-0 md:group-hover:opacity-100"
  title={t('delete')}
@@ -250,6 +277,7 @@ export default function DictionaryPage() {
  <EmptyState />
  )}
  </div>
+ )}
  </Surface>
  </div>
 

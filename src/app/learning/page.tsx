@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { formatDate, todayISO, inLastDays, safeUrl, cn } from '@/lib/utils';
 import { DateStamp } from '@/components/ui/DateStamp';
+import { FlashcardGame } from '@/components/learning/FlashcardGame';
 
 const VOCAB_LANGUAGES = ['English', 'Tech Terms', 'Japanese', 'Arabic', 'Other'];
 
@@ -38,6 +39,7 @@ export default function LearningDashboardPage() {
     deleteLearningSession,
     addDictionaryEntry,
     deleteDictionaryEntry,
+    swapDictionaryEntry,
   } = useLifeOS();
 
   const { t, locale } = useI18n();
@@ -94,7 +96,6 @@ export default function LearningDashboardPage() {
   const [quickTrans, setQuickTrans] = useState('');
   const [quickLang, setQuickLang] = useState('English');
   const [isFlashcardMode, setIsFlashcardMode] = useState(false);
-  const [flashcardFlipped, setFlashcardFlipped] = useState<Record<string, boolean>>({});
 
   // Submit New Subject
   const handleCreateSubject = async (e: React.FormEvent) => {
@@ -628,15 +629,15 @@ export default function LearningDashboardPage() {
                 <input
                   type="text"
                   placeholder="Kata/Istilah asing"
-                  value={quickIndo}
-                  onChange={(e) => setQuickIndo(e.target.value)}
+                  value={quickTrans}
+                  onChange={(e) => setQuickTrans(e.target.value)}
                   className="sm:col-span-5 px-3 py-2 text-xs rounded-lg bg-muted/20 border border-border focus:outline-none focus:border-blue-500 text-foreground" aria-label="Kata/Istilah asing"
 />
                 <input
                   type="text"
                   placeholder="Terjemahan / Arti bahasa Indonesia"
-                  value={quickTrans}
-                  onChange={(e) => setQuickTrans(e.target.value)}
+                  value={quickIndo}
+                  onChange={(e) => setQuickIndo(e.target.value)}
                   className="sm:col-span-4 px-3 py-2 text-xs rounded-lg bg-muted/20 border border-border focus:outline-none focus:border-blue-500 text-foreground" aria-label="Terjemahan / Arti bahasa Indonesia"
 />
                 <select
@@ -707,39 +708,15 @@ export default function LearningDashboardPage() {
             </div>
           </Surface>
 
-          {/* Flashcard / Grid View */}
-          {filteredDictionary.length > 0 ? (
+          {/* Flashcard Game / Grid View */}
+          {filteredDictionary.length > 0 && isFlashcardMode ? (
+            <FlashcardGame
+              key={filteredDictionary.map((e) => e.id).join(',')}
+              entries={filteredDictionary}
+            />
+          ) : filteredDictionary.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {filteredDictionary.map((entry) => {
-                const isFlipped = flashcardFlipped[entry.id] ?? false;
-
-                if (isFlashcardMode) {
-                  return (
-                    <Surface
-                      key={entry.id}
-                      onClick={() =>
-                        setFlashcardFlipped((prev) => ({ ...prev, [entry.id]: !isFlipped }))
-                      }
-                      className="p-6 h-40 flex flex-col justify-between items-center text-center cursor-pointer hover:border-blue-500/50 transition-colors select-none "
-                    >
-                      <Badge tone="blue" className="text-xs">
-                        {entry.language} • {isFlipped ? 'Arti' : 'Kata'}
-                      </Badge>
-                      <div className="space-y-1 my-auto">
-                        <strong className="text-base font-medium text-foreground block">
-                          {isFlipped ? entry.translation : entry.indonesian}
-                        </strong>
-                        <p className="text-xs text-muted-foreground ">
-                          (Klik untuk membalik kartu)
-                        </p>
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        {isFlipped ? `Asal: ${entry.indonesian}` : `Arti: ???`}
-                      </span>
-                    </Surface>
-                  );
-                }
-
                 return (
                   <Surface key={entry.id} className="p-4 flex flex-col justify-between space-y-2">
                     <div className="flex items-start justify-between">
@@ -755,6 +732,14 @@ export default function LearningDashboardPage() {
                         <Badge tone="blue" className="text-xs">
                           {entry.language}
                         </Badge>
+                        <button
+                          onClick={() => swapDictionaryEntry(entry.id)}
+                          title="Tukar kata & arti (jika tersimpan terbalik)"
+                          aria-label={`Tukar kata dan arti untuk "${entry.indonesian}"`}
+                          className="text-muted-foreground hover:text-foreground p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md transition-colors"
+                        >
+                          <Icon name="shuffle" size={13} />
+                        </button>
                         <button
                           onClick={async () => {
                             if (confirm(`Hapus kata "${entry.indonesian}"?`)) {
