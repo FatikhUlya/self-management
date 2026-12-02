@@ -5,6 +5,7 @@
 import type { ComponentType } from 'react';
 import type { TranslationKey } from '@/lib/i18n/id';
 import { QuickAddTransaction } from '@/components/finance/QuickAddTransaction';
+import { QuickAddTask, QuickAddNote } from '@/components/tasks/QuickAddForms';
 
 export type QuickAddKind = 'task' | 'transaction' | 'journal' | 'note' | 'meal';
 
@@ -23,9 +24,9 @@ export interface QuickAddEntry {
 }
 
 export const QUICK_ADD: QuickAddEntry[] = [
-  { kind: 'task', labelKey: 'qa_task', hintKey: 'qa_task_hint', icon: 'checkSquare', href: '/projects' },
+  { kind: 'task', labelKey: 'qa_task', hintKey: 'qa_task_hint', icon: 'checkSquare', form: QuickAddTask },
   { kind: 'transaction', labelKey: 'qa_transaction', hintKey: 'qa_transaction_hint', icon: 'wallet', form: QuickAddTransaction },
   { kind: 'journal', labelKey: 'qa_journal', hintKey: 'qa_journal_hint', icon: 'journal', href: '/journal' },
-  { kind: 'note', labelKey: 'qa_note', hintKey: 'qa_note_hint', icon: 'inbox', href: '/capture' },
+  { kind: 'note', labelKey: 'qa_note', hintKey: 'qa_note_hint', icon: 'inbox', form: QuickAddNote },
   { kind: 'meal', labelKey: 'qa_meal', hintKey: 'qa_meal_hint', icon: 'utensils', href: '/health/nutrition' },
 ];

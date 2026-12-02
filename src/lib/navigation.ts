@@ -25,7 +25,7 @@ export interface AppModule {
 
 export const MODULES: AppModule[] = [
   { id: 'home', labelKey: 'mod_home', icon: 'home', href: '/', match: ['/'], group: 'daily', bottomBar: true },
-  { id: 'tasks', labelKey: 'mod_tasks', icon: 'checkSquare', href: '/projects', match: ['/tasks', '/projects', '/planning', '/capture', '/focus'], group: 'daily', bottomBar: true },
+  { id: 'tasks', labelKey: 'mod_tasks', icon: 'checkSquare', href: '/tasks', match: ['/tasks'], group: 'daily', bottomBar: true },
   { id: 'habits', labelKey: 'mod_habits', icon: 'repeat', href: '/habits', match: ['/habits'], group: 'daily', bottomBar: true },
   { id: 'journal', labelKey: 'mod_journal', icon: 'journal', href: '/journal', match: ['/journal'], group: 'daily', bottomBar: true },
   { id: 'goals', labelKey: 'mod_goals', icon: 'target', href: '/goals', match: ['/goals'], group: 'plan' },

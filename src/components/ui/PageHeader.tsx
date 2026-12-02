@@ -28,7 +28,7 @@ export function PageHeader({ title, description, back, actions, className }: Pag
           href={back}
         />
       )}
-      <div className="min-w-[12rem] flex-1">
+      <div className="min-w-[8rem] flex-1">
         <h1 className="text-h1 md:text-h1-lg text-fg [overflow-wrap:break-word] hyphens-auto">{title}</h1>
         {description && <p className="mt-1 text-sm text-fg-muted max-w-prose">{description}</p>}
       </div>

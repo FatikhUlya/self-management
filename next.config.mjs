@@ -16,6 +16,22 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Old addresses keep working (bookmarks, links in notes). Temporary (307)
+  // so they can be changed later without browsers caching them for good.
+  async redirects() {
+    return [
+      { source: '/projects', destination: '/tasks', permanent: false },
+      { source: '/projects/tasks', destination: '/tasks', permanent: false },
+      { source: '/projects/manage', destination: '/tasks/projects', permanent: false },
+      { source: '/projects/milestones', destination: '/tasks/projects', permanent: false },
+      { source: '/capture', destination: '/tasks/inbox', permanent: false },
+      { source: '/planning', destination: '/tasks/calendar?view=day', permanent: false },
+      { source: '/planning/add', destination: '/tasks/calendar', permanent: false },
+      { source: '/planning/month', destination: '/tasks/calendar?view=month', permanent: false },
+      { source: '/planning/timeline', destination: '/tasks/calendar?view=day', permanent: false },
+      { source: '/focus', destination: '/tasks', permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
