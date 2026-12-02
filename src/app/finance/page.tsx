@@ -1533,7 +1533,7 @@ export default function FinanceDashboard() {
                 Setor Tabungan Target
               </DialogTitle>
               <DialogDescription>
-                Tambahkan saldo ke "{selectedGoalForDeposit?.title}".
+                Tambahkan saldo ke “{selectedGoalForDeposit?.title}”.
               </DialogDescription>
             </DialogHeader>
 
@@ -1744,7 +1744,7 @@ export default function FinanceDashboard() {
                 Bayar Cicilan Utang
               </DialogTitle>
               <DialogDescription>
-                Catat pembayaran untuk mengurangi sisa utang "{selectedDebtForPayment?.name}".
+                Catat pembayaran untuk mengurangi sisa utang “{selectedDebtForPayment?.name}”.
               </DialogDescription>
             </DialogHeader>
 

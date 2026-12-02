@@ -738,7 +738,7 @@ export default function GoalsDashboardPage() {
                   </button>
                 </div>
                 <p className="text-sm font-medium text-foreground leading-relaxed">
-                  "{vision}"
+                  “{vision}”
                 </p>
               </div>
               <p className="text-xs text-muted-foreground mt-4 pt-3 border-t border-border">
@@ -1089,7 +1089,7 @@ export default function GoalsDashboardPage() {
 
                   {keyResults.length === 0 && (
                     <p className="text-xs text-muted-foreground py-2 text-center ">
-                      Belum ada Key Result. Klik "+ Tambah KR" untuk membuat target terukur.
+                      Belum ada Key Result. Klik “+ Tambah KR” untuk membuat target terukur.
                     </p>
                   )}
                 </div>

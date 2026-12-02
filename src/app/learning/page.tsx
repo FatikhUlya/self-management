@@ -450,7 +450,7 @@ export default function LearningDashboardPage() {
                           </div>
                         ) : (
                           <p className="text-xs text-muted-foreground py-2 text-center">
-                            Belum ada modul. Klik "+ Tambah Modul" untuk menyusun silabus.
+                            Belum ada modul. Klik “+ Tambah Modul” untuk menyusun silabus.
                           </p>
                         )}
                       </div>
@@ -829,7 +829,7 @@ export default function LearningDashboardPage() {
                 Tambah Modul Materi
               </DialogTitle>
               <DialogDescription>
-                Tambahkan bab materi ke "{targetSubjectForModule?.title}".
+                Tambahkan bab materi ke “{targetSubjectForModule?.title}”.
               </DialogDescription>
             </DialogHeader>
 

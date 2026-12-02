@@ -3108,8 +3108,8 @@ export function LifeOSProvider({ children }: { children: ReactNode }) {
  const toggleLearningModuleCompletion = useCallback(async (id: string) => {
  let newStatus = false;
  updateStateAndPersist(prev => {
- const module = prev.learningModules.find(m => m.id === id);
- if (module) newStatus = !module.isCompleted;
+ const mod = prev.learningModules.find(m => m.id === id);
+ if (mod) newStatus = !mod.isCompleted;
  return {
  ...prev,
  learningModules: prev.learningModules.map(m => m.id === id ? { ...m, isCompleted: newStatus } : m)
@@ -3127,9 +3127,9 @@ export function LifeOSProvider({ children }: { children: ReactNode }) {
  learningModules: prev.learningModules.map(m => reorderedModules.find(newM => newM.id === m.id) || m)
  }));
  if (isDbConnected) {
- for (const module of reorderedModules) {
- if (module.orderIndex !== undefined) {
- const { error } = await supabase.from('learning_modules').update({ order_index: module.orderIndex }).eq('id', module.id);
+ for (const mod of reorderedModules) {
+ if (mod.orderIndex !== undefined) {
+ const { error } = await supabase.from('learning_modules').update({ order_index: mod.orderIndex }).eq("id", mod.id);
  if (error) console.error('[LifeOS] Failed to reorder learning module:', error.message);
  }
  }

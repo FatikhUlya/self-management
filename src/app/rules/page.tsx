@@ -385,7 +385,7 @@ export default function RulesPage() {
                         </span>
                         {isMissed && log?.reason && (
                           <p className="text-xs text-rose-500 font-medium pt-1">
-                            Alasan terlanggar: "{log.reason}"
+                            Alasan terlanggar: “{log.reason}”
                           </p>
                         )}
                       </div>
@@ -702,7 +702,7 @@ export default function RulesPage() {
                 Catat Evaluasi Pelanggaran Aturan
               </DialogTitle>
               <DialogDescription>
-                Identifikasi pemicu terlanggarnya aturan "{ruleForMissedLog?.rule_text}".
+                Identifikasi pemicu terlanggarnya aturan “{ruleForMissedLog?.rule_text}”.
               </DialogDescription>
             </DialogHeader>
 

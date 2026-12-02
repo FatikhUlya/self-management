@@ -126,7 +126,7 @@ export function ActiveDay({
  Intensi Hari Ini
  </h3>
  <p className="text-sm font-medium text-foreground well">
- "{todayPlan.morningCheckin.intention}"
+ “{todayPlan.morningCheckin.intention}”
  </p>
  </Surface>
  )}

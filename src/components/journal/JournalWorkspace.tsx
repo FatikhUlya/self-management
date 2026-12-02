@@ -623,7 +623,7 @@ export function JournalWorkspace({ variant = 'hub' }: { variant?: 'hub' | 'today
                 </span>
               </div>
               <p className="text-xs text-foreground leading-relaxed">
-                "{dailyPrompt}"
+                “{dailyPrompt}”
               </p>
               <p className="text-xs text-muted-foreground mt-3 font-medium">
                 Gunakan pertanyaan ini untuk memicu kejernihan pikiran dalam jurnal Anda.

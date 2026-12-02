@@ -15,9 +15,9 @@ export default function LearningModuleDetailPage() {
  const { state, loading, toggleLearningModuleCompletion } = useLifeOS();
  
  const subject = state.learningSubjects?.find(s => s.id === id);
- const module = state.learningModules?.find(m => m.id === moduleId);
+ const mod = state.learningModules?.find(m => m.id === moduleId);
 
- if (!module && !loading) {
+ if (!mod && !loading) {
  return (
  <div className="text-center py-20 space-y-4">
  <h1 className="page-title">Modul tidak ditemukan</h1>
@@ -26,7 +26,7 @@ export default function LearningModuleDetailPage() {
  );
  }
 
- if (!module) return null;
+ if (!mod) return null;
 
  return (
  <div className="max-w-4xl mx-auto space-y-6">
@@ -38,23 +38,23 @@ export default function LearningModuleDetailPage() {
  <div className="glass p-5 md:p-10">
  <div className="flex items-start gap-4 mb-8 pb-6 border-b border-border">
  <button 
- onClick={() => toggleLearningModuleCompletion(module.id)}
- aria-pressed={module.isCompleted}
- aria-label={module.isCompleted ? 'Tandai belum selesai' : 'Tandai selesai'}
+ onClick={() => toggleLearningModuleCompletion(mod.id)}
+ aria-pressed={mod.isCompleted}
+ aria-label={mod.isCompleted ? 'Tandai belum selesai' : 'Tandai selesai'}
  className={`shrink-0 w-11 h-11 rounded-full border-2 flex items-center justify-center transition-colors ${
- module.isCompleted 
+ mod.isCompleted 
  ? 'bg-success border-success text-white' 
  : 'border-border hover:border-blue-500'
  }`}
  >
- {module.isCompleted && <Icon name="check" size={20} />}
+ {mod.isCompleted && <Icon name="check" size={20} />}
  </button>
- <h1 className={`page-title ${module.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
- {module.title}
+ <h1 className={`page-title ${mod.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+ {mod.title}
  </h1>
  </div>
 
- {module.contentMaterial && (
+ {mod.contentMaterial && (
  <div className="mb-10">
  <h3 className="section-title mb-4 flex items-center gap-2">
  <Icon name="fileText" size={20} className="text-blue-500" />
@@ -62,21 +62,21 @@ export default function LearningModuleDetailPage() {
  </h3>
  <div 
  className={`prose prose-zinc sm:prose-base dark:prose-invert max-w-none prose-a:text-blue-600 dark:prose-a:text-blue-400 quill-content-override`}
- dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(module.contentMaterial) }}
+ dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(mod.contentMaterial) }}
  />
  </div>
  )}
 
- {(module.contentVideoLink || module.contentImageUrl) && (
+ {(mod.contentVideoLink || mod.contentImageUrl) && (
  <div className="pt-6 border-t border-border">
  <h3 className="section-title mb-4 flex items-center gap-2">
  <Icon name="link" size={20} className="text-blue-500" />
  Referensi Ekstra
  </h3>
  <div className="flex flex-wrap gap-3">
- {safeExternalUrl(module.contentVideoLink) && (
+ {safeExternalUrl(mod.contentVideoLink) && (
  <a 
- href={safeExternalUrl(module.contentVideoLink)} 
+ href={safeExternalUrl(mod.contentVideoLink)} 
  target="_blank" 
  rel="noopener noreferrer"
  className="btn-secondary"
@@ -84,9 +84,9 @@ export default function LearningModuleDetailPage() {
  <Icon name="play" size={18} /> Tonton Video
  </a>
  )}
- {safeExternalUrl(module.contentImageUrl) && (
+ {safeExternalUrl(mod.contentImageUrl) && (
  <a 
- href={safeExternalUrl(module.contentImageUrl)} 
+ href={safeExternalUrl(mod.contentImageUrl)} 
  target="_blank" 
  rel="noopener noreferrer"
  className="btn-secondary"
