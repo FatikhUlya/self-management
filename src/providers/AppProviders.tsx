@@ -3,6 +3,8 @@
 import { ReactNode, useEffect } from 'react';
 import { setDataSession } from '@/lib/data/session';
 import { startGoogleSync } from '@/lib/google/sync';
+import { startGoalTaskSync } from '@/lib/data/tables/lifeGoals';
+import { runLocalMigrations } from '@/lib/data/localMigration';
 import { I18nProvider } from '@/lib/i18n/context';
 import { LifeOSProvider, useLifeOS } from '@/lib/hooks/useLifeOSState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -132,6 +134,10 @@ function AuthGate({ children }: { children: ReactNode }) {
  // Items with "Show in Google Calendar" follow their changes to Google.
  const ready = !loading && (!isDbConnected || Boolean(userId));
  useEffect(() => (ready ? startGoogleSync() : undefined), [ready]);
+ useEffect(() => (ready ? startGoalTaskSync() : undefined), [ready]);
+ useEffect(() => {
+ if (ready) void runLocalMigrations();
+ }, [ready]);
 
  if (isPublicRoute) {
  return <>{children}</>;

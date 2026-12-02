@@ -3,7 +3,6 @@
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/lib/i18n/context';
 import { NotificationBanner } from '@/components/ui/NotificationBanner';
-import { LinkSync } from '@/lib/hooks/useLinks';
 import { SideNav } from './SideNav';
 import { BottomNav } from './BottomNav';
 import { QuickAddFab, QuickAddProvider } from './QuickAdd';
@@ -42,7 +41,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       <BottomNav />
       <QuickAddFab />
-      <LinkSync />
     </QuickAddProvider>
   );
 }
