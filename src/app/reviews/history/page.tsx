@@ -1,193 +1,111 @@
 ﻿'use client';
 
-import { Linkify } from '@/components/ui/Linkify';
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
-import { Icon } from '@/components/ui/Icon';
-import { formatDate } from '@/lib/utils';
-import { REVIEW_PERIODS, ReviewPeriod } from '@/lib/constants';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { List, ListItem, ListSection } from '@/components/ui/ListItem';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { SkeletonList } from '@/components/ui/Skeleton';
+import { ReviewsNav } from '@/components/reviews/ReviewsNav';
+import { useI18n } from '@/lib/i18n/context';
+import { usePersistentState } from '@/lib/hooks/usePersistentState';
+import { getPeriod } from '@/lib/period';
+import { useTable } from '@/lib/data/store';
+import { useTableActions } from '@/lib/data/useTableActions';
+import {
+  reviewsStore, isPeriodic, typeOf, startOf, reviewText, archiveOf, REVIEW_TYPES, type Review, type ReviewType,
+} from '@/lib/data/tables/reviews';
 
-// Helper to render simple markdown without dependencies
-const renderMarkdown = (text: string) => {
- return text.split('\n').map((line, i) => {
- if (line.trim() === '') return <br key={i} />;
- 
- // Bold text (**text**)
- const parts = line.split(/(\*\*.*?\*\*)/g);
- const renderedLine = parts.map((part, j) => {
- if (part.startsWith('**') && part.endsWith('**')) {
- return <strong key={j} className="text-foreground font-semibold">{part.slice(2, -2)}</strong>;
- }
- return part;
- });
+type Filter = 'all' | ReviewType;
+const FILTERS: Filter[] = ['all', ...REVIEW_TYPES];
+const TYPE_LABEL = { week: 'ui_period_week', month: 'ui_period_month', quarter: 'ui_period_quarter', year: 'ui_period_year' } as const;
 
- if (line.startsWith('# ')) {
- return <h1 key={i} className="text-2xl font-medium text-foreground mt-4 mb-2">{renderedLine.slice(1)}</h1>;
- } else if (line.startsWith('## ')) {
- return <h2 key={i} className="text-xl font-medium text-foreground mt-4 mb-2">{renderedLine.slice(1)}</h2>;
- } else if (line.startsWith('### ')) {
- return <h3 key={i} className="text-lg font-medium text-foreground mt-3 mb-1">{renderedLine.slice(1)}</h3>;
- } else if (line.match(/^[0-9]+\. /)) {
- return <li key={i} className="ml-4 list-decimal my-1 text-muted-foreground">{renderedLine.slice(1)}</li>;
- } else if (line.startsWith('- ') || line.startsWith('* ')) {
- return <li key={i} className="ml-4 list-disc my-1 text-muted-foreground">{renderedLine.slice(1)}</li>;
- }
- 
- return <p key={i} className="my-2 text-muted-foreground">{renderedLine}</p>;
- });
-};
+export default function ReviewHistoryPage() {
+  const { t, locale } = useI18n();
+  const router = useRouter();
+  const reviews = useTable(reviewsStore);
+  const actions = useTableActions(reviewsStore);
+  const [filter, setFilter] = usePersistentState<Filter>('reviews:history:filter', 'all', FILTERS);
+  const [query, setQuery] = useState('');
 
-export default function ReviewsHistoryPage() {
- const { state, deleteReview } = useLifeOS();
- const { t } = useI18n();
+  // Daily reviews now live in the journal entry of that day.
+  const periodic = useMemo(
+    () => reviews.items.filter(isPeriodic).sort((a, b) => startOf(b).localeCompare(startOf(a)) || REVIEW_TYPES.indexOf(typeOf(b)) - REVIEW_TYPES.indexOf(typeOf(a))),
+    [reviews.items],
+  );
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return periodic.filter((r) => (filter === 'all' || typeOf(r) === filter) && (!q || reviewText(r).toLowerCase().includes(q)));
+  }, [periodic, filter, query]);
+  const groups = useMemo(() => {
+    const map = new Map<string, Review[]>();
+    for (const r of shown) {
+      const y = startOf(r).slice(0, 4);
+      map.set(y, [...(map.get(y) ?? []), r]);
+    }
+    return Array.from(map.entries());
+  }, [shown]);
 
- const [activePeriod, setActivePeriod] = useState<ReviewPeriod | 'all'>('all');
+  const open = (r: Review) => router.push(`/reviews?type=${typeOf(r)}&date=${startOf(r)}`);
+  const labelOf = (r: Review) => getPeriod(typeOf(r), startOf(r), locale).label;
 
- const periodReviews = state.reviews
- .filter((r) => activePeriod === 'all' || r.period === activePeriod)
- .sort((a, b) => b.date.localeCompare(a.date));
+  return (
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <PageHeader title={t('mod_reviews')} />
+      <ReviewsNav />
 
- return (
- <div className="space-y-6 max-w-4xl mx-auto">
- <div className="page-header-title">
- <Link href="/reviews" className="icon-btn" aria-label="Kembali"><Icon name="arrowLeft" size={18} /></Link>
- <div className="flex-1">
- <h1 className="page-title">
- Riwayat Evaluasi
- </h1>
- <p className="page-subtitle">
- Lihat kembali hasil evaluasi Anda di masa lalu.
- </p>
- </div>
- </div>
-
- <Surface className="p-6">
- <div className="border-b border-border pb-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
- <div>
- <h3 className="text-sm font-medium text-foreground ">
- {t('reviews_history')}
- </h3>
- <p className="text-xs text-muted-foreground mt-0.5">
- {periodReviews.length} {t('reviews_saved')}
- </p>
- </div>
-
- <div role="tablist" className="seg">
- <button
- type="button"
- onClick={() => setActivePeriod('all')}
- role="tab" aria-selected={activePeriod === 'all'} className="seg-item"
- >
- Semua
- </button>
- {REVIEW_PERIODS.map((period) => (
- <button
- key={period}
- type="button"
- onClick={() => setActivePeriod(period)}
- className={`text-xs font-semibold  py-1.5 px-3 rounded-md transition-colors ${
- activePeriod === period
- ? 'bg-fuchsia-500 text-white shadow-sm'
- : 'text-muted-foreground hover:text-foreground'
- }`}
- >
- {period}
- </button>
- ))}
- </div>
- </div>
-
- <div className="space-y-4">
- {periodReviews.length > 0 ? (
- periodReviews.map((review) => (
- <div 
- key={review.id} 
- className="p-5 rounded-xl bg-muted/20 border border-border space-y-3 relative hover:bg-muted/50/[0.015] transition-colors"
- >
- <div className="flex justify-between items-start">
- <div>
- <strong className="text-sm text-foreground block">{formatDate(review.date)}</strong>
- <div className="flex items-center gap-2 mt-1">
- <Badge tone="teal" className="text-xs ">{review.period}</Badge>
- <Badge tone="amber" className="text-xs ">{`Score ${review.score}/10`}</Badge>
- </div>
- </div>
- <button
- onClick={() => deleteReview(review.id)}
- className="w-7 h-7 flex items-center justify-center rounded bg-muted/30 border border-border hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
- title={t('delete')}
- >
- <Icon name="trash" size={14} />
- </button>
- </div>
-
- <div className="text-sm space-y-2 font-medium pt-2 text-muted-foreground">
- {review.wins && (
- <div className="flex items-start gap-2 bg-muted/30 p-3 rounded-lg">
- <Icon name="trophy" size={16} className="text-yellow-700 dark:text-yellow-300 mt-0.5 shrink-0" />
- <div>
- <span className="text-xs font-medium block mb-0.5 opacity-50">Pencapaian Utama</span>
- <span className="text-foreground leading-relaxed"><Linkify text={review.wins} /></span>
- </div>
- </div>
- )}
- {review.focus && (
- <div className="flex items-start gap-2 bg-muted/30 p-3 rounded-lg">
- <Icon name="target" size={16} className="text-primary mt-0.5 shrink-0" />
- <div>
- <span className="text-xs font-medium block mb-0.5 opacity-50">Fokus Berikutnya</span>
- <span className="text-foreground leading-relaxed"><Linkify text={review.focus} /></span>
- </div>
- </div>
- )}
- {(review.lessons || review.challenges) && (
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
- {review.lessons && (
- <div className="bg-muted/30 p-3 rounded-lg">
- <span className="text-xs font-medium block mb-1 opacity-50 text-indigo-600 dark:text-indigo-300">Pelajaran</span>
- <span className="text-xs text-foreground"><Linkify text={review.lessons} /></span>
- </div>
- )}
- {review.challenges && (
- <div className="bg-muted/30 p-3 rounded-lg">
- <span className="text-xs font-medium block mb-1 opacity-50 text-rose-700 dark:text-rose-300">Hambatan</span>
- <span className="text-xs text-foreground"><Linkify text={review.challenges} /></span>
- </div>
- )}
- </div>
- )}
- {review.evaluationNotes && (
- <div className="border-t border-border pt-3 mt-3">
- <span className="text-xs font-medium block mb-1 opacity-50">Catatan Evaluasi</span>
- <p className=" text-xs leading-relaxed text-foreground">
- &ldquo;{review.evaluationNotes}&rdquo;
- </p>
- </div>
- )}
- {review.aiSummary && (
- <div className="border-t border-border border-dashed pt-4 mt-4 relative">
- <div className="absolute -top-3 right-4 bg-card px-2 text-muted-foreground">
- <Icon name="sparkles" size={16} className="text-fuchsia-500" />
- </div>
- <span className="text-xs font-medium block mb-2 opacity-50 text-fuchsia-600 dark:text-fuchsia-300">AI Review & Insights</span>
- <div className="prose prose-invert prose-sm max-w-none prose-p:text-muted-foreground prose-headings:text-foreground text-xs">
- {renderMarkdown(review.aiSummary)}
- </div>
- </div>
- )}
- </div>
- </div>
- ))
- ) : (
- <EmptyState />
- )}
- </div>
- </Surface>
- </div>
- );
+      {reviews.status === 'error' ? (
+        <ErrorState description={reviews.error?.message} onRetry={() => void reviewsStore.reload()} />
+      ) : reviews.status !== 'ready' ? (
+        <SkeletonList rows={5} label={t('ui_loading')} />
+      ) : periodic.length === 0 ? (
+        <EmptyState icon="review" title={t('rv_history_empty')} description={t('rv_history_empty_hint')} action={{ label: t('rv_write_now'), onClick: () => router.push('/reviews'), icon: 'edit' }} />
+      ) : (
+        <>
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <SegmentedControl
+              label={t('rv_filter')}
+              value={filter}
+              onChange={setFilter}
+              options={FILTERS.map((f) => ({ value: f, label: f === 'all' ? t('ui_all') : t(TYPE_LABEL[f]) }))}
+            />
+            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('ui_search')} aria-label={t('rv_search')} className="md:ml-auto md:w-72" />
+          </div>
+          {shown.length === 0 ? (
+            <EmptyState icon="search" title={t('ui_no_results')} description={t('ui_no_results_hint')} />
+          ) : (
+            <div className="space-y-5">
+              {groups.map(([year, list]) => (
+                <ListSection key={year} title={year} meta={String(list.length)}>
+                  <List label={year}>
+                    {list.map((r) => (
+                      <ListItem
+                        key={r.id}
+                        title={labelOf(r)}
+                        meta={[
+                          <Badge key="p">{t(TYPE_LABEL[typeOf(r)])}</Badge>,
+                          r.score ? <Badge key="s" tone="primary">{t('rv_score_badge', { n: r.score })}</Badge> : null,
+                          archiveOf(r).ai ? <Badge key="a">{t('rv_ai_badge')}</Badge> : null,
+                          <span key="x" className="line-clamp-1 w-full">{reviewText(r)}</span>,
+                        ].filter(Boolean)}
+                        onClick={() => open(r)}
+                        actions={[
+                          { label: t('rv_open'), icon: 'edit', onSelect: () => open(r) },
+                          { label: t('ui_delete'), icon: 'trash', tone: 'danger', onSelect: () => actions.remove(r.id, t('rv_deleted', { period: labelOf(r) })) },
+                        ]}
+                      />
+                    ))}
+                  </List>
+                </ListSection>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
 }

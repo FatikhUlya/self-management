@@ -38,6 +38,9 @@ const nextConfig = {
       { source: '/planning/month', destination: '/tasks/calendar?view=month', permanent: false },
       { source: '/planning/timeline', destination: '/tasks/calendar?view=day', permanent: false },
       { source: '/focus', destination: '/tasks', permanent: false },
+      { source: '/reviews/write', destination: '/reviews', permanent: false },
+      { source: '/reviews/period', destination: '/reviews', permanent: false },
+      { source: '/reports', destination: '/reviews', permanent: false },
     ];
   },
   async headers() {
