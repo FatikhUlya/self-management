@@ -1,280 +1,146 @@
-﻿'use client';
+'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
-import { Icon } from '@/components/ui/Icon';
-import { Modal } from '@/components/ui/Modal';
+import { useMemo, useState } from 'react';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Button } from '@/components/ui/Button';
+import { PeriodNavigator } from '@/components/ui/PeriodNavigator';
+import { List } from '@/components/ui/ListItem';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { 
- formatDate, 
- monthCalendarDays, 
- percent, 
- yearOptions,
- addDays
-} from '@/lib/utils';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { SkeletonList } from '@/components/ui/Skeleton';
+import { HabitsNav } from '@/components/habits/HabitsNav';
+import { HabitRow } from '@/components/habits/HabitRow';
+import { HabitSheet } from '@/components/habits/HabitSheet';
+import { useHabitActions } from '@/components/habits/useHabitActions';
+import { cn } from '@/lib/utils';
+import { useI18n } from '@/lib/i18n/context';
+import { formatDate, monthGrid, todayISO } from '@/lib/date';
+import { useTable } from '@/lib/data/store';
+import { habitsStore, habitLogsStore, activeOn, compareHabits, dayScore, indexLogs, isArchived, type Habit } from '@/lib/data/tables/habits';
+
+/** Fill for a day's score: full, at least half, some, none. */
+function scoreTone(score: number | null): string {
+  if (score === null || score === 0) return '';
+  if (score === 100) return 'bg-success text-success-foreground';
+  if (score >= 50) return 'bg-success-soft text-success';
+  return 'bg-warning-soft text-warning';
+}
 
 export default function HabitsCalendarPage() {
- const { state, toggleHabit } = useLifeOS();
- const { t, locale } = useI18n();
- const today = state.selectedDate;
+  const { t, locale } = useI18n();
+  const today = todayISO();
+  const [anchor, setAnchor] = useState(today);
+  const [selected, setSelected] = useState(today);
+  const habits = useTable(habitsStore);
+  const logs = useTable(habitLogsStore);
+  const { toggle, setArchived, askDelete, deleteDialog } = useHabitActions();
+  const [sheet, setSheet] = useState<{ open: boolean; habit: Habit | null }>({ open: false, habit: null });
 
- const todayDate = new Date(`${today}T00:00:00`);
- const [calMonth, setCalMonth] = useState(() => {
- if (typeof window !== 'undefined') {
- const saved = localStorage.getItem('lifeos_habits_cal_month');
- if (saved !== null) return Number(saved);
- }
- return todayDate.getMonth();
- });
- const [calYear, setCalYear] = useState(() => {
- if (typeof window !== 'undefined') {
- const saved = localStorage.getItem('lifeos_habits_cal_year');
- if (saved !== null) return Number(saved);
- }
- return todayDate.getFullYear();
- });
+  const index = useMemo(() => indexLogs(logs.items), [logs.items]);
+  const all = useMemo(() => [...habits.items].sort(compareHabits), [habits.items]);
+  const grid = monthGrid(anchor);
+  const month = anchor.slice(0, 7);
+  const dayList = all.filter((h) => (isArchived(h) ? activeOn(h, index, selected) : true));
 
- const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(null);
+  const failed = habits.status === 'error' ? habits.error : logs.status === 'error' ? logs.error : null;
+  const loading = habits.status !== 'ready' || logs.status !== 'ready';
 
- const calDateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-15`;
- const calendarDays = monthCalendarDays(calDateStr);
+  return (
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <PageHeader
+        title={t('mod_habits')}
+        actions={
+          <Button variant="primary" icon="plus" onClick={() => setSheet({ open: true, habit: null })}>
+            {t('hab_add')}
+          </Button>
+        }
+      />
+      <HabitsNav />
+      <PeriodNavigator type="month" types={['month']} anchor={anchor} onChange={(_, a) => setAnchor(a)} />
 
- const navigateCalendarMonth = (direction: 'prev' | 'next') => {
- let m = calMonth;
- let y = calYear;
- if (direction === 'prev') {
- if (calMonth === 0) {
- m = 11;
- y = calYear - 1;
- } else {
- m = calMonth - 1;
- }
- } else {
- if (calMonth === 11) {
- m = 0;
- y = calYear + 1;
- } else {
- m = calMonth + 1;
- }
- }
- setCalMonth(m);
- setCalYear(y);
- localStorage.setItem('lifeos_habits_cal_month', String(m));
- localStorage.setItem('lifeos_habits_cal_year', String(y));
- };
+      {failed ? (
+        <ErrorState description={failed.message} onRetry={() => { void habitsStore.reload(); void habitLogsStore.reload(); }} />
+      ) : loading ? (
+        <SkeletonList rows={4} label={t('ui_loading')} />
+      ) : all.length === 0 ? (
+        <EmptyState icon="repeat" title={t('hab_empty')} description={t('hab_empty_hint')} action={{ label: t('hab_add'), onClick: () => setSheet({ open: true, habit: null }), icon: 'plus' }} />
+      ) : (
+        <>
+          <div className="overflow-hidden rounded-lg border border-border bg-surface">
+            <div className="grid grid-cols-7 border-b border-border bg-surface-2 text-center text-caption text-fg-muted">
+              {grid.slice(0, 7).map((d) => (
+                <div key={d} className="py-2">{formatDate(d, locale, 'weekday')}</div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7">
+              {grid.map((day) => {
+                const inMonth = day.slice(0, 7) === month;
+                const future = day > today;
+                const score = future ? null : dayScore(all, index, day);
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    disabled={future}
+                    aria-pressed={day === selected}
+                    onClick={() => setSelected(day)}
+                    aria-label={`${formatDate(day, locale, 'long')}: ${score === null ? t('ui_no_data') : `${score}%`}`}
+                    className={cn(
+                      'flex min-h-14 flex-col items-center justify-center gap-1 border-b border-r border-border p-1 md:min-h-20 [&:nth-child(7n)]:border-r-0',
+                      !inMonth && 'bg-surface-2/50 text-fg-muted',
+                      day === selected && 'ring-2 ring-inset ring-primary',
+                      !future && 'hover:bg-primary-soft/50',
+                      future && 'cursor-default opacity-60',
+                    )}
+                  >
+                    <span className={cn('flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums', scoreTone(score), day === today && score === null && 'font-semibold text-primary-text')}>
+                      {Number(day.slice(8))}
+                    </span>
+                    <span className="hidden text-caption tabular-nums text-fg-muted md:block">{score === null ? '' : `${score}%`}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-fg-muted" aria-label={t('hab_legend')}>
+            <li className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-success" />{t('hab_legend_full')}</li>
+            <li className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-success-soft border border-success" />{t('hab_legend_half')}</li>
+            <li className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-warning-soft border border-warning" />{t('hab_legend_some')}</li>
+          </ul>
 
- const getCompletionPercent = (date: string) => {
- if (!state.habits.length) return 0;
- const done = state.habits.filter((h) => 
- state.habitLogs.some((log) => log.habitId === h.id && log.date === date)
- ).length;
- return percent(done, state.habits.length);
- };
+          <section className="space-y-2">
+            <h2 className="px-1 text-base font-semibold text-fg">{formatDate(selected, locale, 'long')}</h2>
+            {dayList.length === 0 ? (
+              <EmptyState icon="repeat" title={t('hab_none_that_day')} />
+            ) : (
+              <List label={formatDate(selected, locale, 'long')}>
+                {dayList.map((h) => (
+                  <HabitRow
+                    key={h.id}
+                    habit={h}
+                    index={index}
+                    date={selected}
+                    today={today}
+                    onToggle={(habit, d) => void toggle(habit, d)}
+                    onOpen={(habit) => setSheet({ open: true, habit })}
+                    onArchive={(habit, a) => void setArchived(habit, a)}
+                    onDelete={askDelete}
+                  />
+                ))}
+              </List>
+            )}
+          </section>
+        </>
+      )}
 
- const getCompletionTone = (pct: number) => {
- if (pct <= 0) return 'tone-0';
- if (pct <= 25) return 'tone-25';
- if (pct <= 50) return 'tone-50';
- if (pct <= 75) return 'tone-75';
- return 'tone-100';
- };
-
- const getHabitStreak = (habitId: string, fromDate = today) => {
- let streak = 0;
- let cursor = fromDate;
- const isDone = (hId: string, d: string) =>
- state.habitLogs.some((l) => l.habitId === hId && l.date === d);
-
- while (isDone(habitId, cursor)) {
- streak += 1;
- cursor = addDays(cursor, -1);
- }
- return streak;
- };
-
- const months = Array.from({ length: 12 }, (_, index) => ({
- value: index,
- label: new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', { month: 'long' }).format(
- new Date(calYear, index, 1)
- ),
- }));
-
- return (
- <div className="space-y-6 max-w-5xl mx-auto">
- {/* Header */}
- <div className="page-header-title">
- <Link href="/habits" className="icon-btn" aria-label="Kembali"><Icon name="arrowLeft" size={18} /></Link>
- <div>
- <h1 className="page-title">
- {t('habits_calendar')}
- </h1>
- <p className="page-subtitle">
- Klik pada tanggal untuk menandai kebiasaan Anda.
- </p>
- </div>
- </div>
-
- <Surface className="p-6">
- <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4 mb-6">
- <div>
- <h3 className="text-sm font-medium text-foreground ">
- {t('habits_calendar')}
- </h3>
- <p className="text-xs text-muted-foreground mt-0.5">
- {state.habits.length} {t('habits_active')} / {t('habits_click_date')}
- </p>
- </div>
-
- <div className="flex items-center gap-2">
- <button
- type="button"
- onClick={() => navigateCalendarMonth('prev')}
- className="icon-btn"
- title={locale === 'id' ? 'Bulan Sebelumnya' : 'Previous Month'}
- >
- <Icon name="chevronLeft" size={12} />
- </button>
-
- <select
- value={calMonth}
- onChange={(e) => {
- setCalMonth(Number(e.target.value));
- localStorage.setItem('lifeos_habits_cal_month', e.target.value);
- }}
- className="glass-select text-xs py-1.5"
- >
- {months.map((m) => (
- <option key={m.value} value={m.value}>
- {m.label}
- </option>
- ))}
- </select>
- <select
- value={calYear}
- onChange={(e) => {
- setCalYear(Number(e.target.value));
- localStorage.setItem('lifeos_habits_cal_year', e.target.value);
- }}
- className="glass-select text-xs py-1.5"
- >
- {yearOptions(calYear).map((y) => (
- <option key={y} value={y}>
- {y}
- </option>
- ))}
- </select>
-
- <button
- type="button"
- onClick={() => navigateCalendarMonth('next')}
- className="icon-btn"
- title={locale === 'id' ? 'Bulan Berikutnya' : 'Next Month'}
- >
- <Icon name="chevronRight" size={12} />
- </button>
- </div>
- </div>
-
- {/* Heatmap Grid */}
- <div className="grid grid-cols-7 gap-2 max-w-xl mx-auto">
- {/* Weekday headers */}
- {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((day) => (
- <div key={day} className="text-center text-xs font-semibold text-muted-foreground py-1">
- {day}
- </div>
- ))}
-
- {/* Days */}
- {calendarDays.map((day, idx) => {
- if (!day) return <div key={`empty-${idx}`} className="aspect-square opacity-0" />;
- const pct = getCompletionPercent(day);
- const isToday = day === today;
- const tone = getCompletionTone(pct);
-
- return (
- <button
- key={day}
- onClick={() => setSelectedCalendarDate(day)}
- className={`aspect-square rounded-lg flex flex-col items-center justify-between p-1.5 relative border transition-colors duration-150 select-none ${tone} ${
- isToday ? 'border-primary ring-2 ring-life-teal/30 z-10' : ''
- }`}
- title={`${formatDate(day)}: ${pct}% habit done`}
- >
- <span className="text-xs font-medium self-start">{Number(day.slice(-2))}</span>
- <strong className="text-xs font-semibold">{pct}%</strong>
- </button>
- );
- })}
- </div>
-
- {/* Legend */}
- <div className="flex justify-center items-center gap-4 mt-6 text-xs font-semibold text-muted-foreground ">
- <span className="flex items-center gap-1.5">
- <i className="w-3.5 h-3.5 rounded bg-muted/30 border border-border inline-block" /> 0%
- </span>
- <span className="flex items-center gap-1.5">
- <i className="w-3.5 h-3.5 rounded bg-primary/10/30 border border-primary/25/30 inline-block" /> 1-25%
- </span>
- <span className="flex items-center gap-1.5">
- <i className="w-3.5 h-3.5 rounded bg-primary/10/60 border border-primary/25/50 inline-block" /> 26-50%
- </span>
- <span className="flex items-center gap-1.5">
- <i className="w-3.5 h-3.5 rounded bg-primary/60 border border-primary/25/70 inline-block" /> 51-75%
- </span>
- <span className="flex items-center gap-1.5">
- <i className="w-3.5 h-3.5 rounded bg-primary border border-primary/30 inline-block " /> 76-100%
- </span>
- </div>
- </Surface>
-
- <Modal
- isOpen={selectedCalendarDate !== null}
- onClose={() => setSelectedCalendarDate(null)}
- title={t('habits_checklist')}
- subtitle={selectedCalendarDate ? formatDate(selectedCalendarDate) : ''}
- >
- {selectedCalendarDate && (
- <div className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
- {state.habits.length > 0 ? (
- state.habits.map((habit) => {
- const isDone = state.habitLogs.some(
- (log) => log.habitId === habit.id && log.date === selectedCalendarDate
- );
-
- return (
- <div
- key={habit.id}
- onClick={() => toggleHabit(habit.id, selectedCalendarDate)}
- className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer select-none transition-colors duration-150 ${
- isDone
- ? 'bg-primary/10/10 border-primary/25/30 text-teal-700 dark:text-teal-300'
- : 'bg-muted/20 border-border hover:border-border-strong text-muted-foreground'
- }`}
- >
- <div>
- <strong className="text-sm font-medium block">{habit.name}</strong>
- <p className="text-xs text-muted-foreground font-medium mt-0.5">
- Area: {habit.area} / Streak: {getHabitStreak(habit.id, selectedCalendarDate)} {t('days')}
- </p>
- </div>
-
- <span className={`w-6 h-6 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
- isDone ? 'bg-primary border-primary text-primary-foreground' : 'border-border text-transparent'
- }`}>
- <Icon name="check" size={12} />
- </span>
- </div>
- );
- })
- ) : (
- <EmptyState />
- )}
- </div>
- )}
- </Modal>
- </div>
- );
+      <HabitSheet
+        open={sheet.open}
+        habit={sheet.habit}
+        onClose={() => setSheet((s) => ({ ...s, open: false }))}
+        onArchive={(habit, a) => void setArchived(habit, a)}
+        onDelete={askDelete}
+      />
+      {deleteDialog}
+    </div>
+  );
 }

@@ -95,6 +95,10 @@ const FORMATS = {
   dayMonth: { day: 'numeric', month: 'short' },
   /** Rab */
   weekday: { weekday: 'short' },
+  /** R */
+  weekdayNarrow: { weekday: 'narrow' },
+  /** Des */
+  monthShort: { month: 'short' },
 } satisfies Record<string, Intl.DateTimeFormatOptions>;
 
 export type DateFormat = keyof typeof FORMATS;

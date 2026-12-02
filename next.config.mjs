@@ -25,6 +25,8 @@ const nextConfig = {
       { source: '/projects/manage', destination: '/tasks/projects', permanent: false },
       { source: '/projects/milestones', destination: '/tasks/projects', permanent: false },
       { source: '/capture', destination: '/tasks/inbox', permanent: false },
+      { source: '/habits/analytics', destination: '/habits/stats', permanent: false },
+      { source: '/habits/manage', destination: '/habits', permanent: false },
       { source: '/planning', destination: '/tasks/calendar?view=day', permanent: false },
       { source: '/planning/add', destination: '/tasks/calendar', permanent: false },
       { source: '/planning/month', destination: '/tasks/calendar?view=month', permanent: false },
