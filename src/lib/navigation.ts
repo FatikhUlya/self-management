@@ -34,7 +34,7 @@ export const MODULES: AppModule[] = [
   { id: 'health', labelKey: 'mod_health', icon: 'activity', href: '/health', match: ['/health'], group: 'life' },
   { id: 'learning', labelKey: 'mod_learning', icon: 'book', href: '/learning', match: ['/learning'], group: 'life' },
   { id: 'career', labelKey: 'mod_career', icon: 'briefcase', href: '/work', match: ['/work'], group: 'life' },
-  { id: 'self', labelKey: 'mod_self', icon: 'user', href: '/mirror', match: ['/self', '/mirror', '/rules'], group: 'life' },
+  { id: 'self', labelKey: 'mod_self', icon: 'user', href: '/self', match: ['/self'], group: 'life' },
   { id: 'settings', labelKey: 'mod_settings', icon: 'settings', href: '/settings', match: ['/settings'], group: 'system' },
 ];
 

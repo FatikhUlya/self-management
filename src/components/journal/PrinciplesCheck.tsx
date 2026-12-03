@@ -63,7 +63,7 @@ export function PrinciplesCheck({ date }: { date: string }) {
     return (
       <p className="text-sm text-fg-muted">
         {t('jr_principles_none')}{' '}
-        <Link href="/rules" className="font-medium text-primary-text underline-offset-2 hover:underline">{t('jr_principles_add')}</Link>
+        <Link href="/self/principles" className="font-medium text-primary-text underline-offset-2 hover:underline">{t('jr_principles_add')}</Link>
       </p>
     );
   }

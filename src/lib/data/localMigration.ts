@@ -7,6 +7,7 @@
 import { getDataSession } from './session';
 import { profileStore, COMPASS_FIELDS, type Compass } from './tables/lifeGoals';
 import { dictionaryStore, sameWord } from './tables/learning';
+import { profileItemsStore, FOCUS_AREA_DOMAIN, obj } from './tables/self';
 import type { Json } from '@/lib/supabase/types';
 
 const OLD_KEY = /^(lifeos[_-]|draft_|personal_traits_evaluation$|dismissed_gcal_ids$|gcal_)/;
@@ -64,9 +65,47 @@ const STEPS: Step[] = [
       }
     },
   },
+  {
+    // The old Mirror "traits" tab kept its list only in this browser.
+    id: 'traits-v1',
+    pending: () => oldTraits().length > 0,
+    async run() {
+      await profileItemsStore.load();
+      for (const tr of oldTraits()) {
+        const have = profileItemsStore.getSnapshot().items;
+        if (have.some((x) => obj(x.legacy).traitId === tr.id || (x.kind === 'trait' && x.title.trim().toLowerCase() === tr.name.toLowerCase()))) continue;
+        await profileItemsStore.add({
+          kind: 'trait',
+          title: tr.name,
+          description: tr.targetGoal || null,
+          domain_key: FOCUS_AREA_DOMAIN[tr.focusArea] ?? null,
+          legacy: { source: 'personal_traits_evaluation', traitId: tr.id, focusArea: tr.focusArea, rating: tr.rating, targetGoal: tr.targetGoal },
+        });
+      }
+    },
+  },
 ];
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Entries of the old `personal_traits_evaluation` key that have a name. */
+function oldTraits(): { id: string; focusArea: string; name: string; rating: '+' | '-' | null; targetGoal: string }[] {
+  try {
+    const list = JSON.parse(window.localStorage.getItem('personal_traits_evaluation') ?? '[]');
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((x) => x && typeof x.name === 'string' && x.name.trim())
+      .map((x) => ({
+        id: String(x.id ?? ''),
+        focusArea: typeof x.focusArea === 'string' ? x.focusArea : '',
+        name: x.name.trim(),
+        rating: x.rating === '+' || x.rating === '-' ? x.rating : null,
+        targetGoal: typeof x.targetGoal === 'string' ? x.targetGoal.trim() : '',
+      }));
+  } catch {
+    return [];
+  }
+}
+
+const UUID =/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Entries of the old `lifeos_dictionary` key that have both words. */
 function oldWords(): { id?: string; indonesian: string; translation: string; language: string }[] {

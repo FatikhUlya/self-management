@@ -28,7 +28,7 @@ export class DataError extends Error {
 }
 
 const PAGE = 1000;
-const CHILD_TABLES = new Set<TableName>(['workout_exercises', 'workout_sets']);
+const CHILD_TABLES = new Set<TableName>(['workout_exercises', 'workout_sets', 'self_assessment_domains', 'feedback_responses', 'feedback_response_domains']);
 
 // supabase-js's generic table typing does not survive a table name that is
 // a union; rows are typed by the stores instead.
@@ -39,9 +39,9 @@ function fail(error: { message: string; code?: string } | null): void {
 }
 
 export function supabaseAdapter(userId: string): Adapter {
-  // `users` is keyed by id; most tables by user_id. Workout exercises and
-  // sets have no owner column: row-level security reaches them through
-  // their workout, so they are read and written without one.
+  // `users` is keyed by id; most tables by user_id. Child rows (workout
+  // exercises and sets, assessment domains, feedback responses) have no
+  // owner column: row-level security reaches them through their parent.
   const own = (table: TableName) => (table === 'users' ? 'id' : CHILD_TABLES.has(table) ? null : 'user_id');
   return {
     async list(table, opts = {}) {

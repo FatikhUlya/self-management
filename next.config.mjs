@@ -51,6 +51,11 @@ const nextConfig = {
       { source: '/work/visits', destination: '/work/notes?type=site_visit', permanent: false },
       { source: '/work/portfolio', destination: '/work/notes?type=case_study', permanent: false },
       { source: '/work/meetings', destination: '/work/notes?type=meeting', permanent: false },
+      { source: '/mirror', destination: '/self', permanent: false },
+      { source: '/mirror/new', destination: '/self/assessments/new', permanent: false },
+      { source: '/mirror/feedback', destination: '/self/feedback', permanent: false },
+      { source: '/rules', destination: '/self/principles', permanent: false },
+      { source: '/rules/decisions', destination: '/self/decisions', permanent: false },
     ];
   },
   async headers() {
