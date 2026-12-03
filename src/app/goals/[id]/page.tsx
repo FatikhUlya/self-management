@@ -190,7 +190,7 @@ export default function GoalDetailPage() {
             <LinkGroup
               title={t('goal_linked_savings')}
               empty={t('goal_links_none')}
-              items={linkedSavings.map((s) => ({ id: s.id, label: `${s.title} · ${formatMoney(s.current_amount, locale)} / ${formatMoney(s.target_amount, locale)}`, href: '/finance/goals' }))}
+              items={linkedSavings.map((s) => ({ id: s.id, label: `${s.title} · ${formatMoney(s.current_amount, locale)} / ${formatMoney(s.target_amount, locale)}`, href: '/finance/savings' }))}
             />
             <p className="pt-1 text-caption text-fg-muted">{t('goal_links_hint')}</p>
           </Card>

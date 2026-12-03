@@ -30,7 +30,7 @@ export function formatMoneyCompact(n: number, locale: Locale): string {
   for (const [size, id, en] of units) {
     if (abs >= size) {
       const v = formatNumber(abs / size, locale, abs / size < 10 ? 1 : 0);
-      return `${sign}Rp ${v}${locale === 'id' ? ' ' + id : en}`;
+      return `${sign}Rp ${v}${locale === 'id' ? ' ' + id : en}`;
     }
   }
   return formatMoney(n, locale);

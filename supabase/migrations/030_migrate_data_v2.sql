@@ -417,19 +417,23 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_rule_compliance_day ON public.rule_complian
 -- ── 8. Money ────────────────────────────────────────────────
 -- 8a. Accounts named in transactions but missing from the account list are
 --     created as archived accounts, so every transaction has an account id
---     and no balance changes.
+--     and no balance changes. The old app counted a transaction with no
+--     account name in "Tunai", so those go to the "Tunai" account.
 INSERT INTO public.financial_accounts (user_id, name, opening_balance, archived_at)
-SELECT DISTINCT ON (t.user_id, lower(trim(t.account))) t.user_id, trim(t.account), 0, now()
+SELECT DISTINCT ON (t.user_id, lower(coalesce(nullif(trim(t.account), ''), 'Tunai')))
+       t.user_id, coalesce(nullif(trim(t.account), ''), 'Tunai'), 0, now()
   FROM public.transactions t
- WHERE nullif(trim(t.account), '') IS NOT NULL
+ WHERE t.account_id IS NULL
    AND NOT EXISTS (SELECT 1 FROM public.financial_accounts a
-                    WHERE a.user_id = t.user_id AND lower(trim(a.name)) = lower(trim(t.account)))
- ORDER BY t.user_id, lower(trim(t.account)), t.date, t.created_at
+                    WHERE a.user_id = t.user_id
+                      AND lower(trim(a.name)) = lower(coalesce(nullif(trim(t.account), ''), 'Tunai')))
+ ORDER BY t.user_id, lower(coalesce(nullif(trim(t.account), ''), 'Tunai')), t.date, t.created_at
 ON CONFLICT (user_id, name) DO NOTHING;
 
 UPDATE public.transactions t SET account_id = a.id
   FROM public.financial_accounts a
- WHERE t.account_id IS NULL AND a.user_id = t.user_id AND lower(trim(a.name)) = lower(trim(t.account));
+ WHERE t.account_id IS NULL AND a.user_id = t.user_id
+   AND lower(trim(a.name)) = lower(coalesce(nullif(trim(t.account), ''), 'Tunai'));
 
 -- 8b. Transfers: the old app wrote two rows, "Transfer ke <B>: x" (expense
 --     from A) and "Transfer dari <A>: x" (income to B). They become one

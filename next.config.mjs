@@ -41,6 +41,10 @@ const nextConfig = {
       { source: '/reviews/write', destination: '/reviews', permanent: false },
       { source: '/reviews/period', destination: '/reviews', permanent: false },
       { source: '/reports', destination: '/reviews', permanent: false },
+      { source: '/finance/record', destination: '/finance/transactions?new=1', permanent: false },
+      { source: '/finance/ledger', destination: '/finance/transactions', permanent: false },
+      { source: '/finance/wealth', destination: '/finance/accounts', permanent: false },
+      { source: '/finance/goals', destination: '/finance/savings', permanent: false },
     ];
   },
   async headers() {

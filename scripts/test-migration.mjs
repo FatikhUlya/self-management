@@ -37,6 +37,8 @@ const balancesBefore = await q(`
     FROM financial_accounts a LEFT JOIN transactions t ON t.user_id = a.user_id AND lower(trim(t.account)) = lower(a.name)
    GROUP BY a.id ORDER BY 1, 2`);
 const jagoBefore = await one(`SELECT sum(CASE type WHEN 'income' THEN amount ELSE -amount END) AS b FROM transactions WHERE lower(account) = 'jago'`);
+// The old app counted a transaction without an account name in "Tunai".
+const tunaiBefore = await one(`SELECT sum(CASE type WHEN 'income' THEN amount ELSE -amount END) AS b FROM transactions WHERE user_id = '${A}' AND trim(account) = ''`);
 const totalsBefore = await one(`
   SELECT sum(amount) FILTER (WHERE type = 'income' AND category <> 'Transfer') AS income,
          sum(amount) FILTER (WHERE type = 'expense' AND category <> 'Transfer') AS expense FROM transactions`);
@@ -113,7 +115,8 @@ const balancesAfter = await q(`
          - coalesce((SELECT sum(amount) FROM transactions WHERE account_id = a.id AND type IN ('expense', 'transfer')), 0)
          + coalesce((SELECT sum(amount) FROM transactions WHERE to_account_id = a.id AND type = 'transfer'), 0) AS balance
     FROM financial_accounts a ORDER BY 1, 2`);
-eq('balances unchanged', balancesAfter, [...balancesBefore, { user_id: A, name: 'jago', balance: jagoBefore.b }].sort((x, y) => (x.user_id + x.name).localeCompare(y.user_id + y.name)));
+eq('balances unchanged', balancesAfter, [...balancesBefore, { user_id: A, name: 'jago', balance: jagoBefore.b }, { user_id: A, name: 'tunai', balance: tunaiBefore.b }].sort((x, y) => (x.user_id + x.name).localeCompare(y.user_id + y.name)));
+eq('no account name → Tunai account', (await one(`SELECT a.name FROM transactions t JOIN financial_accounts a ON a.id = t.account_id WHERE t.id = '1c000000-0000-4000-a000-000000000013'`)).name, 'Tunai');
 eq('missing account created archived', (await q(`SELECT name, archived_at IS NOT NULL AS archived FROM financial_accounts WHERE lower(name) = 'jago'`)), [{ name: 'jago', archived: true }]);
 eq('transfers merged', (await q(`SELECT title, amount::int, legacy->>'title' AS old FROM transactions WHERE type = 'transfer' ORDER BY title, id`)).map((r) => `${r.title}:${r.amount}:${r.old}`), [
   'Tabung:100000:Transfer ke Jago: Tabung', 'Tarik tunai:200000:Transfer ke Dompet: Tarik tunai', 'Tarik tunai:200000:Transfer ke Dompet: Tarik tunai',
