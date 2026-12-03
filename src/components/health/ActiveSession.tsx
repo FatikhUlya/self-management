@@ -87,7 +87,7 @@ export function ActiveSession({ session, onChange, onFinish, onDiscard, finishin
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <Field label={t('hl_session_name')} hideLabel>
-              <Input value={session.title} onChange={(e) => edit((s) => ({ ...s, title: e.target.value }))} className="text-base font-semibold" />
+              <Input value={session.title} onChange={(e) => edit((s) => ({ ...s, title: e.target.value }))} className="text-base font-medium" />
             </Field>
             <p className="mt-1 text-sm text-fg-muted">
               <span className="tabular-nums" aria-label={t('hl_elapsed')}>{clock(elapsed)}</span>
@@ -104,7 +104,7 @@ export function ActiveSession({ session, onChange, onFinish, onDiscard, finishin
           <div role="timer" aria-live="off" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primary-soft px-3 py-2 text-sm text-fg">
             <span className="inline-flex items-center gap-2">
               <span>{t('hl_rest')}</span>
-              <span className="text-base font-semibold tabular-nums">{clock(rest)}</span>
+              <span className="text-base font-medium tabular-nums">{clock(rest)}</span>
             </span>
             <span className="flex gap-1">
               <Button size="sm" variant="ghost" onClick={() => setRestUntil((r) => (r ?? Date.now()) + 30_000)}>+30 s</Button>
@@ -120,7 +120,7 @@ export function ActiveSession({ session, onChange, onFinish, onDiscard, finishin
           <Card key={`${i}-${ex.name}`} as="section" aria-label={ex.name} className="space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-base font-semibold text-fg">{ex.name}</h3>
+                <h3 className="text-base font-medium text-fg">{ex.name}</h3>
                 <p className="text-caption text-fg-muted">{prev ? t('hl_last_time', { sets: prev.map(setText).join(', ') }) : t('hl_first_time')}</p>
               </div>
               <Menu
@@ -149,7 +149,7 @@ export function ActiveSession({ session, onChange, onFinish, onDiscard, finishin
                     <span role="cell">
                       <button
                         type="button"
-                        className="h-10 w-10 rounded-md text-sm font-semibold text-fg hover:bg-surface-2"
+                        className="h-10 w-10 rounded-md text-sm font-medium text-fg hover:bg-surface-2"
                         aria-label={t('hl_set_type_button', { n: k + 1, type: t(SET_TYPE_LABEL[s.setType]) })}
                         title={t(SET_TYPE_LABEL[s.setType])}
                         onClick={() => editSet(i, k, { setType: SET_TYPES[(typeIndex + 1) % SET_TYPES.length] })}

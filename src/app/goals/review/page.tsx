@@ -69,7 +69,7 @@ export default function GoalReviewPage() {
                   <Card className="space-y-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <Link href={`/goals/${g.id}`} className="break-words text-base font-semibold text-fg hover:underline">{g.title}</Link>
+                        <Link href={`/goals/${g.id}`} className="break-words text-base font-medium text-fg hover:underline">{g.title}</Link>
                         <p className="text-sm text-fg-muted">
                           {t(GOAL_STATUS_LABEL[statusOf(g)])}
                           {src ? ` · ${t(src === 'growth_goals' ? 'goal_from_growth' : 'goal_from_okr')}` : ''}

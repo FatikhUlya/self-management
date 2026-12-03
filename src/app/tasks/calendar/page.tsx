@@ -241,7 +241,7 @@ export default function CalendarPage() {
                   'hover:bg-primary-soft/50',
                 )}
               >
-                <span className={cn('flex h-6 w-6 items-center justify-center self-start rounded-full text-sm tabular-nums', day === today && 'bg-primary text-primary-fg font-semibold')}>
+                <span className={cn('flex h-6 w-6 items-center justify-center self-start rounded-full text-sm tabular-nums', day === today && 'bg-primary text-primary-fg font-medium')}>
                   {Number(day.slice(8))}
                 </span>
                 <span className="hidden min-w-0 flex-col gap-0.5 md:flex">

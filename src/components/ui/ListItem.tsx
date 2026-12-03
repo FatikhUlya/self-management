@@ -66,7 +66,7 @@ export function ListSection({ title, meta, children }: { title: React.ReactNode;
   return (
     <section className="space-y-2">
       <div className="flex items-baseline justify-between px-1">
-        <h2 className="text-sm font-semibold text-fg-muted">{title}</h2>
+        <h2 className="text-sm font-medium text-fg-muted">{title}</h2>
         {meta && <span className="text-sm tabular-nums text-fg-muted">{meta}</span>}
       </div>
       {children}

@@ -85,7 +85,7 @@ export default function SavingsPage() {
                 <section key={x.id} className="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-4" aria-label={x.title}>
                   <div className="flex items-start gap-2">
                     <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setEditing(x)}>
-                      <span className="block break-words font-semibold text-fg">{x.title}</span>
+                      <span className="block break-words font-medium text-fg">{x.title}</span>
                       <span className="block text-sm text-fg-muted">
                         {[account, x.target_date ? t('sav_by', { date: formatDate(x.target_date, locale, 'medium') }) : null].filter(Boolean).join(' · ')}
                       </span>

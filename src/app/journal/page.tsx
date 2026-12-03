@@ -196,7 +196,7 @@ export default function JournalEntryPage() {
             </Card>
 
             <Card as="section" className="space-y-4" aria-labelledby="wellbeing-title">
-              <h2 id="wellbeing-title" className="text-base font-semibold text-fg">{t('jr_wellbeing')}</h2>
+              <h2 id="wellbeing-title" className="text-base font-medium text-fg">{t('jr_wellbeing')}</h2>
               <Field label={t('jr_drains')}>
                 <Textarea value={form.drains} onChange={(e) => set('drains', e.target.value)} rows={2} />
               </Field>
@@ -209,7 +209,7 @@ export default function JournalEntryPage() {
             </Card>
 
             <Card as="section" className="space-y-4" aria-labelledby="eval-title">
-              <h2 id="eval-title" className="text-base font-semibold text-fg">{t('jr_evaluation')}</h2>
+              <h2 id="eval-title" className="text-base font-medium text-fg">{t('jr_evaluation')}</h2>
               <Field label={t('jr_day_score')}>
                 <Rating label={t('jr_day_score')} value={form.day_score} onChange={(v) => set('day_score', v)} levels={moodLevels} />
               </Field>

@@ -34,7 +34,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('inline-flex max-w-full rounded-md bg-surface-2 p-1 overflow-x-auto no-scrollbar', fullWidth && 'flex w-full', className)}
+      className={cn('inline-flex max-w-full rounded-full border border-border bg-surface p-1 shadow-sm overflow-x-auto no-scrollbar', fullWidth && 'flex w-full', className)}
     >
       {options.map((o, i) => {
         const active = o.value === value;
@@ -52,14 +52,23 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-sm px-3 h-8 text-sm font-medium coarse:min-h-10',
+              'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 h-8 text-sm font-medium coarse:min-h-10',
               'transition-colors duration-fast',
               fullWidth && 'flex-1',
-              active ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg',
+              active ? 'bg-primary text-primary-fg' : 'text-fg-muted hover:text-fg',
             )}
           >
             {o.label}
-            {o.count !== undefined && <span className="tabular-nums text-caption text-fg-muted">{o.count}</span>}
+            {o.count !== undefined && (
+              <span
+                className={cn(
+                  'min-w-5 rounded-full px-1.5 text-center tabular-nums text-caption',
+                  active ? 'bg-accent text-accent-fg' : 'bg-surface-2 text-fg-muted',
+                )}
+              >
+                {o.count}
+              </span>
+            )}
           </button>
         );
       })}

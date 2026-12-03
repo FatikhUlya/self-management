@@ -15,12 +15,16 @@ export interface StatCardProps {
 
 const TONE = { default: 'text-fg', success: 'text-success', warning: 'text-warning', danger: 'text-danger' };
 
-/** One number with its label. Labels wrap; they are never cut off. */
+/**
+ * One number with its label. Labels wrap; they are never cut off.
+ * A plain number (count, streak, score) is set in the dot-matrix face;
+ * formatted values (money, time, "3/5") stay in Geist so they read easily.
+ */
 export function StatCard({ label, value, unit, hint, tone = 'default', href, className }: StatCardProps) {
   return (
     <Card href={href} className={cn('min-w-0', className)}>
       <p className="text-sm text-fg-muted">{label}</p>
-      <p className={cn('mt-1 text-h1 tabular-nums break-words', TONE[tone])}>
+      <p className={cn('mt-1 tabular-nums break-words', typeof value === 'number' ? 'font-pixel text-figure' : 'text-h1', TONE[tone])}>
         {value}
         {unit && <span className="ml-1 text-sm font-normal text-fg-muted">{unit}</span>}
       </p>

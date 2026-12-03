@@ -131,7 +131,7 @@ export default function GoalDetailPage() {
 
           {goal.metric_target != null && (
             <Card as="section" className="space-y-3" aria-labelledby="metric-title">
-              <h2 id="metric-title" className="text-base font-semibold text-fg">{t('goal_metric')}</h2>
+              <h2 id="metric-title" className="text-base font-medium text-fg">{t('goal_metric')}</h2>
               <ProgressBar value={progress ?? 0} label={t('goal_progress')} detail={`${progress ?? 0}%`} />
               <div className="flex flex-wrap items-end gap-3 text-sm text-fg-muted">
                 <span>{t('goal_metric_from_to', { start: goal.metric_start ?? 0, target: goal.metric_target, unit: goal.metric_unit ?? '' })}</span>
@@ -145,7 +145,7 @@ export default function GoalDetailPage() {
 
           <Card as="section" className="space-y-3" aria-labelledby="targets-title">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="targets-title" className="text-base font-semibold text-fg">{t('goal_targets')}</h2>
+              <h2 id="targets-title" className="text-base font-medium text-fg">{t('goal_targets')}</h2>
               <span className="text-sm tabular-nums text-fg-muted">{t('goal_targets_done', { done: allTargets.filter((x) => x.done).length, total: allTargets.length })}</span>
             </div>
             <SegmentedControl<TargetPeriod>
@@ -167,7 +167,7 @@ export default function GoalDetailPage() {
 
           <section className="space-y-2" aria-labelledby="tasks-title">
             <div className="flex items-center justify-between px-1">
-              <h2 id="tasks-title" className="text-base font-semibold text-fg">{t('goal_linked_tasks')}</h2>
+              <h2 id="tasks-title" className="text-base font-medium text-fg">{t('goal_linked_tasks')}</h2>
               <Button size="sm" variant="ghost" icon="plus" onClick={() => setTaskSheet({ open: true, task: null })}>{t('task_add')}</Button>
             </div>
             {openTasks.length === 0 ? (
@@ -184,7 +184,7 @@ export default function GoalDetailPage() {
 
         <aside className="min-w-0 space-y-5">
           <Card as="section" className="space-y-2" aria-labelledby="links-title">
-            <h2 id="links-title" className="text-base font-semibold text-fg">{t('goal_links')}</h2>
+            <h2 id="links-title" className="text-base font-medium text-fg">{t('goal_links')}</h2>
             <LinkGroup title={t('goal_linked_projects')} empty={t('goal_links_none')} items={linkedProjects.map((p) => ({ id: p.id, label: p.name, href: `/tasks/projects/${p.id}` }))} />
             <LinkGroup title={t('goal_linked_habits')} empty={t('goal_links_none')} items={linkedHabits.map((h) => ({ id: h.id, label: h.name, href: '/habits' }))} />
             <LinkGroup

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Icon } from './Icon';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+/** primary: ink pill, the one main action. accent: lime pill, the one "create" action of a screen. */
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 /** @deprecated old variant names, mapped until the last old page is rebuilt. */
@@ -12,16 +13,17 @@ type LegacyVariant = 'default' | 'destructive' | 'outline' | 'link' | 'success';
 type LegacySize = 'default' | 'icon';
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-fg hover:bg-primary/90',
-  secondary: 'bg-surface text-fg border border-border-strong/60 hover:bg-surface-2',
+  primary: 'bg-primary text-primary-fg hover:bg-primary/85',
+  accent: 'bg-accent text-accent-fg hover:brightness-95',
+  secondary: 'bg-surface text-fg border border-border shadow-sm hover:bg-surface-2',
   ghost: 'text-fg hover:bg-surface-2',
   danger: 'bg-danger text-danger-fg hover:bg-danger/90',
 };
 
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-sm gap-1.5 coarse:min-h-11',
-  md: 'h-10 px-4 text-sm gap-2 coarse:min-h-11',
-  lg: 'h-12 px-5 text-base gap-2',
+  sm: 'h-8 px-3.5 text-sm gap-1.5 coarse:min-h-11',
+  md: 'h-10 px-5 text-sm gap-2 coarse:min-h-11',
+  lg: 'h-12 px-6 text-base gap-2',
 };
 
 const LEGACY_VARIANT: Record<LegacyVariant, ButtonVariant> = {
@@ -34,7 +36,7 @@ const LEGACY_VARIANT: Record<LegacyVariant, ButtonVariant> = {
 
 function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSize = 'md', className?: string) {
   return cn(
-    'inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium select-none',
+    'inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium select-none',
     'transition-colors duration-fast ease-standard active:translate-y-px',
     'disabled:pointer-events-none disabled:opacity-50',
     VARIANT[variant],

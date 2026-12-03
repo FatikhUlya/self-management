@@ -27,13 +27,13 @@ export function EmptyState({ icon = 'inbox', title, description, message, action
     <div
       className={cn(
         'flex flex-col items-center justify-center text-center',
-        compact ? 'py-6 px-4' : 'py-12 px-6 rounded-lg border border-dashed border-border',
+        compact ? 'py-6 px-4' : 'py-12 px-6 rounded-xl border border-dashed border-border-strong/40',
         className,
       )}
     >
       <div
         className={cn(
-          'flex items-center justify-center rounded-full bg-surface-2 text-fg-muted',
+          'flex items-center justify-center rounded-lg border border-border bg-surface text-fg shadow-sm',
           compact ? 'mb-2 h-10 w-10' : 'mb-3 h-12 w-12',
         )}
       >
