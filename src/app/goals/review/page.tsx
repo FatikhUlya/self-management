@@ -1,7 +1,7 @@
 'use client';
 
 // Goals moved from the old OKR and growth-goal pages: choose once what each
-// one is now (this year's priority, library, done, stopped).
+// one is now (the chosen year's priority, library, done, stopped).
 import Link from 'next/link';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
@@ -13,11 +13,13 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { GoalsNav } from '@/components/goals/GoalsNav';
+import { useSetPriority } from '@/components/goals/useSetPriority';
+import { GoalYearSwitch } from '@/components/goals/GoalYearSwitch';
+import { useGoalYear } from '@/components/goals/useGoalYear';
 import { useT } from '@/lib/i18n/context';
-import { todayISO } from '@/lib/date';
 import { useTable } from '@/lib/data/store';
 import {
-  lifeGoalsStore, categoryOf, prioritiesOf, setPriority, statusOf,
+  lifeGoalsStore, categoryOf, prioritiesOf, statusOf,
   GOAL_CATEGORIES, GOAL_CATEGORY_LABEL, GOAL_STATUS_LABEL, type GoalCategory, type LifeGoal,
 } from '@/lib/data/tables/lifeGoals';
 import type { Json } from '@/lib/supabase/types';
@@ -32,10 +34,12 @@ function origin(g: LifeGoal): string | null {
 export default function GoalReviewPage() {
   const t = useT();
   const toast = useToast();
-  const year = Number(todayISO().slice(0, 4));
+  const goalYear = useGoalYear();
+  const { year } = goalYear;
   const goals = useTable(lifeGoalsStore);
   const pending = goals.items.filter((g) => g.needs_review);
   const priorities = prioritiesOf(goals.items, year);
+  const priority = useSetPriority();
 
   const run = async (fn: () => Promise<void>) => {
     try {
@@ -50,6 +54,7 @@ export default function GoalReviewPage() {
     <div className="mx-auto max-w-content space-y-5 pb-24">
       <PageHeader title={t('mod_goals')} />
       <GoalsNav />
+      <GoalYearSwitch {...goalYear} />
       {goals.status === 'error' ? (
         <ErrorState description={goals.error?.message} onRetry={() => void lifeGoalsStore.reload()} />
       ) : goals.status !== 'ready' ? (
@@ -87,7 +92,7 @@ export default function GoalReviewPage() {
                         />
                       </label>
                       <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="primary" icon="star" onClick={() => void run(() => setPriority(goals.items, g, year, true))}>
+                        <Button size="sm" variant="primary" icon="star" onClick={() => void priority.toggle(g, year, true)}>
                           {taken && taken.id !== g.id ? t('goal_review_replace', { year }) : t('goal_review_priority', { year })}
                         </Button>
                         <Button size="sm" variant="secondary" onClick={() => void update(g, { needs_review: false, priority_year: null })}>{t('goal_review_library')}</Button>
@@ -103,6 +108,7 @@ export default function GoalReviewPage() {
           </ul>
         </>
       )}
+      {priority.dialog}
     </div>
   );
 }

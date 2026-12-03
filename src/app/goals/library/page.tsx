@@ -11,19 +11,20 @@ import { List, ListItem } from '@/components/ui/ListItem';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
-import { useToast } from '@/components/ui/Toast';
 import { GoalsNav } from '@/components/goals/GoalsNav';
+import { GoalYearSwitch } from '@/components/goals/GoalYearSwitch';
 import { GoalSheet } from '@/components/goals/GoalSheet';
 import { useDeleteGoal } from '@/components/goals/useDeleteGoal';
+import { useSetPriority } from '@/components/goals/useSetPriority';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
-import { todayISO } from '@/lib/date';
+import { useGoalYear } from '@/components/goals/useGoalYear';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import { GOAL_SUGGESTIONS, suggestionText } from '@/lib/data/goalSuggestions';
 import {
-  lifeGoalsStore, categoryOf, setPriority, statusOf, prioritiesOf,
+  lifeGoalsStore, categoryOf, statusOf, prioritiesOf,
   GOAL_CATEGORIES, GOAL_CATEGORY_ICON, GOAL_CATEGORY_LABEL, GOAL_STATUS_LABEL, MIN_GOALS_PER_CATEGORY,
   type GoalCategory, type GoalStatus, type LifeGoal,
 } from '@/lib/data/tables/lifeGoals';
@@ -33,8 +34,8 @@ const STATUS_TONE: Record<GoalStatus, 'neutral' | 'primary' | 'success'> = { ide
 export default function GoalLibraryPage() {
   const { t, locale } = useI18n();
   const router = useRouter();
-  const toast = useToast();
-  const year = Number(todayISO().slice(0, 4));
+  const goalYear = useGoalYear();
+  const { year } = goalYear;
   const goals = useTable(lifeGoalsStore);
   const actions = useTableActions(lifeGoalsStore);
   const [cat, setCat] = usePersistentState<GoalCategory>('goals:library:category', 'finance', GOAL_CATEGORIES);
@@ -50,13 +51,8 @@ export default function GoalLibraryPage() {
   const titles = new Set(list.map((g) => g.title.toLowerCase()));
   const ideas = GOAL_SUGGESTIONS[cat].map((p) => suggestionText(p, locale)).filter((s) => !titles.has(s.toLowerCase()));
 
-  const togglePriority = async (g: LifeGoal) => {
-    try {
-      await setPriority(goals.items, g, year, g.priority_year !== year);
-    } catch {
-      toast.error(t('ui_save_failed'));
-    }
-  };
+  const priority = useSetPriority();
+  const togglePriority = (g: LifeGoal) => priority.toggle(g, year, g.priority_year !== year);
   const add = async (title: string) => Boolean(await actions.add({ title, category: cat, status: 'idea' }));
   const submitQuick = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +69,7 @@ export default function GoalLibraryPage() {
         actions={<Button variant="primary" icon="plus" onClick={() => setSheet({ open: true, goal: null })}>{t('goal_add')}</Button>}
       />
       <GoalsNav />
+      <GoalYearSwitch {...goalYear} />
 
       {goals.status === 'error' ? (
         <ErrorState description={goals.error?.message} onRetry={() => void lifeGoalsStore.reload()} />
@@ -161,8 +158,8 @@ export default function GoalLibraryPage() {
                       trailing={
                         statusOf(g) !== 'dropped' && statusOf(g) !== 'achieved' ? (
                           <Button size="sm" variant={isPriority ? 'secondary' : 'ghost'} icon="star" onClick={() => void togglePriority(g)} aria-pressed={isPriority}>
-                            <span className="hidden sm:inline">{isPriority ? t('goal_unset_priority') : t('goal_set_priority')}</span>
-                            <span className="sr-only sm:hidden">{isPriority ? t('goal_unset_priority') : t('goal_set_priority')}</span>
+                            <span className="hidden sm:inline">{isPriority ? t('goal_unset_priority', { year }) : t('goal_set_priority', { year })}</span>
+                            <span className="sr-only sm:hidden">{isPriority ? t('goal_unset_priority', { year }) : t('goal_set_priority', { year })}</span>
                           </Button>
                         ) : undefined
                       }
@@ -181,6 +178,7 @@ export default function GoalLibraryPage() {
 
       <GoalSheet open={sheet.open} goal={sheet.goal} category={cat} onClose={() => setSheet((s) => ({ ...s, open: false }))} onDelete={askDelete} />
       {dialog}
+      {priority.dialog}
     </div>
   );
 }

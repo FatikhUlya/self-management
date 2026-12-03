@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
 import { useT } from '@/lib/i18n/context';
 import { useTable } from '@/lib/data/store';
+import { useSetPriority } from './useSetPriority';
 import {
   lifeGoalsStore, categoryOf, setPriority, statusOf, GOAL_CATEGORY_LABEL, GOAL_STATUS_LABEL, type GoalCategory, type LifeGoal,
 } from '@/lib/data/tables/lifeGoals';
@@ -19,6 +20,7 @@ export function PriorityPicker({ category, year, onClose }: { category: GoalCate
   const goals = useTable(lifeGoalsStore).items;
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
+  const priority = useSetPriority();
   const choices = category
     ? goals.filter((g) => categoryOf(g) === category && statusOf(g) !== 'dropped' && statusOf(g) !== 'achieved' && g.priority_year !== year)
     : [];
@@ -26,8 +28,7 @@ export function PriorityPicker({ category, year, onClose }: { category: GoalCate
   const pick = async (goal: LifeGoal) => {
     setBusy(true);
     try {
-      await setPriority(goals, goal, year, true);
-      onClose();
+      await priority.toggle(goal, year, true, onClose);
     } catch {
       toast.error(t('ui_save_failed'));
     } finally {
@@ -83,6 +84,7 @@ export function PriorityPicker({ category, year, onClose }: { category: GoalCate
         </form>
         <Link href="/goals/library" className="inline-block text-sm font-medium text-primary-text hover:underline">{t('goal_open_library')}</Link>
       </div>
+      {priority.dialog}
     </Sheet>
   );
 }
