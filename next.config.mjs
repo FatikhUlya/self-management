@@ -46,6 +46,7 @@ const nextConfig = {
       { source: '/finance/wealth', destination: '/finance/accounts', permanent: false },
       { source: '/finance/goals', destination: '/finance/savings', permanent: false },
       { source: '/health/metrics', destination: '/health/body', permanent: false },
+      { source: '/learning/schedule', destination: '/learning', permanent: false },
     ];
   },
   async headers() {

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Menu, type MenuAction } from './Menu';
 
@@ -16,13 +17,15 @@ export interface ListItemProps {
   actions?: MenuAction[];
   /** Opens the item (usually the edit sheet). */
   onClick?: () => void;
+  /** Opens a page instead (a detail page). */
+  href?: string;
   /** Dims and strikes the title (done items). */
   done?: boolean;
   className?: string;
 }
 
 /** One row of any list: tasks, transactions, notes, entries. */
-export function ListItem({ title, meta, leading, trailing, actions, onClick, done, className }: ListItemProps) {
+export function ListItem({ title, meta, leading, trailing, actions, onClick, href, done, className }: ListItemProps) {
   const body = (
     <div className="min-w-0 flex-1 py-2.5">
       <p className={cn('text-base text-fg break-words', done && 'text-fg-muted line-through')}>{title}</p>
@@ -30,9 +33,13 @@ export function ListItem({ title, meta, leading, trailing, actions, onClick, don
     </div>
   );
   return (
-    <li className={cn('flex min-h-14 items-center gap-3 px-3 md:px-4', onClick && 'hover:bg-surface-2/60', className)}>
+    <li className={cn('flex min-h-14 items-center gap-3 px-3 md:px-4', (onClick || href) && 'hover:bg-surface-2/60', className)}>
       {leading && <div className="flex shrink-0 items-center">{leading}</div>}
-      {onClick ? (
+      {href ? (
+        <Link href={href} className="min-w-0 flex-1 rounded-sm focus-visible:outline-offset-0">
+          {body}
+        </Link>
+      ) : onClick ? (
         <button type="button" onClick={onClick} className="min-w-0 flex-1 text-left rounded-sm focus-visible:outline-offset-0">
           {body}
         </button>

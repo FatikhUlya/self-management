@@ -55,10 +55,12 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   fullWidth?: boolean;
   /** Renders a link styled as a button. */
   href?: string;
+  /** The link leaves the app: opens in a new tab. */
+  external?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'secondary', size = 'md', icon, iconRight, loading, fullWidth, href, className, children, disabled, type, ...props },
+  { variant = 'secondary', size = 'md', icon, iconRight, loading, fullWidth, href, external, className, children, disabled, type, ...props },
   ref,
 ) {
   const v: ButtonVariant = variant in LEGACY_VARIANT ? LEGACY_VARIANT[variant as LegacyVariant] : (variant as ButtonVariant);
@@ -78,6 +80,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     </>
   );
 
+  if (href && external) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+        {content}
+      </a>
+    );
+  }
   if (href) {
     return (
       <Link href={href} className={classes} aria-disabled={disabled || undefined}>

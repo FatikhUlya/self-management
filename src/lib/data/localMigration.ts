@@ -6,6 +6,7 @@
 // per account and device, and never overwrites data already in the account.
 import { getDataSession } from './session';
 import { profileStore, COMPASS_FIELDS, type Compass } from './tables/lifeGoals';
+import { dictionaryStore, sameWord } from './tables/learning';
 import type { Json } from '@/lib/supabase/types';
 
 const OLD_KEY = /^(lifeos[_-]|draft_|personal_traits_evaluation$|dismissed_gcal_ids$|gcal_)/;
@@ -50,7 +51,40 @@ const STEPS: Step[] = [
       else await profileStore.add({ kind: 'profile', date: null, title: '', data: next });
     },
   },
+  {
+    // Words the old app kept only in this browser when the dictionary table was missing.
+    id: 'dictionary-v1',
+    pending: () => oldWords().length > 0,
+    async run() {
+      await dictionaryStore.load();
+      for (const w of oldWords()) {
+        const have = dictionaryStore.getSnapshot().items;
+        if (have.some((x) => x.id === w.id || sameWord(x, w))) continue;
+        await dictionaryStore.add(w);
+      }
+    },
+  },
 ];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Entries of the old `lifeos_dictionary` key that have both words. */
+function oldWords(): { id?: string; indonesian: string; translation: string; language: string }[] {
+  try {
+    const list = JSON.parse(window.localStorage.getItem('lifeos_dictionary') ?? '[]');
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((w) => w && typeof w.indonesian === 'string' && typeof w.translation === 'string' && w.indonesian.trim() && w.translation.trim())
+      .map((w) => ({
+        ...(typeof w.id === 'string' && UUID.test(w.id) ? { id: w.id } : {}),
+        indonesian: w.indonesian.trim(),
+        translation: w.translation.trim(),
+        language: typeof w.language === 'string' && w.language.trim() ? w.language.trim() : 'English',
+      }));
+  } catch {
+    return [];
+  }
+}
 
 const doneKey = (userId: string) => `lifeos:local-migrated:${userId}`;
 
