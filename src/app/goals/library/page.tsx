@@ -18,7 +18,7 @@ import { useDeleteGoal } from '@/components/goals/useDeleteGoal';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
-import { todayISO } from '@/lib/date';
+import { useGoalYear } from '@/components/goals/useGoalYear';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import { GOAL_SUGGESTIONS, suggestionText } from '@/lib/data/goalSuggestions';
@@ -34,7 +34,7 @@ export default function GoalLibraryPage() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const toast = useToast();
-  const year = Number(todayISO().slice(0, 4));
+  const { year } = useGoalYear();
   const goals = useTable(lifeGoalsStore);
   const actions = useTableActions(lifeGoalsStore);
   const [cat, setCat] = usePersistentState<GoalCategory>('goals:library:category', 'finance', GOAL_CATEGORIES);
@@ -161,8 +161,8 @@ export default function GoalLibraryPage() {
                       trailing={
                         statusOf(g) !== 'dropped' && statusOf(g) !== 'achieved' ? (
                           <Button size="sm" variant={isPriority ? 'secondary' : 'ghost'} icon="star" onClick={() => void togglePriority(g)} aria-pressed={isPriority}>
-                            <span className="hidden sm:inline">{isPriority ? t('goal_unset_priority') : t('goal_set_priority')}</span>
-                            <span className="sr-only sm:hidden">{isPriority ? t('goal_unset_priority') : t('goal_set_priority')}</span>
+                            <span className="hidden sm:inline">{isPriority ? t('goal_unset_priority', { year }) : t('goal_set_priority', { year })}</span>
+                            <span className="sr-only sm:hidden">{isPriority ? t('goal_unset_priority', { year }) : t('goal_set_priority', { year })}</span>
                           </Button>
                         ) : undefined
                       }

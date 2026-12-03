@@ -21,7 +21,8 @@ import { useDeleteGoal } from '@/components/goals/useDeleteGoal';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { TaskSheet } from '@/components/tasks/TaskSheet';
 import { useI18n } from '@/lib/i18n/context';
-import { formatDate, todayISO } from '@/lib/date';
+import { formatDate } from '@/lib/date';
+import { useGoalYear } from '@/components/goals/useGoalYear';
 import { formatMoney } from '@/lib/format';
 import { getPeriod } from '@/lib/period';
 import { useTable } from '@/lib/data/store';
@@ -39,8 +40,7 @@ export default function GoalDetailPage() {
   const router = useRouter();
   const { t, locale } = useI18n();
   const toast = useToast();
-  const today = todayISO();
-  const year = Number(today.slice(0, 4));
+  const { year, today, anchor } = useGoalYear();
   const goals = useTable(lifeGoalsStore);
   const targets = useTable(goalTargetsStore).items;
   const tasks = useTable(tasksStore).items;
@@ -70,7 +70,7 @@ export default function GoalDetailPage() {
 
   const progress = metricProgress(goal);
   const isPriority = goal.priority_year === year;
-  const start = period === 'none' ? today : getPeriod(period, today, locale).start;
+  const start = period === 'none' ? today : getPeriod(period, anchor, locale).start;
   const list = period === 'none' ? targetsOf(targets, goal.id, 'none') : targetsOf(targets, goal.id, period, start);
   const allTargets = targetsOf(targets, goal.id);
   const openTasks = linkedTasks.filter(isOpen);
@@ -78,7 +78,7 @@ export default function GoalDetailPage() {
   const linkedProjects = projects.filter((p) => p.life_goal_id === goal.id);
   const linkedHabits = habits.filter((h) => h.life_goal_id === goal.id && !isArchived(h));
   const linkedSavings = savings.filter((s) => s.life_goal_id === goal.id);
-  const periodLabel = period === 'none' ? t('goal_tp_none') : getPeriod(period, today, locale).label;
+  const periodLabel = period === 'none' ? t('goal_tp_none') : getPeriod(period, anchor, locale).label;
 
   const updateCurrent = (v: number | null) => void goalActions.update(goal.id, { metric_current: v });
   const togglePriority = async () => {
@@ -98,7 +98,7 @@ export default function GoalDetailPage() {
           <>
             {statusOf(goal) !== 'dropped' && statusOf(goal) !== 'achieved' && (
               <Button variant="secondary" icon="star" aria-pressed={isPriority} onClick={() => void togglePriority()}>
-                {isPriority ? t('goal_unset_priority') : t('goal_set_priority')}
+                {isPriority ? t('goal_unset_priority', { year }) : t('goal_set_priority', { year })}
               </Button>
             )}
             <Button variant="secondary" icon="edit" onClick={() => setEditing(true)}>{t('ui_edit')}</Button>
