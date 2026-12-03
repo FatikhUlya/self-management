@@ -1,13 +1,14 @@
 // iPhone Shortcut for habits (migration 031).
 //
-//   GET  ?tz=Asia/Jakarta        → { "○ Minum air": "<id>", "✓ Baca": "<id>" }
-//   POST ?tz=Asia/Jakarta&id=<id> → plain text for a notification
+//   GET  ?tz=Asia/Jakarta → ["○ Minum air", "✓ Baca"]   (for "Choose from List")
+//   POST ?tz=Asia/Jakarta, body { "pick": "○ Minum air" } → text for a notification
 //
 // Both take `Authorization: Bearer <token>` from Pengaturan → Shortcut iPhone.
 // The token can only list and check habits; the database functions check it.
-// The day is today in `tz` (the address in Settings carries the phone's zone);
-// `date=YYYY-MM-DD` overrides it. POST also accepts { "id", "date" } as JSON.
-// `lang=en` gives English text.
+// The list is plain names so iOS shows nothing else; the server finds the
+// habit from the picked name again. `pick` may also come as a form field or in
+// the address, and `id=<uuid>` still works. The day is today in `tz`;
+// `date=YYYY-MM-DD` overrides it. `lang=en` gives English text.
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -82,6 +83,27 @@ function client() {
   return createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+interface HabitRow { id: string; name: string; done: boolean }
+
+/** "Name", or "Name (2)" for the second habit with the same name, in list order. */
+function namesOf(rows: HabitRow[]): string[] {
+  const seen = new Map<string, number>();
+  return rows.map((r) => {
+    const n = (seen.get(r.name) ?? 0) + 1;
+    seen.set(r.name, n);
+    return n === 1 ? r.name : `${r.name} (${n})`;
+  });
+}
+
+const label = (row: HabitRow, name: string) => `${row.done ? '✓' : '○'} ${name}`;
+/** The picked label without its ○/✓ mark: the mark may have changed since. */
+const bare = (s: string) => s.trim().replace(/^(?:○|✓|●|✔\uFE0F?)\s*/, '').trim().toLowerCase();
+
+async function listHabits(token: string, date: string) {
+  const { data, error } = await client().rpc('shortcut_habits' as never, { p_token: token, p_date: date } as never);
+  return { rows: (data ?? []) as HabitRow[], error };
+}
+
 export async function GET(request: NextRequest) {
   const lang = langOf(request);
   if (!supabaseUrl || !supabaseAnonKey) return fail(lang, 'not_configured');
@@ -90,19 +112,32 @@ export async function GET(request: NextRequest) {
   if (!token) return fail(lang, 'invalid_token');
   if (!date) return fail(lang, 'invalid_date');
 
-  const { data, error } = await client().rpc('shortcut_habits' as never, { p_token: token, p_date: date } as never);
+  const { rows, error } = await listHabits(token, date);
   if (error) return fail(lang, errorKey(error.message));
+  const names = namesOf(rows);
+  return NextResponse.json(rows.map((r, i) => label(r, names[i])), { headers: { 'cache-control': 'no-store' } });
+}
 
-  // A dictionary of label → id: Shortcuts' "Choose from List" shows the labels,
-  // then "Get Dictionary Value" gives the id. Same names get a number.
-  const out: Record<string, string> = {};
-  for (const row of (data ?? []) as { id: string; name: string; done: boolean }[]) {
-    const base = `${row.done ? '✓' : '○'} ${row.name}`;
-    let label = base;
-    for (let n = 2; label in out; n += 1) label = `${base} (${n})`;
-    out[label] = row.id;
+/** Reads `pick`, `id` and `date` from JSON, a form, or the address. */
+async function readInput(request: NextRequest): Promise<Record<string, unknown> | null> {
+  const raw = await request.text();
+  let body: Record<string, unknown> = {};
+  if (raw.trim()) {
+    if ((request.headers.get('content-type') || '').includes('application/x-www-form-urlencoded')) {
+      body = Object.fromEntries(new URLSearchParams(raw));
+    } else {
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) body = parsed as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    }
   }
-  return NextResponse.json(out, { headers: { 'cache-control': 'no-store' } });
+  const q = request.nextUrl.searchParams;
+  const pick = typeof body.pick === 'string' ? body.pick : q.get('pick') ?? undefined;
+  const id = typeof body.id === 'string' ? body.id : q.get('id') ?? undefined;
+  return { pick, id, date: body.date };
 }
 
 export async function POST(request: NextRequest) {
@@ -111,22 +146,25 @@ export async function POST(request: NextRequest) {
   const token = tokenOf(request);
   if (!token) return fail(lang, 'invalid_token');
 
-  // The id comes in the address (?id=) or as JSON; a body is optional.
-  let body: { id?: unknown; date?: unknown } = {};
-  const raw = await request.text();
-  if (raw.trim()) {
-    try {
-      body = (JSON.parse(raw) ?? {}) as typeof body;
-    } catch {
-      return fail(lang, 'bad_request');
-    }
-  }
-  const id = request.nextUrl.searchParams.get('id') || body.id;
-  const date = dayOf(request, body.date);
-  if (typeof id !== 'string' || !UUID.test(id.trim())) return fail(lang, 'unknown_habit');
+  const input = await readInput(request);
+  if (!input) return fail(lang, 'bad_request');
+  const date = dayOf(request, input.date);
   if (!date) return fail(lang, 'invalid_date');
 
-  const { data, error } = await client().rpc('shortcut_toggle_habit' as never, { p_token: token, p_habit_id: id.trim(), p_date: date } as never);
+  // A habit id, or the label picked from the list (an id-less value in `id`
+  // is treated as a label too).
+  const given = [input.id, input.pick].find((v): v is string => typeof v === 'string' && v.trim() !== '')?.trim() ?? '';
+  let habitId = UUID.test(given) ? given : '';
+  if (!habitId && given) {
+    const { rows, error } = await listHabits(token, date);
+    if (error) return fail(lang, errorKey(error.message));
+    const names = namesOf(rows);
+    const i = names.findIndex((n) => n.toLowerCase() === bare(given));
+    if (i >= 0) habitId = rows[i].id;
+  }
+  if (!habitId) return fail(lang, 'unknown_habit');
+
+  const { data, error } = await client().rpc('shortcut_toggle_habit' as never, { p_token: token, p_habit_id: habitId, p_date: date } as never);
   if (error) return fail(lang, errorKey(error.message));
   const row = (Array.isArray(data) ? data[0] : data) as { name: string; done: boolean } | undefined;
   if (!row) return fail(lang, 'failed');

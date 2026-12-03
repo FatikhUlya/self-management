@@ -18,7 +18,7 @@ import { SHORTCUT_PATH, createShortcutToken, getShortcutStatus, revokeShortcutTo
 
 const GUIDE: { title: TranslationKey; steps: TranslationKey[] }[] = [
   { title: 'st_sc_g1', steps: ['st_sc_a1', 'st_sc_a2'] },
-  { title: 'st_sc_g2', steps: ['st_sc_b1', 'st_sc_b2', 'st_sc_b3', 'st_sc_b4', 'st_sc_b5', 'st_sc_b6', 'st_sc_b7', 'st_sc_b8', 'st_sc_b9', 'st_sc_b10'] },
+  { title: 'st_sc_g2', steps: ['st_sc_b1', 'st_sc_b2', 'st_sc_b3', 'st_sc_b4', 'st_sc_b5', 'st_sc_b6', 'st_sc_b7', 'st_sc_b8', 'st_sc_b9'] },
   { title: 'st_sc_g3', steps: ['st_sc_c1', 'st_sc_c2', 'st_sc_c3'] },
   { title: 'st_sc_g4', steps: ['st_sc_d1', 'st_sc_d2', 'st_sc_d3'] },
 ];
@@ -83,7 +83,6 @@ export function ShortcutPanel() {
   };
 
   const active = Boolean(status);
-  const checkUrl = `${listUrl}&id=`;
   const copyField = (label: string, value: string, button: string, hint?: string) => (
     <div className="space-y-2">
       <Field label={label} hint={hint}>
@@ -137,7 +136,6 @@ export function ShortcutPanel() {
           </div>
 
           {copyField(t('st_sc_list_url'), listUrl, t('st_sc_copy_list_url'))}
-          {copyField(t('st_sc_check_url'), checkUrl, t('st_sc_copy_check_url'), t('st_sc_check_url_hint'))}
 
           <details className="rounded-md bg-surface-2 px-3 py-2">
             <summary className="cursor-pointer py-1 text-sm font-medium text-fg">{t('st_sc_guide')}</summary>
