@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import { useReveal } from '@/components/motion/useReveal';
 import { useI18n } from '@/lib/i18n/context';
+import { habitLogsStore } from '@/lib/data/tables/habits';
 import { SideNav } from './SideNav';
 import { BottomNav } from './BottomNav';
 import { QuickAddFab, QuickAddProvider } from './QuickAdd';
@@ -18,6 +19,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const mainRef = useRef<HTMLElement>(null);
   useReveal(mainRef, pathname ?? '');
+  // Habits can be checked from the iPhone Shortcut while the app sits in the
+  // background: reload the check-ins when the app is shown again.
+  useEffect(() => {
+    const onShow = () => {
+      if (document.visibilityState === 'visible' && habitLogsStore.getSnapshot().status === 'ready') void habitLogsStore.reload();
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, []);
 
   // Public pages (feedback form) render without the app frame.
   if (pathname?.startsWith('/f/')) {

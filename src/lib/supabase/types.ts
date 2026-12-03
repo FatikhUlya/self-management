@@ -1745,6 +1745,29 @@ export interface Database {
         };
         Relationships: [];
       };
+      shortcut_tokens: {
+        Row: {
+          user_id: string;
+          token_hash: string;
+          created_at: string;
+          last_used_at: string | null;
+        };
+        Insert: {
+          user_id: string;
+          token_hash: string;
+          created_at?: string;
+          last_used_at?: string | null;
+        };
+        Update: {
+          user_id?: string;
+          token_hash?: string;
+          created_at?: string;
+          last_used_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: 'shortcut_tokens_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
+        ];
+      };
       sleep_logs: {
         Row: {
           id: string;

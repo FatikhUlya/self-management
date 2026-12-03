@@ -1,0 +1,149 @@
+'use client';
+
+// Settings › iPhone Shortcut: make or revoke the token that lets an Apple
+// Shortcut (run by Back Tap) list today's habits and check one off.
+import { useCallback, useEffect, useState } from 'react';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Field } from '@/components/ui/Field';
+import { Input } from '@/components/ui/Input';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useToast } from '@/components/ui/Toast';
+import { useI18n } from '@/lib/i18n/context';
+import type { TranslationKey } from '@/lib/i18n/id';
+import { useAuth } from '@/lib/auth';
+import { formatTimestamp } from '@/lib/date';
+import { SHORTCUT_PATH, createShortcutToken, getShortcutStatus, revokeShortcutToken, type ShortcutStatus } from '@/lib/data/shortcut';
+
+const STEPS: TranslationKey[] = ['st_sc_step1', 'st_sc_step2', 'st_sc_step3', 'st_sc_step4', 'st_sc_step5', 'st_sc_step6', 'st_sc_step7', 'st_sc_step8'];
+
+export function ShortcutPanel() {
+  const { t, locale } = useI18n();
+  const toast = useToast();
+  const { isDbConnected } = useAuth();
+  const [status, setStatus] = useState<ShortcutStatus | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [token, setToken] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState<'renew' | 'revoke' | null>(null);
+  const [url, setUrl] = useState(SHORTCUT_PATH);
+
+  const load = useCallback(async () => {
+    setFailed(false);
+    try {
+      setStatus(await getShortcutStatus());
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    setUrl(window.location.origin + SHORTCUT_PATH);
+    if (isDbConnected) void load();
+  }, [isDbConnected, load]);
+
+  const create = async () => {
+    setBusy(true);
+    try {
+      setToken(await createShortcutToken());
+      await load();
+    } catch {
+      toast.error(t('ui_save_failed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revoke = async () => {
+    try {
+      await revokeShortcutToken();
+      setToken('');
+      await load();
+      toast.success(t('st_sc_revoked'));
+    } catch {
+      toast.error(t('ui_save_failed'));
+    }
+  };
+
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(t('st_sc_copied'));
+    } catch {
+      toast.error(t('st_diagnostics_failed'));
+    }
+  };
+
+  const active = Boolean(status);
+
+  return (
+    <Card className="space-y-4">
+      <CardHeader
+        title={t('st_sc_title')}
+        meta={isDbConnected && status !== undefined && !failed ? <Badge tone={active ? 'success' : 'neutral'}>{active ? t('st_sc_active') : t('st_sc_inactive')}</Badge> : undefined}
+      />
+      <p className="text-sm text-fg-muted">{t('st_sc_desc')}</p>
+
+      {!isDbConnected ? (
+        <p className="text-sm text-fg-muted">{t('st_sc_local')}</p>
+      ) : failed ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm text-fg-muted">{t('st_sc_load_failed')}</p>
+          <Button variant="secondary" size="sm" icon="refresh" onClick={() => void load()}>{t('ui_retry')}</Button>
+        </div>
+      ) : (
+        <>
+          {status && (
+            <p className="text-sm text-fg-muted">
+              {t('st_sc_since', { date: formatTimestamp(status.created_at, locale) })}{' '}
+              {status.last_used_at ? t('st_sc_last_used', { date: formatTimestamp(status.last_used_at, locale) }) : t('st_sc_never_used')}
+            </p>
+          )}
+
+          {token && (
+            <div className="space-y-3 rounded-md bg-primary-soft p-3">
+              <Field label={t('st_sc_token')} hint={t('st_sc_token_hint')}>
+                <Input readOnly value={token} onFocus={(e) => e.currentTarget.select()} className="font-mono text-sm" />
+              </Field>
+              <Button variant="primary" size="sm" onClick={() => void copy(token)}>{t('st_sc_copy_token')}</Button>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            {active ? (
+              <>
+                <Button variant="secondary" size="sm" icon="refresh" loading={busy} onClick={() => setAsk('renew')}>{t('st_sc_renew')}</Button>
+                <Button variant="ghost" size="sm" onClick={() => setAsk('revoke')}>{t('st_sc_revoke')}</Button>
+              </>
+            ) : (
+              status !== undefined && <Button variant="primary" size="sm" loading={busy} onClick={() => void create()}>{t('st_sc_create')}</Button>
+            )}
+          </div>
+
+          <Field label={t('st_sc_url')}>
+            <Input readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="font-mono text-sm" />
+          </Field>
+          <Button variant="secondary" size="sm" onClick={() => void copy(url)}>{t('st_sc_copy_url')}</Button>
+
+          <details className="rounded-md bg-surface-2 px-3 py-2">
+            <summary className="cursor-pointer py-1 text-sm font-medium text-fg">{t('st_sc_guide')}</summary>
+            <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm text-fg">
+              {STEPS.map((k) => <li key={k}>{t(k)}</li>)}
+            </ol>
+          </details>
+        </>
+      )}
+
+      <ConfirmDialog
+        open={ask !== null}
+        onClose={() => setAsk(null)}
+        onConfirm={() => (ask === 'renew' ? create() : revoke())}
+        tone={ask === 'renew' ? 'primary' : 'danger'}
+        title={ask === 'renew' ? t('st_sc_renew_title') : t('st_sc_revoke_title')}
+        description={t('st_sc_breaks')}
+        confirmLabel={ask === 'renew' ? t('st_sc_renew') : t('st_sc_revoke')}
+      />
+    </Card>
+  );
+}

@@ -55,7 +55,7 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=
 
 ### Database
 
-Run every file in [supabase/migrations/](supabase/migrations/) **in numeric order** (`001` → `030`) in the Supabase SQL Editor. Later migrations depend on earlier ones. Before `028`–`030` on an existing database, download a backup from Settings › Data: `028` copies every table to the `backup_20261202` schema, `029` adds the v2 schema and `030` moves the old data into it. `supabase/restore/restore_20261202.sql` puts everything back from that copy.
+Run every file in [supabase/migrations/](supabase/migrations/) **in numeric order** (`001` → `031`) in the Supabase SQL Editor. Later migrations depend on earlier ones. Before `028`–`030` on an existing database, download a backup from Settings › Data: `028` copies every table to the `backup_20261202` schema, `029` adds the v2 schema and `030` moves the old data into it. `supabase/restore/restore_20261202.sql` puts everything back from that copy. `031` only adds the iPhone Shortcut token table and its functions (Settings › iPhone Shortcut).
 
 Step-by-step guides (in Indonesian):
 
@@ -71,6 +71,7 @@ Step-by-step guides (in Indonesian):
 | `npm run check` | Lint, typecheck and build |
 | `npm run lint` / `npm run typecheck` | One check on its own |
 | `npm run test:migration` | Run all migrations on PGlite and check that old data survives |
+| `npm run test:shortcut` | Run migration 031 on PGlite and check the iPhone Shortcut token and habit functions |
 | `npm run gen:types` | Regenerate `src/lib/supabase/types.ts` from the migrations |
 
 ## Project layout
