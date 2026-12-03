@@ -13,12 +13,13 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { GoalsNav } from '@/components/goals/GoalsNav';
+import { useSetPriority } from '@/components/goals/useSetPriority';
 import { GoalYearSwitch } from '@/components/goals/GoalYearSwitch';
 import { useGoalYear } from '@/components/goals/useGoalYear';
 import { useT } from '@/lib/i18n/context';
 import { useTable } from '@/lib/data/store';
 import {
-  lifeGoalsStore, categoryOf, prioritiesOf, setPriority, statusOf,
+  lifeGoalsStore, categoryOf, prioritiesOf, statusOf,
   GOAL_CATEGORIES, GOAL_CATEGORY_LABEL, GOAL_STATUS_LABEL, type GoalCategory, type LifeGoal,
 } from '@/lib/data/tables/lifeGoals';
 import type { Json } from '@/lib/supabase/types';
@@ -38,6 +39,7 @@ export default function GoalReviewPage() {
   const goals = useTable(lifeGoalsStore);
   const pending = goals.items.filter((g) => g.needs_review);
   const priorities = prioritiesOf(goals.items, year);
+  const priority = useSetPriority();
 
   const run = async (fn: () => Promise<void>) => {
     try {
@@ -90,7 +92,7 @@ export default function GoalReviewPage() {
                         />
                       </label>
                       <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="primary" icon="star" onClick={() => void run(() => setPriority(goals.items, g, year, true))}>
+                        <Button size="sm" variant="primary" icon="star" onClick={() => void priority.toggle(g, year, true)}>
                           {taken && taken.id !== g.id ? t('goal_review_replace', { year }) : t('goal_review_priority', { year })}
                         </Button>
                         <Button size="sm" variant="secondary" onClick={() => void update(g, { needs_review: false, priority_year: null })}>{t('goal_review_library')}</Button>
@@ -106,6 +108,7 @@ export default function GoalReviewPage() {
           </ul>
         </>
       )}
+      {priority.dialog}
     </div>
   );
 }

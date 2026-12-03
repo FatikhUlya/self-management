@@ -1666,6 +1666,9 @@ export const id = {
   goal_stat_year_starts: '{year} dimulai',
   goal_stat_days_left: 'hari lagi',
   goal_stat_year_targets: 'Target {year}',
+  goal_move_priority_title: 'Pindahkan ke prioritas {year}?',
+  goal_move_priority_desc: '"{title}" sekarang prioritas {from}. Kalau dipindah, goal ini keluar dari rencana {from}. Target {from}-nya tetap tersimpan.',
+  goal_move_priority_confirm: 'Pindahkan ke {year}',
 } as const;
 
 export type TranslationKey = keyof typeof id;

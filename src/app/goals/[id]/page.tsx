@@ -14,10 +14,10 @@ import { List, ListItem } from '@/components/ui/ListItem';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
-import { useToast } from '@/components/ui/Toast';
 import { GoalSheet } from '@/components/goals/GoalSheet';
 import { TargetList } from '@/components/goals/TargetList';
 import { useDeleteGoal } from '@/components/goals/useDeleteGoal';
+import { useSetPriority } from '@/components/goals/useSetPriority';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { TaskSheet } from '@/components/tasks/TaskSheet';
 import { useI18n } from '@/lib/i18n/context';
@@ -31,7 +31,7 @@ import { tasksStore, compareTasks, isOpen, type Task } from '@/lib/data/tables/t
 import { projectsStore } from '@/lib/data/tables/projects';
 import { habitsStore, isArchived } from '@/lib/data/tables/habits';
 import {
-  lifeGoalsStore, goalTargetsStore, savingsStore, categoryOf, metricProgress, setPriority, statusOf, targetsOf,
+  lifeGoalsStore, goalTargetsStore, savingsStore, categoryOf, metricProgress, statusOf, targetsOf,
   GOAL_CATEGORY_LABEL, GOAL_STATUS_LABEL, TARGET_PERIODS, TARGET_PERIOD_LABEL, type TargetPeriod,
 } from '@/lib/data/tables/lifeGoals';
 
@@ -39,7 +39,6 @@ export default function GoalDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { t, locale } = useI18n();
-  const toast = useToast();
   const { year, today, anchor } = useGoalYear();
   const goals = useTable(lifeGoalsStore);
   const targets = useTable(goalTargetsStore).items;
@@ -53,6 +52,7 @@ export default function GoalDetailPage() {
   const [taskSheet, setTaskSheet] = useState<{ open: boolean; task: Task | null }>({ open: false, task: null });
   const [period, setPeriod] = useState<TargetPeriod>('year');
   const { askDelete, dialog } = useDeleteGoal(() => router.push('/goals/library'));
+  const priority = useSetPriority();
 
   const goal = goals.items.find((g) => g.id === id) ?? null;
   const linkedTasks = useMemo(() => tasks.filter((x) => x.life_goal_id === id).sort(compareTasks), [tasks, id]);
@@ -81,13 +81,7 @@ export default function GoalDetailPage() {
   const periodLabel = period === 'none' ? t('goal_tp_none') : getPeriod(period, anchor, locale).label;
 
   const updateCurrent = (v: number | null) => void goalActions.update(goal.id, { metric_current: v });
-  const togglePriority = async () => {
-    try {
-      await setPriority(goals.items, goal, year, !isPriority);
-    } catch {
-      toast.error(t('ui_save_failed'));
-    }
-  };
+  const togglePriority = () => priority.toggle(goal, year, !isPriority);
 
   return (
     <div className="mx-auto max-w-content space-y-5 pb-24">
@@ -201,6 +195,7 @@ export default function GoalDetailPage() {
       <GoalSheet open={editing} goal={goal} onClose={() => setEditing(false)} onDelete={askDelete} />
       <TaskSheet open={taskSheet.open} task={taskSheet.task} defaults={{ life_goal_id: goal.id }} onClose={() => setTaskSheet((s) => ({ ...s, open: false }))} />
       {dialog}
+      {priority.dialog}
     </div>
   );
 }

@@ -1668,4 +1668,7 @@ export const en: Record<TranslationKey, string> = {
   goal_stat_year_starts: '{year} starts',
   goal_stat_days_left: 'days to go',
   goal_stat_year_targets: '{year} targets',
+  goal_move_priority_title: 'Move to the {year} priority?',
+  goal_move_priority_desc: '"{title}" is now the {from} priority. Moving it takes it out of the {from} plan. Its {from} targets are kept.',
+  goal_move_priority_confirm: 'Move to {year}',
 } as const;
