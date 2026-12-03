@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { usePathname } from 'next/navigation';
 import { LoginPage } from '@/components/auth/LoginPage';
 import { ToastProvider } from '@/components/ui/Toast';
+import { MotionProvider } from '@/components/motion/MotionProvider';
 
 function LoadingSkeleton() {
  return (
@@ -175,6 +176,7 @@ function AuthGate({ children }: { children: ReactNode }) {
 export function AppProviders({ children }: { children: ReactNode }) {
  return (
  <I18nProvider>
+ <MotionProvider>
  <ToastProvider>
  <AuthProvider>
  <AuthGate>
@@ -182,6 +184,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
  </AuthGate>
  </AuthProvider>
  </ToastProvider>
+ </MotionProvider>
  </I18nProvider>
  );
 }

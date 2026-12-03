@@ -1,6 +1,9 @@
 'use client';
 
+import { useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { SmoothScroll } from '@/components/motion/SmoothScroll';
+import { useReveal } from '@/components/motion/useReveal';
 import { useI18n } from '@/lib/i18n/context';
 import { SideNav } from './SideNav';
 import { BottomNav } from './BottomNav';
@@ -13,6 +16,8 @@ import { QuickAddFab, QuickAddProvider } from './QuickAdd';
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { t } = useI18n();
+  const mainRef = useRef<HTMLElement>(null);
+  useReveal(mainRef, pathname ?? '');
 
   // Public pages (feedback form) render without the app frame.
   if (pathname?.startsWith('/f/')) {
@@ -21,6 +26,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <QuickAddProvider>
+      <SmoothScroll />
+      {/* Soft lime light at the top of every page. Decoration only. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(55%_90%_at_75%_-10%,rgb(var(--accent)/0.28),transparent_70%)] dark:bg-[radial-gradient(55%_90%_at_75%_-10%,rgb(var(--accent)/0.12),transparent_70%)]"
+      />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-toast focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow-md"
@@ -30,6 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-dvh w-full">
         <SideNav />
         <main
+          ref={mainRef}
           id="main"
           tabIndex={-1}
           className="min-w-0 flex-1 outline-none pb-[calc(var(--bottom-nav-h)+96px+env(safe-area-inset-bottom))] md:pb-12"
