@@ -1,1231 +1,178 @@
 'use client';
 
-import { Linkify } from '@/components/ui/Linkify';
-import React, { useEffect, useState, useMemo } from 'react';
-import { useLifeOS, WorkApplication } from '@/lib/hooks/useLifeOSState';
-import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
+import { useMemo, useState } from 'react';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Icon } from '@/components/ui/Icon';
-import { MetricCard } from '@/components/ui/MetricCard';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { StatCard } from '@/components/ui/StatCard';
+import { Menu } from '@/components/ui/Menu';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { List, ListItem, ListSection } from '@/components/ui/ListItem';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { SkeletonList } from '@/components/ui/Skeleton';
+import { CareerNav } from '@/components/career/CareerNav';
+import { ApplicationSheet } from '@/components/career/ApplicationSheet';
+import { cn } from '@/lib/utils';
+import { useI18n } from '@/lib/i18n/context';
+import { usePersistentState } from '@/lib/hooks/usePersistentState';
+import { addDays, formatDate, todayISO } from '@/lib/date';
+import { useTable } from '@/lib/data/store';
+import { useTableActions } from '@/lib/data/useTableActions';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import { formatDate, todayISO, safeUrl, cn } from '@/lib/utils';
-import { WORK_STATUSES, Priority, WorkStatusId } from '@/lib/constants';
-import { DateStamp } from '@/components/ui/DateStamp';
-import { SubpageLinks } from '@/components/ui/SubpageLinks';
+  applicationsStore, stageOf, priorityOf, isActive, movedStage, STAGES, STAGE_LABEL, STAGE_TONE, PRIORITIES, PRIORITY_LABEL,
+  type Application, type Stage, type Priority,
+} from '@/lib/data/tables/career';
 
-const PIPELINE_ORDER: WorkStatusId[] = ['wishlist', 'applied', 'screening', 'interview', 'offer', 'rejected'];
+type View = 'board' | 'list' | 'deadlines';
+const VIEWS: View[] = ['board', 'list', 'deadlines'];
 
-const STAGE_CONFIG: Record<WorkStatusId, { label: string; icon: string; tone: 'amber' | 'teal' | 'indigo' | 'green' | 'rose'; desc: string }> = {
-  wishlist: { label: 'Wishlist / Target', icon: 'star', tone: 'amber', desc: 'Perusahaan yang sedang diriset' },
-  applied: { label: 'Terkirim (Applied)', icon: 'check', tone: 'teal', desc: 'Lamaran & CV sudah dikirim' },
-  screening: { label: 'Screening / HR Call', icon: 'activity', tone: 'indigo', desc: 'Tahap seleksi berkas & profil' },
-  interview: { label: 'Wawancara & Test', icon: 'briefcase', tone: 'green', desc: 'Interview user, teknis, atau tes' },
-  offer: { label: 'Tawaran (Offer)', icon: 'trophy', tone: 'green', desc: 'Lolos & tahap penawaran kompensasi' },
-  rejected: { label: 'Ditolak / Belum Cocok', icon: 'alertCircle', tone: 'rose', desc: 'Belum berjodoh / ditutup' },
-};
-
-export default function CareerAndWorkPage() {
-  const { state, addWorkApplication, updateWorkApplication, deleteWorkApplication } = useLifeOS();
+export default function ApplicationsPage() {
   const { t, locale } = useI18n();
+  const today = todayISO();
+  const apps = useTable(applicationsStore);
+  const actions = useTableActions(applicationsStore);
+  const [view, setView] = usePersistentState<View>('career:view', 'list', VIEWS);
+  const [priority, setPriority] = usePersistentState<'' | Priority>('career:priority', '', ['', ...PRIORITIES]);
+  const [query, setQuery] = useState('');
+  const [editing, setEditing] = useState<{ app?: Application; stage?: Stage } | null>(null);
 
-  const selectedDate = state.selectedDate || todayISO();
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return apps.items
+      .filter((a) => !priority || priorityOf(a) === priority)
+      .filter((a) => !q || [a.company, a.role, a.source, a.notes, a.next_action].some((x) => (x ?? '').toLowerCase().includes(q)));
+  }, [apps.items, priority, query]);
+  const byStage = (s: Stage) =>
+    shown.filter((a) => stageOf(a) === s).sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.company.localeCompare(b.company));
+  const deadlines = useMemo(() => shown.filter((a) => a.deadline).sort((a, b) => a.deadline!.localeCompare(b.deadline!)), [shown]);
+  const soon = apps.items.filter((a) => a.deadline && a.deadline >= today && a.deadline <= addDays(today, 7) && stageOf(a) !== 'rejected' && stageOf(a) !== 'offer').length;
 
-  // Active View Tab
-  const [activeTab, setActiveTab] = useState<'kanban' | 'list' | 'calendar'>('kanban');
-  // Phones: start on the list; the kanban board needs a wide screen
-  useEffect(() => { if (window.innerWidth < 768) setActiveTab('list'); }, []);
-
-  // Search & Filter
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-
-  // Dialog States
-  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-  const [editingApp, setEditingApp] = useState<WorkApplication | null>(null);
-  const [viewingApp, setViewingApp] = useState<WorkApplication | null>(null);
-
-  // Form Fields
-  const [company, setCompany] = useState('');
-  const [role, setRole] = useState('');
-  const [status, setStatus] = useState<WorkStatusId>('wishlist');
-  const [priority, setPriority] = useState<Priority>('Medium');
-  const [deadline, setDeadline] = useState(selectedDate);
-  const [appliedDate, setAppliedDate] = useState('');
-  const [source, setSource] = useState('LinkedIn');
-  const [link, setLink] = useState('');
-  const [nextAction, setNextAction] = useState('');
-  const [notes, setNotes] = useState('');
-
-  // Calendar Navigation State
-  const now = new Date();
-  const [calMonth, setCalMonth] = useState(now.getMonth());
-  const [calYear, setCalYear] = useState(now.getFullYear());
-  const [activeCalDate, setActiveCalDate] = useState<string | null>(selectedDate);
-
-  // Stats Calculations
-  const totalApps = state.workApplications.length;
-  const wishlistCount = state.workApplications.filter((a) => a.status === 'wishlist').length;
-  const activePipelineCount = state.workApplications.filter((a) =>
-    ['applied', 'screening', 'interview'].includes(a.status)
-  ).length;
-  const offersCount = state.workApplications.filter((a) => a.status === 'offer').length;
-
-  // Filtered Applications
-  const filteredApplications = useMemo(() => {
-    return state.workApplications
-      .filter((app) => {
-        if (statusFilter !== 'all' && app.status !== statusFilter) return false;
-        if (priorityFilter !== 'all' && app.priority !== priorityFilter) return false;
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase();
-          const matchCompany = app.company?.toLowerCase().includes(q);
-          const matchRole = app.role?.toLowerCase().includes(q);
-          const matchNotes = app.notes?.toLowerCase().includes(q);
-          const matchSource = app.source?.toLowerCase().includes(q);
-          if (!matchCompany && !matchRole && !matchNotes && !matchSource) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        const dateA = a.deadline || a.appliedDate || '9999-12-31';
-        const dateB = b.deadline || b.appliedDate || '9999-12-31';
-        return dateA.localeCompare(dateB);
-      });
-  }, [state.workApplications, statusFilter, priorityFilter, searchQuery]);
-
-  // Open Create Modal
-  const handleOpenCreateModal = (defaultStatus?: WorkStatusId) => {
-    setEditingApp(null);
-    setCompany('');
-    setRole('');
-    setStatus(defaultStatus || 'wishlist');
-    setPriority('Medium');
-    setDeadline('');
-    setAppliedDate(defaultStatus && defaultStatus !== 'wishlist' ? selectedDate : '');
-    setSource('LinkedIn');
-    setLink('');
-    setNextAction('');
-    setNotes('');
-    setIsFormModalOpen(true);
+  const move = (a: Application, by: -1 | 1) => {
+    const patch = movedStage(a, by, today);
+    if (patch) void actions.update(a.id, patch);
   };
-
-  // Open Edit Modal
-  const handleOpenEditModal = (app: WorkApplication) => {
-    setEditingApp(app);
-    setCompany(app.company);
-    setRole(app.role);
-    setStatus(app.status);
-    setPriority(app.priority);
-    setDeadline(app.deadline || '');
-    setAppliedDate(app.appliedDate || '');
-    setSource(app.source || 'LinkedIn');
-    setLink(app.link || '');
-    setNextAction(app.nextAction || '');
-    setNotes(app.notes || '');
-    setIsFormModalOpen(true);
+  const menu = (a: Application) => {
+    const i = STAGES.indexOf(stageOf(a));
+    return [
+      ...(i < STAGES.length - 1 ? [{ label: t('cr_move_to', { stage: t(STAGE_LABEL[STAGES[i + 1]]) }), icon: 'arrowRight', onSelect: () => move(a, 1) }] : []),
+      ...(i > 0 ? [{ label: t('cr_move_to', { stage: t(STAGE_LABEL[STAGES[i - 1]]) }), icon: 'arrowLeft', onSelect: () => move(a, -1) }] : []),
+      { label: t('ui_edit'), icon: 'edit', onSelect: () => setEditing({ app: a }) },
+      { label: t('ui_delete'), icon: 'trash', tone: 'danger' as const, onSelect: () => actions.remove(a.id, t('cr_app_deleted', { name: `${a.role} · ${a.company}` })) },
+    ];
   };
-
-  // Submit Application Form (Create or Update)
-  const handleSubmitForm = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!company.trim() || !role.trim()) return;
-
-    if (editingApp) {
-      await updateWorkApplication({
-        ...editingApp,
-        company: company.trim(),
-        role: role.trim(),
-        status,
-        priority,
-        deadline,
-        appliedDate: status !== 'wishlist' ? appliedDate || selectedDate : '',
-        source: source.trim(),
-        link: link.trim(),
-        nextAction: nextAction.trim(),
-        notes: notes.trim(),
-      });
-    } else {
-      await addWorkApplication({
-        company: company.trim(),
-        role: role.trim(),
-        status,
-        priority,
-        deadline,
-        appliedDate: status !== 'wishlist' ? appliedDate || selectedDate : '',
-        source: source.trim(),
-        link: link.trim(),
-        nextAction: nextAction.trim(),
-        notes: notes.trim(),
-      });
-    }
-
-    setIsFormModalOpen(false);
-    setEditingApp(null);
-  };
-
-  // Move Application Stage (Left / Right Chevron)
-  const handleMoveStage = async (app: WorkApplication, direction: 'prev' | 'next', e: React.MouseEvent) => {
-    e.stopPropagation();
-    const currentIndex = PIPELINE_ORDER.indexOf(app.status);
-    if (currentIndex === -1) return;
-
-    const newIndex = direction === 'next' ? currentIndex + 1 : currentIndex - 1;
-    if (newIndex < 0 || newIndex >= PIPELINE_ORDER.length) return;
-
-    const nextStatus = PIPELINE_ORDER[newIndex];
-    await updateWorkApplication({
-      ...app,
-      status: nextStatus,
-      appliedDate: nextStatus !== 'wishlist' && !app.appliedDate ? selectedDate : app.appliedDate,
-    });
-  };
-
-  // Calendar Day Generator
-  const calendarDays = useMemo(() => {
-    const firstDay = new Date(calYear, calMonth, 1).getDay();
-    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-    const startingEmpty = firstDay === 0 ? 6 : firstDay - 1; // Monday start
-
-    const days: (string | null)[] = [];
-    for (let i = 0; i < startingEmpty; i++) days.push(null);
-    for (let i = 1; i <= daysInMonth; i++) {
-      days.push(`${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`);
-    }
-    return days;
-  }, [calYear, calMonth]);
-
-  const monthNames = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-  ];
+  const late = (a: Application) => Boolean(a.deadline && a.deadline < today && stageOf(a) === 'wishlist');
+  const meta = (a: Application, withStage: boolean) =>
+    [
+      withStage ? <Badge key="s" tone={STAGE_TONE[stageOf(a)]}>{t(STAGE_LABEL[stageOf(a)])}</Badge> : null,
+      priorityOf(a) === 'High' ? <Badge key="p" tone="danger">{t('cr_priority_high')}</Badge> : null,
+      a.deadline ? <span key="d" className={late(a) ? 'text-danger' : undefined}>{t('cr_deadline_on', { date: formatDate(a.deadline, locale, 'medium') })}</span> : null,
+      a.next_action ? <span key="n" className="line-clamp-1 w-full">→ {a.next_action}</span> : null,
+    ].filter(Boolean);
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Header & Page Title */}
-      <div className="page-header">
-        <div>
-          <DateStamp />
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="page-title">
-              Career & Job Pipeline
-            </h1>
-            <Badge tone="blue" className="tabular-nums text-xs">
-              {activePipelineCount} Proses Aktif
-            </Badge>
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <PageHeader title={t('mod_career')} actions={<Button variant="primary" icon="plus" onClick={() => setEditing({})}>{t('cr_add_app')}</Button>} />
+      <CareerNav />
+
+      {apps.status === 'error' ? (
+        <ErrorState description={apps.error?.message} onRetry={() => void applicationsStore.reload()} />
+      ) : apps.status !== 'ready' ? (
+        <SkeletonList rows={5} label={t('ui_loading')} />
+      ) : apps.items.length === 0 ? (
+        <EmptyState icon="briefcase" title={t('cr_apps_empty')} description={t('cr_apps_empty_hint')} action={{ label: t('cr_add_app'), onClick: () => setEditing({}), icon: 'plus' }} />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatCard label={t('cr_stage_wishlist')} value={apps.items.filter((a) => stageOf(a) === 'wishlist').length} />
+            <StatCard label={t('cr_stat_active')} value={apps.items.filter((a) => isActive(stageOf(a))).length} />
+            <StatCard label={t('cr_stage_offer')} value={apps.items.filter((a) => stageOf(a) === 'offer').length} tone="success" />
+            <StatCard label={t('cr_stat_soon')} value={soon} tone={soon ? 'warning' : 'default'} />
           </div>
-          <p className="page-subtitle">
-            Pantau pipeline lamaran kerja, persiapan wawancara, negosiasi tawaran (offer), dan rekruter.
-          </p>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="primary"
-            icon="plus"
-            onClick={() => handleOpenCreateModal()}
-            className="text-xs"
-          >
-            Tambah Lamaran
-          </Button>
-        </div>
-      </div>
-
-      {/* Career notebooks (journal sheets 20, 22, 23, 24) */}
-      <SubpageLinks
-        stacked
-        columns={4}
-        label="Catatan karier"
-        links={[
-          { href: '/work/roadmap', icon: 'trendingUp', title: 'Peta Karier', detail: 'Milestone 1, 3, 5 tahun' },
-          { href: '/work/visits', icon: 'mapPin', title: 'Kunjungan Lapangan', detail: 'Temuan & tindak lanjut' },
-          { href: '/work/portfolio', icon: 'fileText', title: 'Studi Kasus', detail: 'Bahan CV & wawancara' },
-          { href: '/work/meetings', icon: 'users', title: 'Rapat & Feedback', detail: 'Keputusan & action item' },
-        ]}
-      />
-
-      {/* Top Strategic Metric Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <MetricCard glow
-          icon="briefcase"
-          label="Total Lamaran"
-          value={totalApps}
-          detail={`${wishlistCount} dalam target riset`}
-        />
-        <MetricCard
-          icon="activity"
-          label="Proses Aktif"
-          value={activePipelineCount}
-          detail="Screening & Wawancara"
-        />
-        <MetricCard
-          icon="trophy"
-          label="Tawaran (Offers)"
-          value={offersCount}
-          detail={offersCount > 0 ? 'Selamat! Tahap penawaran' : 'Terus kirim lamaran'}
-        />
-        <MetricCard
-          icon="checkCircle"
-          label="Rasio Terkirim"
-          value={totalApps > 0 ? `${Math.round(((totalApps - wishlistCount) / totalApps) * 100)}%` : '0%'}
-          detail={`${totalApps - wishlistCount} lamaran telah dikirim`}
-        />
-      </div>
-
-      {/* Modern Segmented Navigation Tabs (Swipe-friendly) */}
-      <div className="flex items-center justify-between gap-4 min-w-0">
-        <div role="tablist" className="seg">
-          <button
-            onClick={() => setActiveTab('kanban')}
-            role="tab" aria-selected={activeTab === 'kanban'} className="seg-item"
-          >
-            <Icon name="layout" size={14} className={activeTab === 'kanban' ? 'text-sky-500' : ''} />
-            Papan Pipeline (Kanban)
-          </button>
-          <button
-            onClick={() => setActiveTab('list')}
-            role="tab" aria-selected={activeTab === 'list'} className="seg-item"
-          >
-            <Icon name="list" size={14} className={activeTab === 'list' ? 'text-sky-500' : ''} />
-            Daftar Lamaran ({filteredApplications.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('calendar')}
-            role="tab" aria-selected={activeTab === 'calendar'} className="seg-item"
-          >
-            <Icon name="calendar" size={14} className={activeTab === 'calendar' ? 'text-sky-500' : ''} />
-            Jadwal Deadline & Interview
-          </button>
-        </div>
-      </div>
-
-      {/* TAB 1: PAPAN PIPELINE (KANBAN BOARD) */}
-      {activeTab === 'kanban' && (
-        <div className="space-y-4 animate-in fade-in duration-200">
-          {/* Quick Filter Bar */}
-          <Surface className="p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="relative w-full sm:w-72">
-              <Icon
-                name="search"
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-              />
-              <input
-                type="text"
-                placeholder="Cari perusahaan atau posisi"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg bg-muted/20 border border-border focus:outline-none focus:border-sky-500 text-foreground" aria-label="Cari perusahaan atau posisi"
-/>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <SegmentedControl label={t('cr_view')} value={view} onChange={setView} options={[{ value: 'board', label: t('cr_view_board') }, { value: 'list', label: t('cr_view_list') }, { value: 'deadlines', label: t('cr_view_deadlines') }]} />
+            <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] gap-3 lg:max-w-lg">
+              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('ui_search')} aria-label={t('cr_search')} />
+              <Select aria-label={t('cr_priority')} value={priority} onChange={(e) => setPriority(e.target.value as '' | Priority)} options={[{ value: '', label: t('cr_all_priorities') }, ...PRIORITIES.map((p) => ({ value: p, label: t(PRIORITY_LABEL[p]) }))]} />
             </div>
-
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <select
-                value={priorityFilter}
-                onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs rounded-lg bg-muted/20 border border-border text-foreground focus:outline-none"
-              >
-                <option value="all">Semua Prioritas</option>
-                <option value="High">Tinggi (High)</option>
-                <option value="Medium">Menengah (Medium)</option>
-                <option value="Low">Rendah (Low)</option>
-              </select>
-            </div>
-          </Surface>
-
-          {/* Kanban Columns Overflow Row */}
-          <div className="flex gap-4 overflow-x-auto pb-4 pt-1 items-start">
-            {PIPELINE_ORDER.map((stageId) => {
-              const stage = STAGE_CONFIG[stageId];
-              const appsInStage = filteredApplications.filter((a) => a.status === stageId);
-              const stageIdx = PIPELINE_ORDER.indexOf(stageId);
-
-              return (
-                <div
-                  key={stageId}
-                  className="w-72 shrink-0 flex flex-col rounded-xl bg-muted/20 border border-border max-h-[750px] overflow-hidden"
-                >
-                  {/* Lane Header */}
-                  <div className="p-3 border-b border-border bg-muted/30 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Badge tone={stage.tone} className="text-xs font-medium py-0.5">
-                        {stage.label}
-                      </Badge>
-                      <span className="text-xs tabular-nums text-muted-foreground font-medium">
-                        {appsInStage.length}
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => handleOpenCreateModal(stageId)}
-                      className="text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors"
-                      title={`Tambah ke ${stage.label}`}
-                    >
-                      <Icon name="plus" size={13} />
-                    </button>
-                  </div>
-
-                  {/* Cards Lane */}
-                  <div className="p-2 space-y-2.5 overflow-y-auto flex-1">
-                    {appsInStage.length > 0 ? (
-                      appsInStage.map((app) => {
-                        const isHigh = app.priority === 'High';
-                        return (
-                          <div
-                            key={app.id}
-                            onClick={() => setViewingApp(app)}
-                            className="p-3 rounded-lg bg-card border border-border hover:border-sky-500/40 hover:shadow-card transition-colors cursor-pointer space-y-2 group"
-                          >
-                            {/* Card Top */}
-                            <div className="flex items-start justify-between gap-1">
-                              <div>
-                                <strong className="block text-xs font-medium text-foreground group-hover:text-sky-500 transition-colors">
-                                  {app.company}
-                                </strong>
-                                <span className="text-xs text-muted-foreground font-medium block">
-                                  {app.role}
-                                </span>
-                              </div>
-                              <Badge
-                                tone={isHigh ? 'rose' : 'gray'}
-                                className="text-xs py-0 px-1 font-semibold shrink-0"
-                              >
-                                {app.priority}
-                              </Badge>
-                            </div>
-
-                            {/* Source & Deadline */}
-                            <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                              {app.source && (
-                                <span className="px-1.5 py-0.2 rounded bg-muted/40 border border-border">
-                                  {app.source}
-                                </span>
-                              )}
-                              {app.deadline && (
-                                <span className="flex items-center gap-1">
-                                  <Icon name="calendar" size={10} />
-                                  {formatDate(app.deadline)}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Next Action */}
-                            {app.nextAction && (
-                              <p className="text-xs text-sky-600 dark:text-sky-400 font-medium truncate pt-1 border-t border-border">
-                                ➔ <Linkify text={app.nextAction} />
-                              </p>
-                            )}
-
-                            {/* Card Quick Shift Chevrons & Actions */}
-                            <div
-                              className="pt-2 border-t border-border flex items-center justify-between text-muted-foreground text-xs"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <div className="flex items-center gap-1">
-                                {stageIdx > 0 && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => handleMoveStage(app, 'prev', e)}
-                                    className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                    title="Pindah ke tahap sebelumnya"
-                                  >
-                                    <Icon name="chevronLeft" size={13} />
-                                  </button>
-                                )}
-                                {stageIdx < PIPELINE_ORDER.length - 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => handleMoveStage(app, 'next', e)}
-                                    className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                    title="Pindah ke tahap berikutnya"
-                                  >
-                                    <Icon name="chevronRight" size={13} />
-                                  </button>
-                                )}
-                              </div>
-
-                              <div className="flex items-center gap-1">
-                                {safeUrl(app.link) && (
-                                  <a
-                                    href={safeUrl(app.link)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                    title="Buka Link Lowongan"
-                                  >
-                                    <Icon name="globe" size={12} />
-                                  </a>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenEditModal(app)}
-                                  className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                  title="Edit"
-                                >
-                                  <Icon name="edit" size={12} />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={async () => {
-                                    if (confirm(`Hapus lamaran di ${app.company}?`)) {
-                                      await deleteWorkApplication(app.id);
-                                    }
-                                  }}
-                                  className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
-                                  title="Hapus"
-                                >
-                                  <Icon name="trash" size={12} />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })
-                    ) : (
-                      <div className="py-8 text-center">
-                        <p className="text-xs text-muted-foreground ">
-                          Kosong
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
           </div>
-        </div>
-      )}
 
-      {/* TAB 2: TAMPILAN TABEL / LIST */}
-      {activeTab === 'list' && (
-        <div className="space-y-4 animate-in fade-in duration-200">
-          {/* Filter Bar */}
-          <Surface className="p-4 flex flex-col md:flex-row items-center justify-between gap-3">
-            <div className="relative w-full md:w-80">
-              <Icon
-                name="search"
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-              />
-              <input
-                type="text"
-                placeholder="Cari perusahaan, posisi, atau catatan"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg bg-muted/20 border border-border focus:outline-none focus:border-sky-500 text-foreground" aria-label="Cari perusahaan, posisi, atau catatan"
-/>
-            </div>
-
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs rounded-lg bg-muted/20 border border-border text-foreground focus:outline-none"
-              >
-                <option value="all">Semua Status</option>
-                {PIPELINE_ORDER.map((id) => (
-                  <option key={id} value={id}>
-                    {STAGE_CONFIG[id].label}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                value={priorityFilter}
-                onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs rounded-lg bg-muted/20 border border-border text-foreground focus:outline-none"
-              >
-                <option value="all">Semua Prioritas</option>
-                <option value="High">Tinggi (High)</option>
-                <option value="Medium">Menengah (Medium)</option>
-                <option value="Low">Rendah (Low)</option>
-              </select>
-            </div>
-          </Surface>
-
-          {/* Applications List (Mobile Stacked Card List & Desktop Table) */}
-          {filteredApplications.length > 0 ? (
-            <>
-              {/* Mobile Stacked Card List (Thumb-friendly) */}
-              <div className="block md:hidden space-y-3">
-                {filteredApplications.map((app) => {
-                  const stage = STAGE_CONFIG[app.status];
+          {shown.length === 0 ? (
+            <EmptyState compact icon="search" title={t('ui_no_results')} description={t('ui_no_results_hint')} />
+          ) : view === 'board' ? (
+            <div className="-mx-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+              <div className="grid w-max grid-flow-col auto-cols-[16rem] gap-3">
+                {STAGES.map((s) => {
+                  const list = byStage(s);
                   return (
-                    <Surface
-                      key={app.id}
-                      onClick={() => setViewingApp(app)}
-                      className="p-4 space-y-3 cursor-pointer active:scale-[0.99] transition-colors"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <strong className="block text-sm font-semibold text-foreground">
-                            {app.company}
-                          </strong>
-                          <span className="text-xs text-zinc-500">{app.role}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <Badge tone={stage.tone} className="text-xs">
-                            {stage.label}
-                          </Badge>
-                          <Badge
-                            tone={app.priority === 'High' ? 'rose' : 'gray'}
-                            className="text-xs"
-                          >
-                            {app.priority}
-                          </Badge>
-                        </div>
-                      </div>
-
-                      {/* Details row */}
-                      <div className="grid grid-cols-2 gap-2 text-xs py-2 border-y border-border">
-                        <div>
-                          <span className="text-xs font-medium text-zinc-500 block">Deadline</span>
-                          <span className="text-foreground tabular-nums">
-                            {app.deadline ? formatDate(app.deadline) : '-'}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-xs font-medium text-zinc-500 block">Sumber</span>
-                          <span className="text-foreground truncate block">{app.source || '-'}</span>
-                        </div>
-                      </div>
-
-                      {app.nextAction && (
-                        <div className="text-xs text-foreground bg-muted/30 p-2.5 rounded-lg border border-border">
-                          <span className="font-semibold text-primary block text-xs ">Aksi Berikutnya:</span>
-                          <p className="mt-0.5 line-clamp-2"><Linkify text={app.nextAction} /></p>
-                        </div>
-                      )}
-
-                      {/* Mobile Actions Toolbar (44x44px touch targets) */}
-                      <div
-                        className="flex items-center justify-between pt-1 gap-2"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={(e) => handleMoveStage(app, 'prev', e)}
-                            disabled={PIPELINE_ORDER.indexOf(app.status) === 0}
-                            title="Mundurkan Tahap"
-                            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-colors"
-                          >
-                            <Icon name="chevronLeft" size={16} />
-                          </button>
-                          <button
-                            onClick={(e) => handleMoveStage(app, 'next', e)}
-                            disabled={PIPELINE_ORDER.indexOf(app.status) === PIPELINE_ORDER.length - 1}
-                            title="Majukan Tahap"
-                            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:pointer-events-none active:scale-95 transition-colors"
-                          >
-                            <Icon name="chevronRight" size={16} />
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-1">
-                          {safeUrl(app.link) && (
-                            <a
-                              href={safeUrl(app.link)}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground active:scale-95 transition-colors"
-                            >
-                              <Icon name="globe" size={16} />
-                            </a>
-                          )}
-                          <button
-                            onClick={() => handleOpenEditModal(app)}
-                            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground active:scale-95 transition-colors"
-                          >
-                            <Icon name="edit" size={16} />
-                          </button>
-                          <button
-                            onClick={async () => {
-                              if (confirm(`Hapus lamaran di ${app.company}?`)) {
-                                await deleteWorkApplication(app.id);
-                              }
-                            }}
-                            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-border bg-card text-rose-500 hover:bg-rose-500/10 active:scale-95 transition-colors"
-                          >
-                            <Icon name="trash" size={16} />
-                          </button>
-                        </div>
-                      </div>
-                    </Surface>
-                  );
-                })}
-              </div>
-
-              {/* Desktop Table Surface */}
-              <Surface className="hidden md:block overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-border bg-muted/20 text-muted-foreground text-xs font-medium ">
-                      <th className="p-3">Perusahaan & Posisi</th>
-                      <th className="p-3">Status</th>
-                      <th className="p-3">Prioritas</th>
-                      <th className="p-3">Deadline</th>
-                      <th className="p-3">Sumber</th>
-                      <th className="p-3">Aksi Berikutnya</th>
-                      <th className="p-3 text-right">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {filteredApplications.map((app) => {
-                      const stage = STAGE_CONFIG[app.status];
-                      return (
-                        <tr
-                          key={app.id}
-                          onClick={() => setViewingApp(app)}
-                          className="hover:bg-muted/10 cursor-pointer transition-colors"
-                        >
-                          <td className="p-3">
-                            <strong className="block text-foreground font-semibold">
-                              {app.company}
-                            </strong>
-                            <span className="text-muted-foreground text-xs">
-                              {app.role}
-                            </span>
-                          </td>
-                          <td className="p-3">
-                            <Badge tone={stage.tone} className="text-xs">
-                              {stage.label}
-                            </Badge>
-                          </td>
-                          <td className="p-3">
-                            <Badge
-                              tone={app.priority === 'High' ? 'rose' : 'gray'}
-                              className="text-xs"
-                            >
-                              {app.priority}
-                            </Badge>
-                          </td>
-                          <td className="p-3 text-muted-foreground tabular-nums">
-                            {app.deadline ? formatDate(app.deadline) : '-'}
-                          </td>
-                          <td className="p-3 text-muted-foreground">
-                            {app.source || '-'}
-                          </td>
-                          <td className="p-3 text-foreground font-medium max-w-[200px] truncate">
-                            {app.nextAction || '-'}
-                          </td>
-                          <td className="p-3 text-right" onClick={(e) => e.stopPropagation()}>
-                            <div className="flex items-center justify-end gap-1">
-                              {safeUrl(app.link) && (
-                                <a
-                                  href={safeUrl(app.link)}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                >
-                                  <Icon name="globe" size={13} />
-                                </a>
-                              )}
-                              <button
-                                onClick={() => handleOpenEditModal(app)}
-                                className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                              >
-                                <Icon name="edit" size={13} />
-                              </button>
-                              <button
-                                onClick={async () => {
-                                  if (confirm(`Hapus lamaran di ${app.company}?`)) {
-                                    await deleteWorkApplication(app.id);
-                                  }
-                                }}
-                                className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
-                              >
-                                <Icon name="trash" size={13} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </Surface>
-            </>
-          ) : (
-            <Surface className="p-8">
-              <EmptyState message="Tidak ada data lamaran kerja yang cocok dengan filter." />
-            </Surface>
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: KALENDER DEADLINE & INTERVIEW */}
-      {activeTab === 'calendar' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-in fade-in duration-200">
-          {/* Calendar Grid (8 cols) */}
-          <div className="lg:col-span-8 space-y-4">
-            <Surface className="p-5">
-              {/* Month Selector Bar */}
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-medium text-foreground ">
-                    {monthNames[calMonth]} {calYear}
-                  </h3>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-7 w-7 p-0"
-                    onClick={() => {
-                      if (calMonth === 0) {
-                        setCalMonth(11);
-                        setCalYear((y) => y - 1);
-                      } else {
-                        setCalMonth((m) => m - 1);
-                      }
-                    }}
-                  >
-                    <Icon name="chevronLeft" size={13} />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-7 px-2 text-xs"
-                    onClick={() => {
-                      setCalMonth(now.getMonth());
-                      setCalYear(now.getFullYear());
-                      setActiveCalDate(todayISO());
-                    }}
-                  >
-                    Hari Ini
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-7 w-7 p-0"
-                    onClick={() => {
-                      if (calMonth === 11) {
-                        setCalMonth(0);
-                        setCalYear((y) => y + 1);
-                      } else {
-                        setCalMonth((m) => m + 1);
-                      }
-                    }}
-                  >
-                    <Icon name="chevronRight" size={13} />
-                  </Button>
-                </div>
-              </div>
-
-              {/* Day Headers (Sen - Min) */}
-              <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted-foreground pb-2">
-                <span>Sen</span>
-                <span>Sel</span>
-                <span>Rab</span>
-                <span>Kam</span>
-                <span>Jum</span>
-                <span>Sab</span>
-                <span>Min</span>
-              </div>
-
-              {/* Calendar Days */}
-              <div className="grid grid-cols-7 gap-1">
-                {calendarDays.map((dayStr, idx) => {
-                  if (!dayStr) {
-                    return <div key={`empty-${idx}`} className="h-16 rounded-lg bg-muted/5" />;
-                  }
-
-                  const dayNum = Number(dayStr.slice(8, 10));
-                  const isTodayDay = dayStr === todayISO();
-                  const isSelected = dayStr === activeCalDate;
-                  const matchingApps = state.workApplications.filter(
-                    (a) => a.deadline === dayStr || a.appliedDate === dayStr
-                  );
-
-                  return (
-                    <div
-                      key={dayStr}
-                      onClick={() => setActiveCalDate(dayStr)}
-                      className={cn(
-                        'h-16 p-1 rounded-lg border text-xs flex flex-col justify-between transition-colors cursor-pointer',
-                        isSelected
-                          ? 'border-sky-500 bg-sky-500/10'
-                          : 'border-border/60 hover:bg-muted/20',
-                        isTodayDay && 'ring-1 ring-primary'
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={cn(
-                            'text-xs tabular-nums font-medium leading-none',
-                            isTodayDay ? 'text-primary' : 'text-foreground'
-                          )}
-                        >
-                          {dayNum}
-                        </span>
-                        {matchingApps.length > 0 && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
-                        )}
-                      </div>
-
-                      {matchingApps.length > 0 && (
-                        <div className="space-y-0.5">
-                          {matchingApps.slice(0, 1).map((app) => (
-                            <div
-                              key={app.id}
-                              className="text-xs font-semibold truncate px-1 py-0.2 rounded bg-sky-500/20 text-sky-600 dark:text-sky-300"
-                            >
-                              {app.company}
-                            </div>
-                          ))}
-                          {matchingApps.length > 1 && (
-                            <span className="text-xs text-muted-foreground block text-right tabular-nums">
-                              +{matchingApps.length - 1} lagi
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </Surface>
-          </div>
-
-          {/* Day Detail Sidebar (4 cols) */}
-          <div className="lg:col-span-4 space-y-4">
-            <Surface className="p-5">
-              <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
-                <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <Icon name="calendar" size={13} className="text-sky-500" />
-                  Jadwal Tanggal
-                </span>
-                <span className="text-xs tabular-nums font-medium text-foreground">
-                  {activeCalDate ? formatDate(activeCalDate) : '-'}
-                </span>
-              </div>
-
-              {activeCalDate ? (
-                (() => {
-                  const dayApps = state.workApplications.filter(
-                    (a) => a.deadline === activeCalDate || a.appliedDate === activeCalDate
-                  );
-                  return dayApps.length > 0 ? (
-                    <div className="space-y-2.5">
-                      {dayApps.map((app) => (
-                        <div
-                          key={app.id}
-                          onClick={() => setViewingApp(app)}
-                          className="p-3 rounded-lg bg-muted/20 border border-border hover:border-sky-500/40 cursor-pointer transition-colors space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between">
-                            <strong className="text-xs font-medium text-foreground">
-                              {app.company}
-                            </strong>
-                            <Badge tone={STAGE_CONFIG[app.status].tone} className="text-xs">
-                              {STAGE_CONFIG[app.status].label}
-                            </Badge>
+                    <section key={s} aria-label={t(STAGE_LABEL[s])} className="flex flex-col gap-2 rounded-lg bg-surface-2 p-2">
+                      <header className="flex items-center justify-between px-1">
+                        <h2 className="text-sm font-semibold text-fg">{t(STAGE_LABEL[s])}</h2>
+                        <span className="text-caption tabular-nums text-fg-muted">{list.length}</span>
+                      </header>
+                      {list.map((a) => (
+                        <Card key={a.id} padding="sm" className="space-y-1">
+                          <div className="flex items-start justify-between gap-1">
+                            <button type="button" onClick={() => setEditing({ app: a })} className="min-w-0 flex-1 rounded-sm text-left">
+                              <span className="block text-sm font-medium text-fg">{a.role}</span>
+                              <span className="block text-sm text-fg-muted">{a.company}</span>
+                            </button>
+                            <Menu actions={menu(a)} label={t('ui_more_actions')} />
                           </div>
-                          <p className="text-xs text-muted-foreground">{app.role}</p>
-                          {app.nextAction && (
-                            <p className="text-xs text-sky-500 font-medium">
-                              ➔ <Linkify text={app.nextAction} />
-                            </p>
-                          )}
-                        </div>
+                          <div className="flex flex-wrap gap-x-2 gap-y-1 text-caption text-fg-muted">{meta(a, false)}</div>
+                        </Card>
                       ))}
-                    </div>
-                  ) : (
-                    <div className="py-8 text-center space-y-2">
-                      <p className="text-xs text-muted-foreground">
-                        Tidak ada deadline atau jadwal interview pada tanggal ini.
-                      </p>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        icon="plus"
-                        onClick={() => {
-                          handleOpenCreateModal();
-                          setDeadline(activeCalDate);
-                        }}
-                        className="text-xs"
-                      >
-                        + Jadwalkan di Tanggal Ini
-                      </Button>
-                    </div>
+                      <Button size="sm" variant="ghost" icon="plus" onClick={() => setEditing({ stage: s })} aria-label={t('cr_add_in_stage', { stage: t(STAGE_LABEL[s]) })}>{t('ui_add')}</Button>
+                    </section>
                   );
-                })()
-              ) : (
-                <p className="text-xs text-muted-foreground text-center py-4">
-                  Pilih tanggal pada kalender untuk melihat rincian jadwal.
-                </p>
-              )}
-            </Surface>
-          </div>
-        </div>
-      )}
-
-      {/* DIALOG 1: FORM MODAL (CREATE / EDIT APPLICATION) */}
-      <Dialog open={isFormModalOpen} onOpenChange={setIsFormModalOpen}>
-        <DialogContent className="max-w-lg">
-          <form onSubmit={handleSubmitForm}>
-            <DialogHeader>
-              <DialogTitle className="text-lg font-medium flex items-center gap-2">
-                <Icon name="briefcase" size={18} className="text-sky-500" />
-                {editingApp ? 'Edit Data Lamaran' : 'Tambah Lamaran Kerja Baru'}
-              </DialogTitle>
-              <DialogDescription>
-                Rincian lowongan kerja, status rekrutmen, dan catatan rekruter.
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-3 py-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="label mb-1.5">
-                    Nama Perusahaan *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Contoh: Google, GoTo, Vercel"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg bg-muted/20 border border-border text-foreground focus:outline-none focus:border-sky-500" aria-label="Contoh: Google, GoTo, Vercel"
-/>
-                </div>
-                <div>
-                  <label className="label mb-1.5">
-                    Posisi / Role *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Contoh: Senior Frontend Engineer"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg bg-muted/20 border border-border text-foreground focus:outline-none focus:border-sky-500" aria-label="Contoh: Senior Frontend Engineer"
-/>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="label mb-1.5">
-                    Tahap Rekrutmen
-                  </label>
-                  <select
-                    value={status}
-                    onChange={(e: any) => setStatus(e.target.value)}
-                    className="glass-input"
-                  >
-                    {PIPELINE_ORDER.map((id) => (
-                      <option key={id} value={id}>
-                        {STAGE_CONFIG[id].label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="label mb-1.5">
-                    Prioritas Minat
-                  </label>
-                  <select
-                    value={priority}
-                    onChange={(e: any) => setPriority(e.target.value)}
-                    className="glass-input"
-                  >
-                    <option value="High">Tinggi (High Priority)</option>
-                    <option value="Medium">Menengah (Medium)</option>
-                    <option value="Low">Rendah (Low)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="label mb-1.5">
-                    Batas Waktu (Deadline)
-                  </label>
-                  <input
-                    type="date"
-                    value={deadline}
-                    onChange={(e) => setDeadline(e.target.value)}
-                    className="glass-input"
-                  />
-                </div>
-                <div>
-                  <label className="label mb-1.5">
-                    Sumber Informasi
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="LinkedIn, Glints, Referal"
-                    value={source}
-                    onChange={(e) => setSource(e.target.value)}
-                    className="glass-input" aria-label="LinkedIn, Glints, Referal"
-/>
-                </div>
-              </div>
-
-              <div>
-                <label className="label mb-1.5">
-                  Link URL Lowongan
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://linkedin.com/jobs/"
-                  value={link}
-                  onChange={(e) => setLink(e.target.value)}
-                  className="glass-input" aria-label="https://linkedin.com/jobs/"
-/>
-              </div>
-
-              <div>
-                <label className="label mb-1.5">
-                  Tindakan Selanjutnya (Next Action)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Contoh: Kirim email follow-up portofolio ke Recruiter"
-                  value={nextAction}
-                  onChange={(e) => setNextAction(e.target.value)}
-                  className="glass-input" aria-label="Contoh: Kirim email follow-up portofolio ke Recruiter"
-/>
-              </div>
-
-              <div>
-                <label className="label mb-1.5">
-                  Catatan Tambahan / Gaji / Info Recruiter
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Catatan gaji, profil interviewer, link resume khusus"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="w-full p-2.5 text-xs rounded-lg bg-muted/20 border border-border text-foreground leading-relaxed focus:outline-none resize-none" aria-label="Catatan gaji, profil interviewer, link resume khusus"
-/>
+                })}
               </div>
             </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsFormModalOpen(false)}>
-                Batal
-              </Button>
-              <Button type="submit" variant="primary">
-                {editingApp ? 'Perbarui Lamaran' : 'Simpan Lamaran'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* DIALOG 2: DETAIL VIEW MODAL */}
-      <Dialog open={!!viewingApp} onOpenChange={(open) => !open && setViewingApp(null)}>
-        <DialogContent className="max-w-md">
-          {viewingApp && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center gap-2 mb-1">
-                  <DialogTitle className="text-lg font-medium">
-                    {viewingApp.company}
-                  </DialogTitle>
-                </div>
-                <DialogDescription>
-                  {viewingApp.role}
-                </DialogDescription>
-              </DialogHeader>
-
-              <div className="space-y-3 py-2 text-xs">
-                <div className="flex items-center gap-2">
-                  <Badge tone={STAGE_CONFIG[viewingApp.status].tone} className="text-xs font-medium">
-                    {STAGE_CONFIG[viewingApp.status].label}
-                  </Badge>
-                  <Badge tone={viewingApp.priority === 'High' ? 'rose' : 'gray'}>
-                    Prioritas {viewingApp.priority}
-                  </Badge>
-                </div>
-
-                <div className="p-3 rounded-lg bg-muted/20 border border-border space-y-1.5 text-muted-foreground">
-                  {viewingApp.source && (
-                    <p>
-                      <strong className="text-foreground">Sumber:</strong> {viewingApp.source}
-                    </p>
-                  )}
-                  {viewingApp.deadline && (
-                    <p>
-                      <strong className="text-foreground">Deadline:</strong> {formatDate(viewingApp.deadline)}
-                    </p>
-                  )}
-                  {viewingApp.appliedDate && (
-                    <p>
-                      <strong className="text-foreground">Tanggal Kirim:</strong> {formatDate(viewingApp.appliedDate)}
-                    </p>
-                  )}
-                  {safeUrl(viewingApp.link) && (
-                    <p className="truncate">
-                      <strong className="text-foreground">Link Lowongan: </strong>
-                      <a
-                        href={safeUrl(viewingApp.link)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-primary hover:underline"
-                      >
-                        {viewingApp.link}
-                      </a>
-                    </p>
-                  )}
-                </div>
-
-                {viewingApp.nextAction && (
-                  <div className="p-3 rounded-lg bg-sky-500/10 border border-sky-500/20">
-                    <span className="text-xs font-medium text-sky-500 block">
-                      Aksi Selanjutnya:
+          ) : view === 'list' ? (
+            <div className="space-y-5">
+              {STAGES.map((s) => {
+                const list = byStage(s);
+                if (!list.length) return null;
+                return (
+                  <ListSection key={s} title={t(STAGE_LABEL[s])} meta={String(list.length)}>
+                    <List label={t(STAGE_LABEL[s])}>
+                      {list.map((a) => (
+                        <ListItem key={a.id} title={`${a.role} · ${a.company}`} meta={meta(a, false)} onClick={() => setEditing({ app: a })} actions={menu(a)} done={s === 'rejected'} />
+                      ))}
+                    </List>
+                  </ListSection>
+                );
+              })}
+            </div>
+          ) : deadlines.length === 0 ? (
+            <EmptyState compact icon="calendar" title={t('cr_no_deadlines')} />
+          ) : (
+            <List label={t('cr_view_deadlines')}>
+              {deadlines.map((a) => (
+                <ListItem
+                  key={a.id}
+                  leading={
+                    <span className={cn('w-14 text-center text-sm font-medium tabular-nums', a.deadline! < today ? 'text-fg-muted' : 'text-fg')}>
+                      {formatDate(a.deadline!, locale, 'dayMonth')}
                     </span>
-                    <p className="text-foreground font-medium mt-0.5">
-                      <Linkify text={viewingApp.nextAction} />
-                    </p>
-                  </div>
-                )}
-
-                {viewingApp.notes && (
-                  <div>
-                    <span className="text-xs font-medium text-muted-foreground block mb-1">
-                      Catatan:
-                    </span>
-                    <p className="p-3 rounded-lg bg-muted/20 border border-border text-foreground leading-relaxed whitespace-pre-wrap">
-                      <Linkify text={viewingApp.notes} />
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <DialogFooter className="flex items-center justify-between sm:justify-between w-full">
-                <Button
-                  variant="outline"
-                  icon="edit"
-                  onClick={() => {
-                    const toEdit = viewingApp;
-                    setViewingApp(null);
-                    handleOpenEditModal(toEdit);
-                  }}
-                  className="text-xs"
-                >
-                  Edit Lamaran
-                </Button>
-                <Button variant="primary" onClick={() => setViewingApp(null)}>
-                  Tutup
-                </Button>
-              </DialogFooter>
-            </>
+                  }
+                  title={`${a.role} · ${a.company}`}
+                  meta={meta(a, true).filter((x) => (x as { key?: string }).key !== 'd')}
+                  onClick={() => setEditing({ app: a })}
+                  actions={menu(a)}
+                  done={a.deadline! < today}
+                />
+              ))}
+            </List>
           )}
-        </DialogContent>
-      </Dialog>
+        </>
+      )}
+
+      <ApplicationSheet open={editing !== null} application={editing?.app} stage={editing?.stage} onClose={() => setEditing(null)} />
     </div>
   );
 }

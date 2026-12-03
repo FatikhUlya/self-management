@@ -47,6 +47,10 @@ const nextConfig = {
       { source: '/finance/goals', destination: '/finance/savings', permanent: false },
       { source: '/health/metrics', destination: '/health/body', permanent: false },
       { source: '/learning/schedule', destination: '/learning', permanent: false },
+      { source: '/work/applications', destination: '/work', permanent: false },
+      { source: '/work/visits', destination: '/work/notes?type=site_visit', permanent: false },
+      { source: '/work/portfolio', destination: '/work/notes?type=case_study', permanent: false },
+      { source: '/work/meetings', destination: '/work/notes?type=meeting', permanent: false },
     ];
   },
   async headers() {

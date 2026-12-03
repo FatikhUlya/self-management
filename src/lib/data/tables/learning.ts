@@ -1,7 +1,7 @@
 // Learning: study sessions, learning paths (subjects and their modules),
 // the weekly schedule, reading notes and the dictionary.
 import { createTableStore, type Item } from '../store';
-import { tasksStore } from './tasks';
+import { lines, linesToTasks } from './recordTasks';
 import type { Json } from '@/lib/supabase/types';
 import type { TranslationKey } from '@/lib/i18n/id';
 
@@ -117,22 +117,10 @@ export interface ReadingData {
   applyTaskIds?: string[];
 }
 export const readingData = (r: LifeRecord) => obj(r.data) as ReadingData & Record<string, Json>;
-export const lines = (v: unknown) =>
-  String(v ?? '')
-    .split('\n')
-    .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim())
-    .filter(Boolean);
+export { lines };
 
 /** Turns the "what I will apply" lines into tasks due today, once. */
-export async function applyAsTasks(r: LifeRecord, today: string): Promise<number> {
-  const d = readingData(r);
-  const items = lines(d.apply);
-  if (!items.length || d.applyTasked) return 0;
-  const ids: string[] = [];
-  for (const title of items) ids.push((await tasksStore.add({ title, due: today, status: 'todo', priority: 'Medium' })).id);
-  await readingStore.update(r.id, { data: { ...readingData(r), applyTasked: true, applyTaskIds: ids } as unknown as Json });
-  return ids.length;
-}
+export const applyAsTasks = (r: LifeRecord, today: string) => linesToTasks(readingStore, r, 'apply', today);
 
 // ── Dictionary ───────────────────────────────────────────────
 

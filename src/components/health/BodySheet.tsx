@@ -2,7 +2,7 @@
 
 // One body measurement: weight, body fat, sizes and a progress photo.
 // The weight is also written to the weight log of that day.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
@@ -12,7 +12,7 @@ import { DatePicker } from '@/components/ui/DatePicker';
 import { useToast } from '@/components/ui/Toast';
 import { useT } from '@/lib/i18n/context';
 import { todayISO } from '@/lib/date';
-import { compressPhoto } from '@/lib/photo';
+import { PhotoField } from '@/components/ui/PhotoField';
 import type { Json } from '@/lib/supabase/types';
 import {
   bodyStore, bodyData, saveWeight, sizeOf, BODY_SIZES, BODY_SIZE_LABEL, type BodySize, type LifeRecord,
@@ -24,7 +24,6 @@ const EMPTY: Numbers = { weight: null, bodyFat: null, waist: null, chest: null, 
 export function BodySheet({ open, onClose, record }: { open: boolean; onClose: () => void; record?: LifeRecord | null }) {
   const t = useT();
   const toast = useToast();
-  const file = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState<Numbers>(EMPTY);
   const [date, setDate] = useState(todayISO());
   const [photo, setPhoto] = useState('');
@@ -107,34 +106,7 @@ export function BodySheet({ open, onClose, record }: { open: boolean; onClose: (
           ))}
         </div>
 
-        <div className="space-y-2">
-          <span className="block text-sm font-medium text-fg">{t('hl_photo')}</span>
-          <div className="flex flex-wrap items-center gap-3">
-            {photo && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo} alt={t('hl_photo')} className="h-20 w-20 rounded-lg border border-border object-cover" />
-            )}
-            <Button type="button" variant="secondary" icon="camera" loading={busy} onClick={() => file.current?.click()}>
-              {photo ? t('hl_photo_replace') : t('hl_photo_pick')}
-            </Button>
-            <input
-              ref={file}
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={async (e) => {
-                const picked = e.target.files?.[0];
-                e.target.value = '';
-                if (!picked) return;
-                setBusy(true);
-                try { setPhoto(await compressPhoto(picked)); setError(''); } catch { toast.error(t('hl_photo_failed')); } finally { setBusy(false); }
-              }}
-            />
-            {photo && <Button type="button" variant="ghost" icon="trash" onClick={() => setPhoto('')}>{t('hl_photo_remove')}</Button>}
-          </div>
-        </div>
+        <PhotoField label={t('hl_photo')} value={photo} onChange={(v) => { setPhoto(v); setError(''); }} onBusy={setBusy} />
 
         <Field label={t('ui_notes')}>
           <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
