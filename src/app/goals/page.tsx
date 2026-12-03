@@ -12,6 +12,7 @@ import { PeriodNavigator } from '@/components/ui/PeriodNavigator';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { GoalsNav } from '@/components/goals/GoalsNav';
+import { GoalYearSwitch } from '@/components/goals/GoalYearSwitch';
 import { TargetList } from '@/components/goals/TargetList';
 import { PriorityPicker } from '@/components/goals/PriorityPicker';
 import { useI18n } from '@/lib/i18n/context';
@@ -28,7 +29,8 @@ import {
 
 export default function GoalsYearPage() {
   const { t, locale } = useI18n();
-  const { year, setYear, current, today, anchor: yearAnchor } = useGoalYear();
+  const goalYear = useGoalYear();
+  const { year, setYear, current, today, anchor: yearAnchor } = goalYear;
   const goals = useTable(lifeGoalsStore);
   const targets = useTable(goalTargetsStore);
   const [type, setType] = usePersistentState<CascadePeriod>('goals:period', 'week', CASCADE_PERIODS);
@@ -59,14 +61,7 @@ export default function GoalsYearPage() {
     <div className="mx-auto max-w-content space-y-5 pb-24">
       <PageHeader title={t('mod_goals')} />
       <GoalsNav />
-      <div className="flex flex-wrap items-center gap-2">
-        <PeriodNavigator type="year" types={['year']} anchor={`${year}-06-01`} onChange={(_, a) => setYear(Number(a.slice(0, 4)))} />
-        {isCurrent && Number(today.slice(5, 7)) >= 10 && (
-          <Button variant="secondary" size="sm" icon="arrowRight" onClick={() => setYear(current + 1)}>
-            {t('goal_plan_next_year', { year: current + 1 })}
-          </Button>
-        )}
-      </div>
+      <GoalYearSwitch {...goalYear} />
 
       {review > 0 && (
         <Link href="/goals/review" className="flex items-center gap-3 rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-fg hover:bg-warning-soft/80">

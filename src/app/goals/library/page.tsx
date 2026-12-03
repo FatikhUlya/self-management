@@ -13,6 +13,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { GoalsNav } from '@/components/goals/GoalsNav';
+import { GoalYearSwitch } from '@/components/goals/GoalYearSwitch';
 import { GoalSheet } from '@/components/goals/GoalSheet';
 import { useDeleteGoal } from '@/components/goals/useDeleteGoal';
 import { cn } from '@/lib/utils';
@@ -34,7 +35,8 @@ export default function GoalLibraryPage() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const toast = useToast();
-  const { year } = useGoalYear();
+  const goalYear = useGoalYear();
+  const { year } = goalYear;
   const goals = useTable(lifeGoalsStore);
   const actions = useTableActions(lifeGoalsStore);
   const [cat, setCat] = usePersistentState<GoalCategory>('goals:library:category', 'finance', GOAL_CATEGORIES);
@@ -73,6 +75,7 @@ export default function GoalLibraryPage() {
         actions={<Button variant="primary" icon="plus" onClick={() => setSheet({ open: true, goal: null })}>{t('goal_add')}</Button>}
       />
       <GoalsNav />
+      <GoalYearSwitch {...goalYear} />
 
       {goals.status === 'error' ? (
         <ErrorState description={goals.error?.message} onRetry={() => void lifeGoalsStore.reload()} />

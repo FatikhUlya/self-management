@@ -1,7 +1,7 @@
 'use client';
 
 // Goals moved from the old OKR and growth-goal pages: choose once what each
-// one is now (this year's priority, library, done, stopped).
+// one is now (the chosen year's priority, library, done, stopped).
 import Link from 'next/link';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
@@ -13,8 +13,9 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { GoalsNav } from '@/components/goals/GoalsNav';
+import { GoalYearSwitch } from '@/components/goals/GoalYearSwitch';
+import { useGoalYear } from '@/components/goals/useGoalYear';
 import { useT } from '@/lib/i18n/context';
-import { todayISO } from '@/lib/date';
 import { useTable } from '@/lib/data/store';
 import {
   lifeGoalsStore, categoryOf, prioritiesOf, setPriority, statusOf,
@@ -32,7 +33,8 @@ function origin(g: LifeGoal): string | null {
 export default function GoalReviewPage() {
   const t = useT();
   const toast = useToast();
-  const year = Number(todayISO().slice(0, 4));
+  const goalYear = useGoalYear();
+  const { year } = goalYear;
   const goals = useTable(lifeGoalsStore);
   const pending = goals.items.filter((g) => g.needs_review);
   const priorities = prioritiesOf(goals.items, year);
@@ -50,6 +52,7 @@ export default function GoalReviewPage() {
     <div className="mx-auto max-w-content space-y-5 pb-24">
       <PageHeader title={t('mod_goals')} />
       <GoalsNav />
+      <GoalYearSwitch {...goalYear} />
       {goals.status === 'error' ? (
         <ErrorState description={goals.error?.message} onRetry={() => void lifeGoalsStore.reload()} />
       ) : goals.status !== 'ready' ? (
