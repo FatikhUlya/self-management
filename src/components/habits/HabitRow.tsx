@@ -79,7 +79,7 @@ export function HabitRow({ habit, index, date, today, onToggle, onOpen, onArchiv
                 title={formatDate(d, locale, 'short')}
                 className="flex h-8 w-7 flex-col items-center justify-center gap-0.5 rounded-sm disabled:opacity-40"
               >
-                <span className={cn('text-caption leading-none', d === date ? 'font-semibold text-fg' : 'text-fg-muted')}>
+                <span className={cn('text-caption leading-none', d === date ? 'font-medium text-fg' : 'text-fg-muted')}>
                   {formatDate(d, locale, 'weekdayNarrow')}
                 </span>
                 <span className={cn('h-3.5 w-3.5 rounded-full border', on ? 'border-success bg-success' : 'border-border-strong')} />

@@ -85,6 +85,7 @@ function Catalog() {
         <h2 className="text-title">Tombol</h2>
         <div className="flex flex-wrap gap-2">
           <Button variant="primary">Simpan</Button>
+          <Button variant="accent" icon="plus">Tambah cepat</Button>
           <Button>Batal</Button>
           <Button variant="ghost">Lewati</Button>
           <Button variant="danger" icon="trash">
@@ -115,6 +116,7 @@ function Catalog() {
         <div className="mt-4 flex flex-wrap gap-2">
           <Badge>Netral</Badge>
           <Badge tone="primary">Proyek A</Badge>
+          <Badge tone="accent">Sesuai rencana</Badge>
           <Badge tone="success">Selesai</Badge>
           <Badge tone="warning">Tenggat besok</Badge>
           <Badge tone="danger">Tinggi</Badge>
@@ -188,7 +190,7 @@ function Catalog() {
 
       <section className="flex flex-wrap gap-2">
         <Button onClick={() => toast.success('Tugas tersimpan')}>Toast sukses</Button>
-        <Button onClick={() => toast.error('Gagal menyimpan', () => toast.info('Mencoba lagi…'))}>Toast error</Button>
+        <Button onClick={() => toast.error('Tidak bisa menyimpan', () => toast.info('Mencoba lagi…'))}>Toast error</Button>
         <Button variant="danger" onClick={() => setConfirm(true)}>
           Konfirmasi hapus
         </Button>

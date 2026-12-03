@@ -232,7 +232,7 @@ export default function WorkoutPage() {
             ) : (
               (byWorkout.get(detail.id) ?? []).map((e, i) => (
                 <section key={i} className="space-y-1">
-                  <h3 className="text-sm font-semibold text-fg">{e.name}</h3>
+                  <h3 className="text-sm font-medium text-fg">{e.name}</h3>
                   <ol className="space-y-0.5 text-sm tabular-nums text-fg-muted">
                     {e.sets.map((s, k) => (
                       <li key={k}>

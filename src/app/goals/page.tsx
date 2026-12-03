@@ -98,7 +98,7 @@ export default function GoalsYearPage() {
                     <div className="min-w-0 flex-1">
                       <h2 id={`cat-${c}`} className="text-sm text-fg-muted">{t(GOAL_CATEGORY_LABEL[c])}</h2>
                       {goal ? (
-                        <Link href={`/goals/${goal.id}`} className="block break-words text-base font-semibold text-fg hover:underline">
+                        <Link href={`/goals/${goal.id}`} className="block break-words text-base font-medium text-fg hover:underline">
                           {goal.title}
                         </Link>
                       ) : (

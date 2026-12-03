@@ -111,7 +111,7 @@ export default function ApplicationsPage() {
                   return (
                     <section key={s} aria-label={t(STAGE_LABEL[s])} className="flex flex-col gap-2 rounded-lg bg-surface-2 p-2">
                       <header className="flex items-center justify-between px-1">
-                        <h2 className="text-sm font-semibold text-fg">{t(STAGE_LABEL[s])}</h2>
+                        <h2 className="text-sm font-medium text-fg">{t(STAGE_LABEL[s])}</h2>
                         <span className="text-caption tabular-nums text-fg-muted">{list.length}</span>
                       </header>
                       {list.map((a) => (

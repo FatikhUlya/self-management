@@ -93,7 +93,7 @@ export default function HabitsCalendarPage() {
                       future && 'cursor-default opacity-60',
                     )}
                   >
-                    <span className={cn('flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums', scoreTone(score), day === today && score === null && 'font-semibold text-primary-text')}>
+                    <span className={cn('flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums', scoreTone(score), day === today && score === null && 'font-medium text-primary-text')}>
                       {Number(day.slice(8))}
                     </span>
                     <span className="hidden text-caption tabular-nums text-fg-muted md:block">{score === null ? '' : `${score}%`}</span>
@@ -109,7 +109,7 @@ export default function HabitsCalendarPage() {
           </ul>
 
           <section className="space-y-2">
-            <h2 className="px-1 text-base font-semibold text-fg">{formatDate(selected, locale, 'long')}</h2>
+            <h2 className="px-1 text-base font-medium text-fg">{formatDate(selected, locale, 'long')}</h2>
             {dayList.length === 0 ? (
               <EmptyState icon="repeat" title={t('hab_none_that_day')} />
             ) : (

@@ -110,7 +110,7 @@ export default function GoalLibraryPage() {
           <section className="min-w-0 space-y-4" aria-labelledby="lib-title">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 id="lib-title" className="text-lg font-semibold text-fg">{t(GOAL_CATEGORY_LABEL[cat])}</h2>
+                <h2 id="lib-title" className="text-lg font-medium text-fg">{t(GOAL_CATEGORY_LABEL[cat])}</h2>
                 <p className="text-sm text-fg-muted">{t('goal_library_hint', { min: MIN_GOALS_PER_CATEGORY, year, count: list.length })}</p>
               </div>
               <Button variant="secondary" size="sm" icon="lightbulb" aria-expanded={showIdeas} onClick={() => setShowIdeas((s) => !s)}>

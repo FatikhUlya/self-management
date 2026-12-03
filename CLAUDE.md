@@ -63,6 +63,8 @@ supabase/migrations/          SQL, run in numeric order
   - Use the glossary in `docs/DESIGN-SYSTEM.md`.
 - **Styling:**
   - Use tokens only (`bg-surface`, `text-fg-muted`, `text-primary-text`, …).
+  - Lime (`bg-accent`) is a fill, gradient or glow, with `text-accent-fg` on it; never lime text or icons on a light background. `font-display` (Outfit) is for page titles and large numbers only.
+- **Motion:** Lenis (smooth scroll) and GSAP ScrollTrigger (cards reveal; `Card` and `List` carry `data-reveal`) live in `src/components/motion/`. Component animation uses Motion: `m.*` from `motion/react`, never `motion.*`. Everything must still work with the OS reduce-motion setting.
   - ESLint rejects raw Tailwind colors, `text-[13px]`, `alert`/`confirm`, locale ternaries and `toISOString().slice`.
   - Don't add global CSS classes.
 - **Remembered UI state:** use `usePersistentState(key, initial, allowed)`, stored under `lifeos:ui:<key>`.

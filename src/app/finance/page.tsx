@@ -91,7 +91,7 @@ export default function FinanceOverviewPage() {
           <div className="grid gap-5 lg:grid-cols-2">
             <Card as="section" className="space-y-3" aria-labelledby="fin-spending">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 id="fin-spending" className="text-base font-semibold text-fg">{t('fin_spending_by_category')}</h2>
+                <h2 id="fin-spending" className="text-base font-medium text-fg">{t('fin_spending_by_category')}</h2>
                 <Link href="/finance/budget" className="text-sm text-primary-text hover:underline">{t('fin_tab_budget')}</Link>
               </div>
               {spending.length === 0 ? (
@@ -117,7 +117,7 @@ export default function FinanceOverviewPage() {
 
             <Card as="section" className="space-y-3" aria-labelledby="fin-accounts">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 id="fin-accounts" className="text-base font-semibold text-fg">{t('fin_accounts_title')}</h2>
+                <h2 id="fin-accounts" className="text-base font-medium text-fg">{t('fin_accounts_title')}</h2>
                 <Link href="/finance/accounts" className="text-sm text-primary-text hover:underline">{t('fin_manage_accounts')}</Link>
               </div>
               {shownAccounts.length === 0 ? (
@@ -137,7 +137,7 @@ export default function FinanceOverviewPage() {
 
           <section className="space-y-2" aria-labelledby="fin-recent">
             <div className="flex items-baseline justify-between px-1">
-              <h2 id="fin-recent" className="text-base font-semibold text-fg">{t('fin_recent')}</h2>
+              <h2 id="fin-recent" className="text-base font-medium text-fg">{t('fin_recent')}</h2>
               <Link href="/finance/transactions" className="text-sm text-primary-text hover:underline">{t('fin_see_all')}</Link>
             </div>
             {recent.length === 0 ? (

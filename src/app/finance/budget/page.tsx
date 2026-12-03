@@ -81,7 +81,7 @@ export default function BudgetPage() {
 
           {sorted.length > 0 && (
             <Card as="section" className="space-y-4" aria-labelledby="budget-list">
-              <h2 id="budget-list" className="text-base font-semibold text-fg">{t('fin_budget_list')}</h2>
+              <h2 id="budget-list" className="text-base font-medium text-fg">{t('fin_budget_list')}</h2>
               {sorted.map((b) => {
                 const spent = spentIn(b);
                 const limit = Number(b.limit_amount) || 0;
@@ -115,7 +115,7 @@ export default function BudgetPage() {
 
           {unbudgeted.length > 0 && (
             <Card as="section" className="space-y-2" aria-labelledby="budget-none">
-              <h2 id="budget-none" className="text-base font-semibold text-fg">{t('fin_unbudgeted')}</h2>
+              <h2 id="budget-none" className="text-base font-medium text-fg">{t('fin_unbudgeted')}</h2>
               <p className="text-sm text-fg-muted">{t('fin_unbudgeted_hint', { month: month.label })}</p>
               <ul className="divide-y divide-border">
                 {unbudgeted.map(([cat, amount]) => (

@@ -55,7 +55,7 @@ export function ListItem({ title, meta, leading, trailing, actions, onClick, hre
 /** Wraps ListItems in a card with dividers. */
 export function List({ children, className, label }: { children: React.ReactNode; className?: string; label?: string }) {
   return (
-    <ul aria-label={label} className={cn('divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface', className)}>
+    <ul aria-label={label} data-reveal="" className={cn('divide-y divide-border overflow-hidden rounded-xl border border-border/60 bg-surface shadow-sm', className)}>
       {children}
     </ul>
   );
@@ -66,7 +66,7 @@ export function ListSection({ title, meta, children }: { title: React.ReactNode;
   return (
     <section className="space-y-2">
       <div className="flex items-baseline justify-between px-1">
-        <h2 className="text-sm font-semibold text-fg-muted">{title}</h2>
+        <h2 className="text-sm font-medium text-fg-muted">{title}</h2>
         {meta && <span className="text-sm tabular-nums text-fg-muted">{meta}</span>}
       </div>
       {children}

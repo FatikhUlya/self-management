@@ -1,83 +1,108 @@
 /* ============================================================
-   Life OS design tokens. Single source of truth for color, radius,
-   shadow, motion and layering. Tailwind maps these in tailwind.config.ts.
-   Colors are RGB channels so Tailwind can apply opacity (bg-surface/50).
-   Every text/background pair is checked against WCAG AA
-   (text >= 4.5:1, UI lines >= 3:1): see docs/DESIGN-SYSTEM.md.
+   Life OS design tokens: "Lime Clarity". Single source of truth for
+   color, radius, shadow, motion and layering. Tailwind maps these in
+   tailwind.config.ts. Colors are RGB channels so Tailwind can apply
+   opacity (bg-surface/50). Every text/background pair is checked
+   against WCAG AA (text >= 4.5:1, large text and UI lines >= 3:1):
+   see docs/DESIGN-SYSTEM.md.
+
+   Lime (--accent) is the one saturated color. It is a fill, a glow or
+   a gradient, always with ink text on it: as text on a light
+   background it is 1.3:1.
    ============================================================ */
 
 :root {
   color-scheme: light;
 
-  --bg: 246 247 249;            /* #F6F7F9 page */
+  --bg: 244 245 246;            /* #F4F5F6 airy grey canvas */
   --surface: 255 255 255;       /* #FFFFFF cards, sheets, inputs */
-  --surface-2: 238 240 243;     /* #EEF0F3 wells, hover rows, segmented track */
-  --border: 217 221 227;        /* #D9DDE3 card lines, dividers */
-  --border-strong: 138 147 160; /* #8A93A0 input and checkbox outlines (3.1:1) */
-  --fg: 20 24 31;               /* #14181F text (17.8:1 on surface) */
-  --fg-muted: 87 96 112;        /* #576070 secondary text (6.3:1) */
+  --surface-2: 236 238 240;     /* #ECEEF0 wells, hover rows, chips */
+  --border: 230 232 235;        /* #E6E8EB dividers, input lines */
+  --border-strong: 138 143 152; /* #8A8F98 input and checkbox outlines (3.3:1) */
+  --fg: 11 13 16;               /* #0B0D10 text (19:1) */
+  --fg-muted: 99 104 114;       /* #636872 secondary text (5.6:1, 4.8:1 on surface-2) */
+  --fg-subtle: 128 133 142;     /* #80858E second line of a large headline only (3.4:1) */
 
-  --primary: 31 95 204;         /* #1F5FCC primary actions, active tab, focus */
-  --primary-fg: 255 255 255;    /* text on primary (5.9:1) */
-  --primary-soft: 230 238 251;  /* #E6EEFB selected background */
-  --primary-text: 26 79 170;    /* #1A4FAA links, accent text (7.7:1) */
+  --primary: 11 13 16;          /* black pill: main action, active nav, focus */
+  --primary-fg: 255 255 255;
+  --primary-soft: 240 251 208;  /* #F0FBD0 lime wash: selected background */
+  --primary-text: 69 96 10;     /* #45600A olive: links, accent text (7.2:1) */
 
-  --success: 27 122 61;         /* #1B7A3D done, income */
-  --success-soft: 231 244 236;
-  --warning: 163 90 0;          /* #A35A00 near limit, due */
-  --warning-soft: 252 241 227;
-  --danger: 194 38 29;          /* #C2261D delete, overspend, error */
-  --danger-soft: 252 235 234;
+  --accent: 198 244 50;         /* #C6F432 neon lime */
+  --accent-fg: 11 13 16;        /* ink on lime (15:1) */
+  --accent-light: 230 250 154;  /* #E6FA9A end of the hero gradient */
+  --accent-edge: 122 154 18;    /* #7A9A12 outline of a lime control on white */
 
-  --chart-1: 31 95 204;
-  --chart-2: 27 122 61;
-  --chart-3: 163 90 0;
-  --chart-4: 125 60 180;
-  --chart-5: 0 122 135;
+  --ink: 11 13 16;              /* dark panels: toast, selected card */
+  --ink-fg: 242 244 245;
+  --ink-muted: 158 164 173;     /* #9EA4AD (7:1 on ink) */
 
-  --shadow-sm: 0 1px 2px rgb(20 24 31 / 0.06);
-  --shadow-md: 0 4px 12px rgb(20 24 31 / 0.10);
-  --shadow-lg: 0 12px 32px rgb(20 24 31 / 0.18);
+  --success: 31 122 58;         /* #1F7A3A done, income */
+  --success-soft: 230 246 235;
+  --warning: 154 82 0;          /* #9A5200 due soon, near limit */
+  --warning-soft: 253 240 220;
+  --danger: 191 58 31;          /* #BF3A1F delete, overspend, error */
+  --danger-soft: 251 230 224;
+
+  --chart-1: 90 138 0;          /* lime, darkened to 4.1:1 */
+  --chart-2: 212 115 26;
+  --chart-3: 47 107 235;
+  --chart-4: 217 80 58;
+  --chart-5: 107 112 122;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 16px rgb(16 24 40 / 0.04);
+  --shadow-md: 0 2px 4px rgb(16 24 40 / 0.04), 0 12px 32px rgb(16 24 40 / 0.08);
+  --shadow-lg: 0 4px 8px rgb(16 24 40 / 0.05), 0 24px 56px rgb(16 24 40 / 0.14);
 
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 300ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
-  --sidebar-w: 240px;
-  --rail-w: 84px;
+  --sidebar-w: 256px;
+  --rail-w: 88px;
   --bottom-nav-h: 64px;
-  --content-max: 1120px;
+  --content-max: 1160px;
 }
 
 .dark {
   color-scheme: dark;
 
-  --bg: 15 18 23;               /* #0F1217 */
-  --surface: 23 27 34;          /* #171B22 */
-  --surface-2: 31 36 45;        /* #1F242D */
-  --border: 44 51 62;           /* #2C333E */
-  --border-strong: 107 117 132; /* #6B7584 (3.7:1) */
-  --fg: 233 236 241;            /* #E9ECF1 */
-  --fg-muted: 161 170 184;      /* #A1AAB8 */
+  --bg: 8 9 11;                 /* #08090B */
+  --surface: 18 20 24;          /* #121418 */
+  --surface-2: 27 30 35;        /* #1B1E23 */
+  --border: 38 42 48;           /* #262A30 */
+  --border-strong: 107 113 122; /* #6B717A (3.7:1) */
+  --fg: 242 244 245;
+  --fg-muted: 158 164 173;      /* #9EA4AD (7.3:1) */
+  --fg-subtle: 120 126 135;     /* #787E87 (4.8:1 on canvas) */
 
-  --primary: 122 174 255;       /* #7AAEFF */
-  --primary-fg: 11 26 51;       /* #0B1A33 (7.7:1) */
-  --primary-soft: 26 42 69;     /* #1A2A45 */
-  --primary-text: 156 194 255;  /* #9CC2FF */
+  --primary: 242 244 245;       /* light pill on dark */
+  --primary-fg: 11 13 16;
+  --primary-soft: 38 48 12;
+  --primary-text: 198 244 50;   /* lime reads well on dark (14:1) */
 
-  --success: 92 203 134;        /* #5CCB86 */
-  --success-soft: 22 41 31;
-  --warning: 242 183 91;        /* #F2B75B */
-  --warning-soft: 46 36 20;
-  --danger: 255 138 128;        /* #FF8A80 */
-  --danger-soft: 51 27 26;
+  --accent: 198 244 50;
+  --accent-fg: 11 13 16;
+  --accent-light: 120 160 20;   /* deeper end of the hero gradient on dark */
+  --accent-edge: 198 244 50;
 
-  --chart-1: 122 174 255;
-  --chart-2: 92 203 134;
-  --chart-3: 242 183 91;
-  --chart-4: 196 150 255;
-  --chart-5: 77 208 220;
+  --ink: 30 33 39;              /* raised dark panel */
+  --ink-fg: 242 244 245;
+  --ink-muted: 158 164 173;
+
+  --success: 120 214 140;
+  --success-soft: 20 40 26;
+  --warning: 242 176 91;
+  --warning-soft: 48 36 18;
+  --danger: 255 143 120;
+  --danger-soft: 54 28 22;
+
+  --chart-1: 198 244 50;
+  --chart-2: 245 165 74;
+  --chart-3: 127 168 255;
+  --chart-4: 255 138 115;
+  --chart-5: 170 176 186;
 
   --shadow-sm: 0 0 0 1px rgb(var(--border));
   --shadow-md: 0 0 0 1px rgb(var(--border)), 0 8px 24px rgb(0 0 0 / 0.45);

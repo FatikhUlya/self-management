@@ -67,9 +67,9 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => open(entry.kind)}
-                className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-surface-2 min-h-14"
+                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-surface-2 min-h-14"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-text">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-fg shadow-sm">
                   <Icon name={entry.icon} size={20} />
                 </span>
                 <span className="min-w-0">
@@ -95,7 +95,7 @@ export function QuickAddFab() {
       type="button"
       onClick={openMenu}
       aria-label={t('qa_title')}
-      className="md:hidden fixed right-4 z-fab flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-fg shadow-md active:scale-95 transition-transform duration-fast bottom-[calc(var(--bottom-nav-h)+16px+env(safe-area-inset-bottom))]"
+      className="md:hidden fixed right-4 z-fab flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-fg shadow-lg active:scale-95 transition-transform duration-fast bottom-[calc(var(--bottom-nav-h)+24px+env(safe-area-inset-bottom))]"
     >
       <Icon name="plus" size={24} />
     </button>

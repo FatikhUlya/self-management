@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
+/** accent: lime fill for "done" or "now". Keep it to one or two per screen. */
+export type BadgeTone = 'neutral' | 'primary' | 'accent' | 'success' | 'warning' | 'danger';
 
 /** @deprecated old tone and variant names, mapped until the last old page is rebuilt. */
 type LegacyTone = 'teal' | 'indigo' | 'amber' | 'rose' | 'green' | 'gray' | 'blue' | 'purple';
@@ -10,6 +11,7 @@ type LegacyVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'succ
 const TONE: Record<BadgeTone, string> = {
   neutral: 'bg-surface-2 text-fg-muted',
   primary: 'bg-primary-soft text-primary-text',
+  accent: 'bg-accent text-accent-fg',
   success: 'bg-success-soft text-success',
   warning: 'bg-warning-soft text-warning',
   danger: 'bg-danger-soft text-danger',
@@ -35,7 +37,7 @@ export function Badge({ tone, variant, className, children, ...props }: BadgePro
   const resolved: BadgeTone = key in TONE ? (key as BadgeTone) : LEGACY[key as LegacyTone];
   return (
     <span
-      className={cn('inline-flex items-center gap-1 h-6 rounded-sm px-2 text-caption font-medium whitespace-nowrap', TONE[resolved], className)}
+      className={cn('inline-flex items-center gap-1 h-6 rounded-full px-2.5 text-caption font-medium whitespace-nowrap', TONE[resolved], className)}
       {...props}
     >
       {children}

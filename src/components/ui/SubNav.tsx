@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useId } from 'react';
+import { m } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 export interface SubNavItem {
@@ -16,13 +18,14 @@ export interface SubNavItem {
  */
 export function SubNav({ items, label }: { items: SubNavItem[]; label: string }) {
   const pathname = usePathname() ?? '';
+  const pillId = useId();
   // The longest matching href wins, so /tasks does not stay active on /tasks/projects.
   const active = items
     .filter((i) => pathname === i.href || pathname.startsWith(i.href + '/'))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <nav aria-label={label} className="-mx-4 md:mx-0 border-b border-border">
-      <ul className="flex gap-1 overflow-x-auto no-scrollbar px-4 md:px-0">
+    <nav aria-label={label} className="-mx-4 md:mx-0">
+      <ul className="flex gap-1 overflow-x-auto no-scrollbar px-4 py-1 md:px-0">
         {items.map((item) => {
           const isActive = item.href === active;
           return (
@@ -31,15 +34,21 @@ export function SubNav({ items, label }: { items: SubNavItem[]; label: string })
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'relative inline-flex h-11 items-center gap-1.5 px-3 text-sm font-medium whitespace-nowrap transition-colors duration-fast',
-                  isActive ? 'text-primary-text' : 'text-fg-muted hover:text-fg',
-                  'after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full',
-                  isActive ? 'after:bg-primary' : 'after:bg-transparent',
+                  'relative inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-fast coarse:min-h-11',
+                  isActive ? 'text-primary-fg' : 'text-fg-muted hover:bg-surface hover:text-fg',
                 )}
               >
-                {item.label}
+                {isActive && <m.span layoutId={pillId} aria-hidden="true" className="absolute inset-0 rounded-full bg-primary" />}
+                <span className="relative">{item.label}</span>
                 {item.count !== undefined && item.count > 0 && (
-                  <span className="rounded-sm bg-surface-2 px-1.5 text-caption tabular-nums text-fg-muted">{item.count}</span>
+                  <span
+                    className={cn(
+                      'relative min-w-5 rounded-full px-1.5 text-center text-caption tabular-nums',
+                      isActive ? 'bg-accent text-accent-fg' : 'bg-surface-2 text-fg-muted',
+                    )}
+                  >
+                    {item.count}
+                  </span>
                 )}
               </Link>
             </li>

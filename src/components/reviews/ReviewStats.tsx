@@ -64,7 +64,7 @@ export function ReviewStats({ range, today }: { range: PeriodRange; today: strin
 
   return (
     <section aria-labelledby="rv-stats" className="space-y-3">
-      <h2 id="rv-stats" className="text-base font-semibold text-fg">{t('rv_stats_title')}</h2>
+      <h2 id="rv-stats" className="text-base font-medium text-fg">{t('rv_stats_title')}</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard
           href="/tasks"

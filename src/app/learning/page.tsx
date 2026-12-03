@@ -99,7 +99,7 @@ export default function LearningOverviewPage() {
                 return (
                   <li key={day} className={cn('rounded-lg border p-2', isToday ? 'border-primary bg-primary-soft' : 'border-border')}>
                     <label className="block space-y-1">
-                      <span className={cn('block text-caption', isToday ? 'font-semibold text-primary-text' : 'text-fg-muted')}>
+                      <span className={cn('block text-caption', isToday ? 'font-medium text-primary-text' : 'text-fg-muted')}>
                         {label}{isToday ? ` · ${t('ui_today')}` : ''}
                       </span>
                       <Input

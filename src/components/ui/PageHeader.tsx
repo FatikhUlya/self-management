@@ -29,7 +29,7 @@ export function PageHeader({ title, description, back, actions, className }: Pag
         />
       )}
       <div className="min-w-[8rem] flex-1">
-        <h1 className="text-h1 md:text-h1-lg text-fg [overflow-wrap:break-word] hyphens-auto">{title}</h1>
+        <h1 className="font-display text-h1 md:text-h1-lg text-fg [overflow-wrap:break-word] hyphens-auto">{title}</h1>
         {description && <p className="mt-1 text-sm text-fg-muted max-w-prose">{description}</p>}
       </div>
       {actions && <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 pt-0.5">{actions}</div>}

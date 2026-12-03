@@ -155,7 +155,7 @@ export default function ReviewPeriodPage() {
             {oldKeys.length > 0 && (
               <Card as="section" className="space-y-4" aria-labelledby="rv-old">
                 <div>
-                  <h2 id="rv-old" className="text-base font-semibold text-fg">{t('rv_old_answers')}</h2>
+                  <h2 id="rv-old" className="text-base font-medium text-fg">{t('rv_old_answers')}</h2>
                   <p className="text-sm text-fg-muted">{t('rv_old_answers_hint')}</p>
                 </div>
                 {oldKeys.map((k) => (

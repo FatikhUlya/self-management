@@ -91,7 +91,7 @@ export default function HabitsStatsPage() {
           </div>
 
           <Card className="space-y-3">
-            <h2 className="text-base font-semibold text-fg">
+            <h2 className="text-base font-medium text-fg">
               {type === 'week' || type === 'month' ? t('hab_chart_daily') : t('hab_chart_monthly')}
             </h2>
             {known.length === 0 ? (
@@ -102,7 +102,7 @@ export default function HabitsStatsPage() {
           </Card>
 
           <section className="space-y-2">
-            <h2 className="px-1 text-base font-semibold text-fg">{t('hab_per_habit')}</h2>
+            <h2 className="px-1 text-base font-medium text-fg">{t('hab_per_habit')}</h2>
             {rows.length === 0 ? (
               <EmptyState icon="repeat" title={t('hab_none_in_period')} />
             ) : (

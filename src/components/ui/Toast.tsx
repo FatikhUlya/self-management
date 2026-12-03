@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { AnimatePresence, m } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { useT } from '@/lib/i18n/context';
 import { Icon } from './Icon';
@@ -149,26 +150,28 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           'md:inset-x-auto md:right-6 md:bottom-6 md:items-end',
         )}
       >
+        <AnimatePresence initial={false}>
         {items.map((item) => (
-          <div
+          <m.div
             key={item.id}
+            layout
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.96, transition: { duration: 0.15 } }}
             role={item.tone === 'error' ? 'alert' : 'status'}
-            className={cn(
-              'pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-md px-4 py-2 shadow-lg',
-              'bg-fg text-canvas animate-in fade-in-0 slide-in-from-bottom-2 duration-base',
-            )}
+            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl bg-ink px-4 py-2 text-ink-fg shadow-lg"
           >
             <Icon
               name={item.tone === 'error' ? 'alertCircle' : item.tone === 'success' ? 'checkCircle' : 'info'}
               size={18}
-              className={cn('shrink-0', item.tone === 'error' && 'text-danger-soft')}
+              className={cn('shrink-0', item.tone === 'error' ? 'text-danger-soft' : 'text-accent')}
             />
             <p className="min-w-0 flex-1 py-1 text-sm">{item.message}</p>
             {item.action && (
               <button
                 type="button"
                 onClick={item.action.onClick}
-                className="shrink-0 rounded-sm px-2 h-9 text-sm font-semibold underline-offset-2 hover:underline coarse:min-h-11"
+                className="shrink-0 rounded-sm px-2 h-9 text-sm font-medium text-accent underline-offset-2 hover:underline coarse:min-h-11"
               >
                 {item.action.label}
               </button>
@@ -177,11 +180,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               icon="x"
               label={t('ui_dismiss')}
               size="sm"
-              className="text-canvas/70 hover:text-canvas hover:bg-canvas/10 -mr-2"
+              className="text-ink-muted hover:text-ink-fg hover:bg-ink-fg/10 -mr-2"
               onClick={() => (pending.current.has(item.id) ? commit(item.id) : remove(item.id))}
             />
-          </div>
+          </m.div>
         ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

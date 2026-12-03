@@ -16,6 +16,7 @@ import { DateNavigator } from '@/components/ui/DateNavigator';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { HomeCard } from '@/components/home/HomeCard';
+import { HomeHero } from '@/components/home/HomeHero';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { useHabitActions } from '@/components/habits/useHabitActions';
 import { useTargets } from '@/components/health/NutritionSummary';
@@ -104,6 +105,8 @@ export default function HomePage() {
   const index = useMemo(() => indexLogs(logs), [logs]);
   const dayHabits = habits.items.filter((h) => !isArchived(h) && activeOn(h, index, date)).sort(compareHabits);
   const habitsDone = dayHabits.filter((h) => isDoneOn(index, h.id, date)).length;
+  const countsReady = tasks.status === 'ready' && habits.status === 'ready';
+  const waiting = dayTasks.length + dayHabits.length - habitsDone;
 
   // ── Events: own events, then Google's (minus the ones Life OS sent)
   const agenda = useMemo(() => {
@@ -177,13 +180,24 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-content space-y-5 pb-24">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-fg-muted">{formatDate(date, locale, 'long')}</p>
-          <h1 className="text-h1 text-fg">{isToday && greeting ? t(greeting) : t('home_other_day')}</h1>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-display text-h1-lg md:text-display text-fg">
+            {isToday && greeting ? `${t(greeting)},` : t('home_other_day')}
+            {countsReady && (
+              <span className="block text-fg-subtle">
+                {waiting > 0 ? t('home_hero_waiting', { count: waiting }) : t('home_hero_clear')}
+              </span>
+            )}
+          </h1>
+          <p className="mt-2 text-sm text-fg-muted">{formatDate(date, locale, 'long')}</p>
         </div>
         <DateNavigator value={date} onChange={setDate} />
       </header>
+
+      {countsReady && doneOnDay + dayTasks.length + dayHabits.length > 0 && (
+        <HomeHero tasksDone={doneOnDay} tasksTotal={doneOnDay + dayTasks.length} habitsDone={habitsDone} habitsTotal={dayHabits.length} />
+      )}
 
       {alerts.length > 0 && (
         <section aria-label={t('home_attention')} className="space-y-2">
@@ -192,8 +206,12 @@ export default function HomePage() {
               key={a.id}
               href={a.href}
               className={cn(
-                'flex items-center gap-3 rounded-md border px-3 py-2.5 text-sm transition-colors hover:bg-surface-2',
-                a.tone === 'danger' ? 'border-danger/40 text-danger' : a.tone === 'warning' ? 'border-warning/40 text-fg' : 'border-border text-fg',
+                'flex items-center gap-3 rounded-lg border px-4 py-3 text-sm text-fg transition-shadow hover:shadow-md',
+                a.tone === 'danger'
+                  ? 'border-danger/25 bg-gradient-to-r from-danger-soft to-surface'
+                  : a.tone === 'warning'
+                    ? 'border-warning/25 bg-gradient-to-r from-warning-soft to-surface'
+                    : 'border-border/70 bg-surface',
               )}
             >
               <Icon name={a.icon} size={16} className={a.tone === 'danger' ? 'text-danger' : a.tone === 'warning' ? 'text-warning' : 'text-fg-muted'} />

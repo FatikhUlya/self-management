@@ -18,7 +18,7 @@ export function HomeCard({ title, href, meta, children, className }: {
   return (
     <Card as="section" aria-labelledby={id} className={cn('space-y-3', className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={id} className="min-w-0 text-base font-semibold text-fg">
+        <h2 id={id} className="min-w-0 text-base font-medium text-fg">
           <Link href={href} className="inline-flex items-center gap-1 rounded-sm hover:text-primary-text">
             {title}
             <Icon name="chevronRight" size={16} className="text-fg-muted" />

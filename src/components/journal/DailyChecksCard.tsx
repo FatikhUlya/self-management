@@ -30,7 +30,7 @@ export function DailyChecksCard({ date, className, waterOnly = false }: { date: 
 
   return (
     <Card as="section" className={cn('space-y-5', className)} aria-labelledby="checks-title">
-      <h2 id="checks-title" className="text-base font-semibold text-fg">{waterOnly ? t('jr_water') : t('jr_checks')}</h2>
+      <h2 id="checks-title" className="text-base font-medium text-fg">{waterOnly ? t('jr_water') : t('jr_checks')}</h2>
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">

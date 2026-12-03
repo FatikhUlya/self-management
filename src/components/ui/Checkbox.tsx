@@ -24,8 +24,8 @@ export function Checkbox({ checked, onCheckedChange, label, description, size = 
         disabled={disabled}
         onChange={(e) => onCheckedChange(e.target.checked)}
         className={cn(
-          'peer appearance-none rounded-sm border-2 cursor-pointer transition-colors duration-fast',
-          'border-border-strong bg-surface checked:border-success checked:bg-success',
+          'peer appearance-none rounded-sm border-[1.5px] cursor-pointer transition-colors duration-fast',
+          'border-border-strong bg-surface checked:border-accent-edge checked:bg-accent',
           'disabled:cursor-not-allowed disabled:opacity-50',
           box,
         )}
@@ -35,7 +35,7 @@ export function Checkbox({ checked, onCheckedChange, label, description, size = 
         name="check"
         size={size === 'lg' ? 16 : 14}
         strokeWidth={3}
-        className="pointer-events-none absolute text-primary-fg opacity-0 peer-checked:opacity-100"
+        className="pointer-events-none absolute text-accent-fg opacity-0 peer-checked:opacity-100"
       />
     </span>
   );
