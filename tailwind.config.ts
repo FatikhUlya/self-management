@@ -14,25 +14,21 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-        /* Dot-matrix: key numbers only (score, streak, count). */
-        pixel: ["var(--font-geist-pixel-circle)", "var(--font-geist-mono)", "ui-monospace", "monospace"],
-        /* Italic accent in a headline: a few words, never a whole sentence. */
-        serif: ["var(--font-serif)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        /* Outfit: page titles and large numbers only. */
+        display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       fontSize: {
         caption: ["12px", { lineHeight: "16px" }],
         "title-sm": ["16px", { lineHeight: "24px", fontWeight: "500" }],
         title: ["20px", { lineHeight: "28px", fontWeight: "500", letterSpacing: "-0.01em" }],
-        h1: ["26px", { lineHeight: "32px", fontWeight: "500", letterSpacing: "-0.02em" }],
-        "h1-lg": ["32px", { lineHeight: "38px", fontWeight: "500", letterSpacing: "-0.02em" }],
-        figure: ["36px", { lineHeight: "40px", fontWeight: "500" }],
-        display: ["40px", { lineHeight: "44px", fontWeight: "500", letterSpacing: "-0.025em" }],
-        /* Dot-matrix hero number (font-pixel). */
-        score: ["56px", { lineHeight: "1" }],
-        /* Uppercase mono label above a group: WORKSPACE, BESOK. */
-        eyebrow: ["12px", { lineHeight: "16px", letterSpacing: "0.08em" }],
+        h1: ["28px", { lineHeight: "34px", fontWeight: "400", letterSpacing: "-0.02em" }],
+        "h1-lg": ["36px", { lineHeight: "42px", fontWeight: "400", letterSpacing: "-0.025em" }],
+        figure: ["36px", { lineHeight: "40px", fontWeight: "300", letterSpacing: "-0.02em" }],
+        display: ["44px", { lineHeight: "48px", fontWeight: "400", letterSpacing: "-0.03em" }],
+        /* The one big number of a hero card (font-display). */
+        hero: ["64px", { lineHeight: "1", fontWeight: "300", letterSpacing: "-0.04em" }],
       },
       maxWidth: {
         prose: "65ch",
@@ -43,14 +39,14 @@ const config: Config = {
         canvas: token("bg"),
         surface: { DEFAULT: token("surface"), 2: token("surface-2") },
         border: { DEFAULT: token("border"), strong: token("border-strong") },
-        fg: { DEFAULT: token("fg"), muted: token("fg-muted") },
+        fg: { DEFAULT: token("fg"), muted: token("fg-muted"), subtle: token("fg-subtle") },
         primary: {
           DEFAULT: token("primary"),
           fg: token("primary-fg"),
           soft: token("primary-soft"),
           text: token("primary-text"),
         },
-        accent: { DEFAULT: token("accent"), fg: token("accent-fg"), edge: token("accent-edge") },
+        accent: { DEFAULT: token("accent"), fg: token("accent-fg"), light: token("accent-light"), edge: token("accent-edge") },
         ink: { DEFAULT: token("ink"), fg: token("ink-fg"), muted: token("ink-muted") },
         success: { DEFAULT: token("success"), soft: token("success-soft") },
         warning: { DEFAULT: token("warning"), soft: token("warning-soft") },

@@ -1,31 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import { Instrument_Serif } from 'next/font/google';
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
-import { GeistPixelCircle } from 'geist/font/pixel/circle';
+import { Inter, Outfit } from 'next/font/google';
+import 'lenis/dist/lenis.css';
 import '@/styles/tokens.css';
 import './globals.css';
 import { AppProviders } from '@/providers/AppProviders';
 import { AppShell } from '@/components/layout/AppShell';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 
-// All fonts are bundled at build time: the browser never calls a font service.
-const serifFont = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
-  display: 'swap',
-  variable: '--font-serif',
-});
-const fontVars = [GeistSans.variable, GeistMono.variable, GeistPixelCircle.variable, serifFont.variable].join(' ');
+// Both fonts are bundled at build time: the browser never calls a font service.
+const sansFont = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-sans' });
+const displayFont = Outfit({ subsets: ['latin'], display: 'swap', variable: '--font-display' });
+const fontVars = `${sansFont.variable} ${displayFont.variable}`;
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F3F3EE' },
-    { media: '(prefers-color-scheme: dark)', color: '#0E0F0C' },
+    { media: '(prefers-color-scheme: light)', color: '#F4F5F6' },
+    { media: '(prefers-color-scheme: dark)', color: '#08090B' },
   ],
 };
 
