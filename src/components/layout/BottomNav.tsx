@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/context';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
+import { useAuth } from '@/lib/auth';
 import { MODULES, moduleForPath } from '@/lib/navigation';
 import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
@@ -15,7 +15,7 @@ import { useModuleLinks } from './useNavigation';
 export function BottomNav() {
   const pathname = usePathname();
   const { t } = useI18n();
-  const { user, signOut } = useLifeOS();
+  const { user, signOut } = useAuth();
   const links = useModuleLinks();
   const active = moduleForPath(pathname);
   const [moreOpen, setMoreOpen] = React.useState(false);

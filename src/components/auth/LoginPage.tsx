@@ -1,141 +1,99 @@
 'use client';
 
+import { useState } from 'react';
 import { Logo } from '@/components/layout/Logo';
-import React, { useState } from 'react';
+import { Field } from '@/components/ui/Field';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { useT } from '@/lib/i18n/context';
 
-interface LoginPageProps {
- onLogin: (email: string, password: string) => Promise<{ error: any }>;
- onRegister: (email: string, password: string) => Promise<{ error: any }>;
+type Result = Promise<{ error: unknown }>;
+
+function messageOf(err: unknown): string {
+  return err && typeof err === 'object' && 'message' in err ? String((err as { message: unknown }).message ?? '') : '';
 }
 
-export function LoginPage({ onLogin, onRegister }: LoginPageProps) {
- const [isRegister, setIsRegister] = useState(false);
- const [email, setEmail] = useState('');
- const [password, setPassword] = useState('');
- const [confirmPassword, setConfirmPassword] = useState('');
- const [error, setError] = useState('');
- const [loading, setLoading] = useState(false);
- const [success, setSuccess] = useState('');
+export function LoginPage({ onLogin, onRegister }: { onLogin: (email: string, password: string) => Result; onRegister: (email: string, password: string) => Result }) {
+  const t = useT();
+  const [isRegister, setIsRegister] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [errors, setErrors] = useState<{ email?: string; password?: string; confirm?: string }>({});
+  const [failure, setFailure] = useState('');
+  const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(false);
 
- const handleSubmit = async (e: React.FormEvent) => {
- e.preventDefault();
- setError('');
- setSuccess('');
+  const submit = async () => {
+    setFailure('');
+    setSuccess('');
+    const next: typeof errors = {};
+    if (!email.trim()) next.email = t('auth_err_email');
+    if (password.length < 8) next.password = t('auth_err_password');
+    if (isRegister && password !== confirm) next.confirm = t('auth_err_confirm');
+    setErrors(next);
+    if (Object.keys(next).length) return;
 
- if (!email || !password) {
- setError('Email dan password wajib diisi.');
- return;
- }
+    setLoading(true);
+    const { error } = await (isRegister ? onRegister : onLogin)(email.trim(), password);
+    setLoading(false);
+    if (!error) {
+      if (isRegister) setSuccess(t('auth_registered'));
+      return;
+    }
+    const msg = messageOf(error);
+    if (msg.includes('Email not confirmed')) setFailure(t('auth_err_unconfirmed'));
+    else if (msg.includes('Invalid login')) setFailure(t('auth_err_invalid'));
+    else setFailure(`${isRegister ? t('auth_err_register') : t('auth_err_login')}${msg ? ` (${msg})` : ''}`);
+  };
 
- if (isRegister && password !== confirmPassword) {
- setError('Password tidak cocok.');
- return;
- }
+  const toggle = () => {
+    setIsRegister((v) => !v);
+    setErrors({});
+    setFailure('');
+    setSuccess('');
+  };
 
- if (password.length < 8) {
- setError('Password minimal 8 karakter.');
- return;
- }
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
+      <div className="w-full max-w-sm">
+        <Logo className="mb-10" />
+        <h1 className="text-h1 text-fg">{isRegister ? t('auth_register') : t('auth_login')}</h1>
+        <p className="mb-6 mt-2 text-sm text-fg-muted">{t('auth_tagline')}</p>
 
- setLoading(true);
+        <form
+          className="space-y-4"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          {failure && <p role="alert" className="rounded-md border border-danger/30 bg-danger-soft p-3 text-sm text-fg">{failure}</p>}
+          {success && <p role="status" className="rounded-md border border-success/30 bg-success-soft p-3 text-sm text-fg">{success}</p>}
+          <Field label={t('auth_email')} error={errors.email} required>
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" />
+          </Field>
+          <Field label={t('auth_password')} hint={isRegister ? t('auth_password_hint') : undefined} error={errors.password} required>
+            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={isRegister ? 'new-password' : 'current-password'} />
+          </Field>
+          {isRegister && (
+            <Field label={t('auth_confirm')} error={errors.confirm} required>
+              <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
+            </Field>
+          )}
+          <Button type="submit" variant="primary" loading={loading} className="w-full">
+            {isRegister ? t('auth_register') : t('auth_login')}
+          </Button>
+        </form>
 
- if (isRegister) {
- const { error: err } = await onRegister(email, password);
- if (err) {
- setError(err.message || 'Pendaftaran gagal.');
- } else {
- setSuccess('Akun dibuat. Cek email untuk konfirmasi jika diminta.');
- }
- } else {
- const { error: err } = await onLogin(email, password);
- if (err) {
- if (err.message?.includes('Email not confirmed')) {
- setError('Email belum dikonfirmasi. Buka dashboard Supabase → Authentication → Users → klik "..." → Confirm User.');
- } else if (err.message?.includes('Invalid login')) {
- setError('Email atau password salah.');
- } else {
- setError(err.message || 'Login gagal.');
- }
- }
- }
-
- setLoading(false);
- };
-
- const today = new Date().toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
- const input = 'glass-input h-12 md:h-11';
- const modules = ['Tugas & rencana', 'Habit harian', 'Kesehatan & nutrisi', 'Keuangan', 'Jurnal', 'Belajar', 'Review mingguan'];
-
- return (
- <div className="min-h-screen bg-background grid lg:grid-cols-2">
- <main className="flex items-center justify-center px-6 py-16">
- <div className="w-full max-w-sm">
- <Logo className="mb-12" />
-
- <h1 className="page-title">
- {isRegister ? 'Buat akun' : 'Masuk'}
- </h1>
- <p className="text-sm text-muted-foreground mt-2 mb-8">
- Catatan harian, habit, kesehatan dan keuangan dalam satu buku kerja pribadi
- </p>
-
- <form onSubmit={handleSubmit} className="space-y-4" noValidate>
- {error && (
- <p role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-[13px]">{error}</p>
- )}
- {success && (
- <p role="status" className="p-3 rounded-lg bg-success/10 border border-success/20 text-success text-[13px]">{success}</p>
- )}
-
- <div className="space-y-2">
- <label htmlFor="login-email" className="block text-[13px] text-foreground">Email</label>
- <input id="login-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" className={input} autoComplete="email" />
- </div>
-
- <div className="space-y-2">
- <label htmlFor="login-password" className="block text-[13px] text-foreground">Password</label>
- <input id="login-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className={input} autoComplete={isRegister ? 'new-password' : 'current-password'} minLength={8} />
- </div>
-
- {isRegister && (
- <div className="space-y-2">
- <label htmlFor="login-confirm" className="block text-[13px] text-foreground">Ulangi password</label>
- <input id="login-confirm" type="password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={input} autoComplete="new-password" minLength={8} />
- </div>
- )}
-
- <button type="submit" disabled={loading} className="w-full h-12 md:h-11 rounded-full bg-primary text-primary-foreground text-[15px] font-medium transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
- {loading ? 'Memproses' : isRegister ? 'Buat akun' : 'Masuk'}
- </button>
- </form>
-
- <p className="mt-6 text-[13px] text-muted-foreground">
- {isRegister ? 'Sudah punya akun?' : 'Belum punya akun?'}{' '}
- <button type="button" onClick={() => { setIsRegister(!isRegister); setError(''); setSuccess(''); }} className="text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors">
- {isRegister ? 'Masuk' : 'Buat akun'}
- </button>
- </p>
- </div>
- </main>
-
- {/* A ledger page: ruled lines and the index of what the book holds */}
- <aside aria-hidden="true" className="hidden lg:flex items-center justify-center p-6"><div className="card-hero w-full h-full flex items-center justify-center p-12">
- <div className="w-full max-w-md rounded-3xl bg-card shadow-float overflow-hidden">
- <div className="flex items-center justify-between h-12 px-6 border-b border-border">
- <span className="text-[13px] text-muted-foreground">Daftar isi</span>
- <span className="tabular-nums text-xs text-muted-foreground tabular-nums">{today}</span>
- </div>
- <ol className="px-6 py-2">
- {modules.map((m, i) => (
- <li key={m} className="flex items-baseline gap-4 h-11 border-b border-border last:border-0">
- <span className="w-6 tabular-nums text-xs text-muted-foreground tabular-nums">{String(i + 1).padStart(2, '0')}</span>
- <span className="flex-1 text-sm text-foreground">{m}</span>
- <span className="w-3 h-px bg-border self-center" />
- </li>
- ))}
- </ol>
- </div>
- </div></aside>
- </div>
- );
+        <p className="mt-6 text-sm text-fg-muted">
+          {isRegister ? t('auth_have_account') : t('auth_no_account')}{' '}
+          <button type="button" onClick={toggle} className="font-medium text-primary-text underline underline-offset-4">
+            {isRegister ? t('auth_login') : t('auth_register')}
+          </button>
+        </p>
+      </div>
+    </main>
+  );
 }

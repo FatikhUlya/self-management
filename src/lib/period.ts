@@ -7,14 +7,6 @@ export type PeriodType = 'day' | 'week' | 'month' | 'quarter' | 'year';
 
 export const PERIOD_TYPES: PeriodType[] = ['day', 'week', 'month', 'quarter', 'year'];
 
-export const PERIOD_LABEL: Record<PeriodType, { id: string; en: string }> = {
-  day: { id: 'Hari', en: 'Day' },
-  week: { id: 'Minggu', en: 'Week' },
-  month: { id: 'Bulan', en: 'Month' },
-  quarter: { id: 'Kuartal', en: 'Quarter' },
-  year: { id: 'Tahun', en: 'Year' },
-};
-
 export interface PeriodRange {
   type: PeriodType;
   start: string; // inclusive
@@ -24,14 +16,14 @@ export interface PeriodRange {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
-export const toISO = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-export const fromISO = (s: string) => {
+const toISO = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromISO = (s: string) => {
   const [y, m, d] = s.split('-').map(Number);
   return new Date(y, (m || 1) - 1, d || 1);
 };
 
 /** Monday of the week containing `d`. */
-export function weekStart(d: Date) {
+function weekStart(d: Date) {
   const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const dow = (r.getDay() + 6) % 7; // Mon=0 … Sun=6
   r.setDate(r.getDate() - dow);
@@ -39,7 +31,7 @@ export function weekStart(d: Date) {
 }
 
 /** ISO-8601 week number. */
-export function isoWeek(d: Date) {
+function isoWeek(d: Date) {
   const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
   const day = t.getUTCDay() || 7;
   t.setUTCDate(t.getUTCDate() + 4 - day);
@@ -47,7 +39,7 @@ export function isoWeek(d: Date) {
   return Math.ceil(((t.getTime() - y0.getTime()) / 86400000 + 1) / 7);
 }
 
-export const quarterOf = (d: Date) => Math.floor(d.getMonth() / 3) + 1;
+const quarterOf = (d: Date) => Math.floor(d.getMonth() / 3) + 1;
 
 export function getPeriod(type: PeriodType, anchor: string, locale: 'id' | 'en' = 'id'): PeriodRange {
   const d = fromISO(anchor);
@@ -106,9 +98,6 @@ export function shiftPeriod(type: PeriodType, anchor: string, step: number) {
   return toISO(d);
 }
 
-export const inRange = (date: string | undefined | null, r: { start: string; end: string }) =>
-  !!date && date.slice(0, 10) >= r.start && date.slice(0, 10) <= r.end;
-
 /** Days elapsed / total in a period, for "x% of the period has passed" hints. */
 export function periodProgress(r: PeriodRange, today: string) {
   const total = (fromISO(r.end).getTime() - fromISO(r.start).getTime()) / 86400000 + 1;
@@ -118,16 +107,3 @@ export function periodProgress(r: PeriodRange, today: string) {
 }
 
 /** Child periods inside a parent (quarter → months, month → weeks starting in it, week → days). */
-export function childPeriods(parent: PeriodRange, locale: 'id' | 'en' = 'id'): PeriodRange[] {
-  const out: PeriodRange[] = [];
-  const childType: Record<PeriodType, PeriodType | null> = { year: 'quarter', quarter: 'month', month: 'week', week: 'day', day: null };
-  const t = childType[parent.type];
-  if (!t) return out;
-  let cur = t === 'week' ? toISO(weekStart(fromISO(parent.start))) : parent.start;
-  while (cur <= parent.end) {
-    const p = getPeriod(t, cur, locale);
-    out.push(p);
-    cur = shiftPeriod(t, p.start, 1);
-  }
-  return out;
-}

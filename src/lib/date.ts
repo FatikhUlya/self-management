@@ -12,17 +12,13 @@ export function toISODate(d: Date): ISODate {
 }
 
 /** Local midnight of a calendar date. */
-export function parseISODate(s: ISODate): Date {
+function parseISODate(s: ISODate): Date {
   const [y, m, d] = s.split('-').map(Number);
   return new Date(y, (m || 1) - 1, d || 1);
 }
 
 export function todayISO(): ISODate {
   return toISODate(new Date());
-}
-
-export function nowTimestamp(): string {
-  return new Date().toISOString();
 }
 
 export function isValidISODate(s: unknown): s is ISODate {
@@ -119,7 +115,3 @@ export function formatTimestamp(iso: string, locale: Locale): string {
 }
 
 /** "HH:MM" local time of a timestamp. */
-export function timeOf(iso: string): string {
-  const d = new Date(iso);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}

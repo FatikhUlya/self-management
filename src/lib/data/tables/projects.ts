@@ -28,7 +28,7 @@ export const PROJECT_AREA_LABEL: Record<(typeof PROJECT_AREAS)[number], Translat
   'Hobbies & Kreativitas': 'parea_hobbies',
 };
 
-export const projectSchema = z.object({
+const projectSchema = z.object({
   name: z.string().trim().min(1, 'ui_required'),
   status: z.enum(PROJECT_STATUSES),
 });

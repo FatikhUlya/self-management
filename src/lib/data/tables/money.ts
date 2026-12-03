@@ -17,7 +17,7 @@ export const TX_TYPES = ['expense', 'income', 'transfer'] as const;
 export type TxType = (typeof TX_TYPES)[number];
 export const TX_TYPE_LABEL: Record<TxType, TranslationKey> = { expense: 'fin_type_expense', income: 'fin_type_income', transfer: 'fin_type_transfer' };
 
-export const transactionSchema = z.object({
+const transactionSchema = z.object({
   title: z.string().trim().min(1, 'ui_required'),
   amount: z.number().positive('fin_amount_required'),
   type: z.enum(TX_TYPES),
@@ -38,12 +38,12 @@ export const debtsStore = createTableStore('debts', { orderBy: { column: 'create
 export const wishlistStore = createTableStore('wishlist_items', { orderBy: { column: 'created_at' } });
 
 // ── Categories (one list; stored as these Indonesian names) ──
-export const EXPENSE_CATEGORIES = [
+const EXPENSE_CATEGORIES = [
   'Makanan & Minuman', 'Transportasi', 'Belanja & Kebutuhan', 'Tagihan & Utilitas', 'Kesehatan', 'Pendidikan',
   'Hiburan & Hobi', 'Keluarga & Sosial', 'Ibadah & Donasi', 'Investasi', 'Biaya Admin', 'Lainnya',
 ] as const;
-export const INCOME_CATEGORIES = ['Gaji', 'Bisnis', 'Investasi', 'Hadiah', 'Lainnya'] as const;
-export const FEE_CATEGORY = 'Biaya Admin';
+const INCOME_CATEGORIES = ['Gaji', 'Bisnis', 'Investasi', 'Hadiah', 'Lainnya'] as const;
+const FEE_CATEGORY = 'Biaya Admin';
 const CATEGORY_KEY: Record<string, TranslationKey> = {
   'Makanan & Minuman': 'fcat_food',
   Transportasi: 'fcat_transport',

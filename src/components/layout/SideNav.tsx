@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/context';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
+import { useAuth } from '@/lib/auth';
 import { MODULES, NAV_GROUP_LABEL, moduleForPath, type AppModule, type NavGroup } from '@/lib/navigation';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
@@ -89,7 +89,7 @@ export function SideNav() {
 
 function AccountRow() {
   const { t } = useI18n();
-  const { user, signOut, isDbConnected } = useLifeOS();
+  const { user, signOut, isDbConnected } = useAuth();
   const email: string | undefined = user?.email;
   const initial = (email?.[0] ?? 'L').toUpperCase();
   return (

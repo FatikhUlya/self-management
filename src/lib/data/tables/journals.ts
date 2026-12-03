@@ -31,7 +31,7 @@ export interface DailyChecks {
   water: number;
   prayers: Partial<Record<Prayer, boolean>>;
 }
-export const WELLBEING_KEYS = ['drains', 'stress', 'helpers'] as const;
+const WELLBEING_KEYS = ['drains', 'stress', 'helpers'] as const;
 export type Wellbeing = Partial<Record<(typeof WELLBEING_KEYS)[number], string>>;
 
 const obj = (v: Json | null | undefined): Record<string, Json> =>

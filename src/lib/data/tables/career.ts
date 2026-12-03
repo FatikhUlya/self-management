@@ -78,7 +78,6 @@ export const NOTE_KINDS = ['site_visit', 'case_study', 'meeting'] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
 export const NOTE_STORE = { site_visit: visitsStore, case_study: casesStore, meeting: meetingsStore } as const;
 export const NOTE_KIND_LABEL: Record<NoteKind, TranslationKey> = { site_visit: 'cr_kind_visit', case_study: 'cr_kind_case', meeting: 'cr_kind_meeting' };
-export const NOTE_KIND_ICON: Record<NoteKind, string> = { site_visit: 'mapPin', case_study: 'fileText', meeting: 'users' };
 export const isNoteKind = (v: unknown): v is NoteKind => (NOTE_KINDS as readonly unknown[]).includes(v);
 
 export interface NoteField {

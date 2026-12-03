@@ -15,7 +15,7 @@ export function readDraft<T>(key: string): T | null {
   }
 }
 
-export function clearDraft(key: string) {
+function clearDraft(key: string) {
   window.localStorage.removeItem(PREFIX + key);
 }
 

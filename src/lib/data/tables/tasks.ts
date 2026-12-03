@@ -53,7 +53,7 @@ export const TASK_KIND_LABEL: Record<(typeof TASK_KINDS)[number], TranslationKey
   Research: 'task_kind_research',
 };
 
-export const taskSchema = z.object({
+const taskSchema = z.object({
   title: z.string().trim().min(1, 'ui_required'),
   status: z.enum(TASK_STATUSES),
   priority: z.enum(TASK_PRIORITIES),

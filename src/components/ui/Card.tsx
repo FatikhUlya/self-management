@@ -12,7 +12,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLElement> {
 
 const PAD = { none: '', sm: 'p-3', md: 'p-4 md:p-5' };
 
-export function cardClass(padding: CardProps['padding'] = 'md', interactive = false, className?: string) {
+function cardClass(padding: CardProps['padding'] = 'md', interactive = false, className?: string) {
   return cn(
     'block rounded-lg bg-surface border border-border shadow-sm text-fg',
     PAD[padding],

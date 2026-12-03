@@ -21,7 +21,7 @@ import { habitsStore, habitLogsStore, activeOn, compareHabits, dayScore, indexLo
 /** Fill for a day's score: full, at least half, some, none. */
 function scoreTone(score: number | null): string {
   if (score === null || score === 0) return '';
-  if (score === 100) return 'bg-success text-success-foreground';
+  if (score === 100) return 'bg-success text-primary-fg';
   if (score >= 50) return 'bg-success-soft text-success';
   return 'bg-warning-soft text-warning';
 }

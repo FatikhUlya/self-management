@@ -14,7 +14,7 @@ import { GoogleConnectCard } from '@/components/google/GoogleConnect';
 import { BackupPanel, download } from '@/components/settings/BackupPanel';
 import { useI18n } from '@/lib/i18n/context';
 import { useTheme, type ThemePreference } from '@/lib/hooks/useTheme';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
+import { useAuth } from '@/lib/auth';
 import { isGoogleCalendarConfigured } from '@/lib/google/calendar';
 import { BACKUP_SCHEMA_VERSION } from '@/lib/backup';
 import { todayISO } from '@/lib/date';
@@ -27,7 +27,7 @@ export default function SettingsPage() {
   const { t, locale, setLocale } = useI18n();
   const toast = useToast();
   const { preference, setPreference } = useTheme();
-  const { user, signOut, isDbConnected } = useLifeOS();
+  const { user, signOut, isDbConnected } = useAuth();
   const account = useTable(accountStore).items[0];
   const [name, setName] = useState('');
   const [from, setFrom] = useState('');

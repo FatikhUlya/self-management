@@ -7,7 +7,7 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 
 /** Tables in foreign-key order: parents before children, so a restore can upsert in this order. */
-export const BACKUP_TABLES = [
+const BACKUP_TABLES = [
   'users',
   'goals',
   'objectives',

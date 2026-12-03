@@ -9,7 +9,7 @@ export type HabitLog = Item<'habit_logs'>;
 export const HABIT_FREQUENCIES = ['daily', 'weekly'] as const;
 export type HabitFrequency = (typeof HABIT_FREQUENCIES)[number];
 
-export const habitSchema = z.object({
+const habitSchema = z.object({
   name: z.string().trim().min(1, 'ui_required'),
   frequency: z.enum(HABIT_FREQUENCIES),
   target_per_week: z.number().int().min(1).max(7),

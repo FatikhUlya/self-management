@@ -7,10 +7,10 @@ import type { TranslationKey } from '@/lib/i18n/id';
 
 export type Review = Item<'reviews'>;
 
-export const REVIEW_PERIODS = ['weekly', 'monthly', 'quarterly', 'yearly'] as const;
+const REVIEW_PERIODS = ['weekly', 'monthly', 'quarterly', 'yearly'] as const;
 export type ReviewPeriod = (typeof REVIEW_PERIODS)[number];
-export const REVIEW_PERIOD_TYPE: Record<ReviewPeriod, 'week' | 'month' | 'quarter' | 'year'> = { weekly: 'week', monthly: 'month', quarterly: 'quarter', yearly: 'year' };
-export const PERIOD_OF_TYPE: Partial<Record<PeriodType, ReviewPeriod>> = { week: 'weekly', month: 'monthly', quarter: 'quarterly', year: 'yearly' };
+const REVIEW_PERIOD_TYPE: Record<ReviewPeriod, 'week' | 'month' | 'quarter' | 'year'> = { weekly: 'week', monthly: 'month', quarterly: 'quarter', yearly: 'year' };
+const PERIOD_OF_TYPE: Partial<Record<PeriodType, ReviewPeriod>> = { week: 'weekly', month: 'monthly', quarter: 'quarterly', year: 'yearly' };
 export const REVIEW_TYPES = ['week', 'month', 'quarter', 'year'] as const satisfies readonly PeriodType[];
 export type ReviewType = (typeof REVIEW_TYPES)[number];
 

@@ -37,19 +37,4 @@ export function formatMoneyCompact(n: number, locale: Locale): string {
 }
 
 /** Digits typed into a money field → integer rupiah ("1.250.000" → 1250000). */
-export function parseMoneyInput(text: string): number {
-  const digits = text.replace(/\D/g, '');
-  return digits ? Number(digits) : 0;
-}
-
 /** Decimal typed with comma or dot ("72,5" → 72.5). Empty → null. */
-export function parseDecimal(text: string): number | null {
-  const t = text.trim().replace(/\s/g, '').replace(',', '.');
-  if (!t) return null;
-  const n = Number(t);
-  return Number.isFinite(n) ? n : null;
-}
-
-export function percent(value: number, total: number): number {
-  return total > 0 ? Math.round((value / total) * 100) : 0;
-}

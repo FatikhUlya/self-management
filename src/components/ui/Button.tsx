@@ -32,7 +32,7 @@ const LEGACY_VARIANT: Record<LegacyVariant, ButtonVariant> = {
   success: 'primary',
 };
 
-export function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSize = 'md', className?: string) {
+function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSize = 'md', className?: string) {
   return cn(
     'inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium select-none',
     'transition-colors duration-fast ease-standard active:translate-y-px',

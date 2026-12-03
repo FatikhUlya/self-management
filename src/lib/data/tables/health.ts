@@ -99,7 +99,7 @@ export const sizeOf = (v: unknown): number | null => (v == null || v === '' || !
 
 export const ACTIVITY_LEVELS = ['sedentary', 'light', 'moderate', 'active', 'very_active'] as const;
 export type ActivityLevel = (typeof ACTIVITY_LEVELS)[number];
-export const ACTIVITY_FACTOR: Record<ActivityLevel, number> = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9 };
+const ACTIVITY_FACTOR: Record<ActivityLevel, number> = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9 };
 export const ACTIVITY_LABEL: Record<ActivityLevel, TranslationKey> = {
   sedentary: 'hl_act_sedentary',
   light: 'hl_act_light',
@@ -159,10 +159,10 @@ export const isCardioType = (v: unknown): v is CardioType => (CARDIO_TYPES as re
 export const SET_TYPES = ['N', 'W', 'D', 'F'] as const;
 export type SetType = (typeof SET_TYPES)[number];
 export const SET_TYPE_LABEL: Record<SetType, TranslationKey> = { N: 'hl_set_normal', W: 'hl_set_warmup', D: 'hl_set_drop', F: 'hl_set_failure' };
-export const setTypeOf = (v: unknown): SetType => ((SET_TYPES as readonly unknown[]).includes(v) ? (v as SetType) : 'N');
+const setTypeOf = (v: unknown): SetType => ((SET_TYPES as readonly unknown[]).includes(v) ? (v as SetType) : 'N');
 
 /** The session in progress, kept in this browser under the old key so an unfinished session survives updates. */
-export const ACTIVE_SESSION_KEY = 'lifeos_active_workout';
+const ACTIVE_SESSION_KEY = 'lifeos_active_workout';
 export interface ActiveSet {
   weight: string;
   reps: string;
@@ -285,7 +285,7 @@ workoutsStore.onWrite(async (e) => {
 // ── Programs ─────────────────────────────────────────────────
 
 /** The programs the app came with; shown until the user changes any. */
-export const DEFAULT_PROGRAMS: { name: string; exercises: string[] }[] = [
+const DEFAULT_PROGRAMS: { name: string; exercises: string[] }[] = [
   { name: 'Push A', exercises: ['Bench Press (Smith Machine)', 'Incline Chest Press (Machine)', 'Shoulder Press (Machine Plates)', 'Cable Fly Crossovers', 'Lateral Raise (Dumbbell)', 'Triceps Pushdown'] },
   { name: 'Pull A', exercises: ['Lat Pulldown', 'Chest Supported Incline Row (Dumbbell)', 'Single Arm Cable Row', 'Straight Arm Lat Pulldown (Cable)', 'Rear Delt Reverse Fly (Machine)', 'Bicep Curl (Dumbbell)', 'Hammer Curl (Dumbbell)'] },
   { name: 'Leg A', exercises: ['Squat (Smith Machine)', 'Bulgarian Split Squat', 'Leg Extension', 'Lying Leg Curl', 'Seated Calf Raise', 'Cable Crunch'] },

@@ -136,7 +136,7 @@ function readDone(userId: string): Record<string, true> {
 }
 
 /** Copies every old key once per device, before anything is moved. */
-export function backupOldKeys(): string | null {
+function backupOldKeys(): string | null {
   const existing = Object.keys(window.localStorage).find((k) => k.startsWith(LOCAL_BACKUP_PREFIX));
   if (existing) return existing;
   const snapshot: Record<string, string> = {};

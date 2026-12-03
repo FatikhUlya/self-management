@@ -48,7 +48,7 @@ export const categoryOf = (g: LifeGoal): GoalCategory =>
 /** Collect at least this many ideas per area before picking the priority. */
 export const MIN_GOALS_PER_CATEGORY = 30;
 
-export const goalSchema = z.object({
+const goalSchema = z.object({
   title: z.string().trim().min(1, 'ui_required'),
   category: z.enum(GOAL_CATEGORIES),
   status: z.enum(GOAL_STATUSES),

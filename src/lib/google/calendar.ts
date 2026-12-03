@@ -199,7 +199,7 @@ async function accessToken(): Promise<string> {
 
 // ── REST calls ──────────────────────────────────────────────
 
-export class GoogleError extends Error {
+class GoogleError extends Error {
   constructor(readonly kind: 'unconfigured' | 'disconnected' | 'expired' | 'auth' | 'script' | 'timeout' | 'network' | 'http', message: string, readonly status?: number) {
     super(message);
     this.name = 'GoogleError';

@@ -104,7 +104,7 @@ function handler<N extends SyncTable>(table: N, syncable: (x: Item<N>) => boolea
 }
 
 /** Sends what waited while Google was unreachable. */
-export async function flushGoogleQueue(): Promise<void> {
+async function flushGoogleQueue(): Promise<void> {
   if (getGoogleStatus() !== 'connected') return;
   const queue = readPending();
   if (!queue.length) return;

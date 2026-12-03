@@ -7,7 +7,7 @@ import { en as enTranslations } from './en';
 export type Locale = 'id' | 'en';
 export type { TranslationKey };
 
-export const LOCALE_KEY = 'lifeos-locale';
+const LOCALE_KEY = 'lifeos-locale';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   id: idTranslations,

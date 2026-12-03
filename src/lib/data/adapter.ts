@@ -38,7 +38,7 @@ function fail(error: { message: string; code?: string } | null): void {
   if (error) throw new DataError(error.message, error.code);
 }
 
-export function supabaseAdapter(userId: string): Adapter {
+function supabaseAdapter(userId: string): Adapter {
   // `users` is keyed by id; most tables by user_id. Child rows (workout
   // exercises and sets, assessment domains, feedback responses) have no
   // owner column: row-level security reaches them through their parent.
