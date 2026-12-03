@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useId } from 'react';
+import { m } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/context';
 import { useAuth } from '@/lib/auth';
@@ -24,6 +26,7 @@ export function SideNav() {
   const links = useModuleLinks();
   const active = moduleForPath(pathname);
   const { openMenu } = useQuickAdd();
+  const pillId = useId();
 
   const item = (m: AppModule) => {
     const isActive = active?.id === m.id;
@@ -34,13 +37,14 @@ export function SideNav() {
           aria-current={isActive ? 'page' : undefined}
           title={t(m.labelKey)}
           className={cn(
-            'flex items-center rounded-lg transition-colors duration-fast lg:rounded-full',
+            'relative flex items-center rounded-lg transition-colors duration-fast lg:rounded-full',
             'flex-col justify-center gap-1 h-14 px-0 text-caption lg:flex-row lg:justify-start lg:gap-3 lg:h-10 lg:px-3.5 lg:text-sm',
-            isActive ? 'bg-primary text-primary-fg font-medium' : 'text-fg-muted hover:bg-surface hover:text-fg',
+            isActive ? 'text-primary-fg font-medium' : 'text-fg-muted hover:bg-surface hover:text-fg',
           )}
         >
-          <Icon name={m.icon} size={20} className="shrink-0" />
-          <span className="max-w-full truncate">{t(m.labelKey)}</span>
+          {isActive && <Pill id={pillId} />}
+          <Icon name={m.icon} size={20} className="relative shrink-0" />
+          <span className="relative max-w-full truncate">{t(m.labelKey)}</span>
         </Link>
       </li>
     );
@@ -49,7 +53,7 @@ export function SideNav() {
   return (
     <aside className="hidden md:flex sticky top-0 h-dvh shrink-0 flex-col bg-canvas w-[var(--rail-w)] lg:w-[var(--sidebar-w)] z-nav">
       <div className="flex h-16 items-center justify-center gap-2 px-3 lg:justify-start lg:px-5">
-        <Link href="/" className="flex items-center gap-2 rounded-md" aria-label="Life OS">
+        <Link href="/" className="flex items-center gap-2 rounded-md">
           <Logo compact className="lg:hidden" />
           <Logo className="hidden lg:flex" />
         </Link>
@@ -74,7 +78,7 @@ export function SideNav() {
           return (
             <div key={group} className={cn(group !== 'daily' && 'mt-4')}>
               {(group === 'plan' || group === 'life') && (
-                <p className="hidden lg:block px-3.5 pb-1.5 font-mono text-eyebrow uppercase text-fg-muted">{t(NAV_GROUP_LABEL[group])}</p>
+                <p className="hidden lg:block px-3.5 pb-1.5 text-caption font-medium text-fg-muted">{t(NAV_GROUP_LABEL[group])}</p>
               )}
               <ul className="space-y-1">{items.map(item)}</ul>
             </div>
@@ -85,6 +89,11 @@ export function SideNav() {
       <AccountRow />
     </aside>
   );
+}
+
+/** The black active pill; slides to the new item on navigation. */
+function Pill({ id }: { id: string }) {
+  return <m.span layoutId={id} aria-hidden="true" className="absolute inset-0 rounded-lg bg-primary lg:rounded-full" />;
 }
 
 function AccountRow() {

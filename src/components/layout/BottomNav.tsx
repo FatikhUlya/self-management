@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { m } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/context';
 import { useAuth } from '@/lib/auth';
@@ -19,6 +20,7 @@ export function BottomNav() {
   const links = useModuleLinks();
   const active = moduleForPath(pathname);
   const [moreOpen, setMoreOpen] = React.useState(false);
+  const pillId = React.useId();
 
   React.useEffect(() => setMoreOpen(false), [pathname]);
 
@@ -28,36 +30,37 @@ export function BottomNav() {
 
   const tab = (isActive: boolean) =>
     cn(
-      'flex flex-1 flex-col items-center justify-center gap-0.5 min-w-0 h-full text-caption',
-      isActive ? 'text-ink-fg font-medium' : 'text-ink-muted',
+      'relative flex h-12 items-center justify-center gap-2 rounded-full text-sm transition-colors duration-fast',
+      isActive ? 'px-4 font-medium text-primary-fg' : 'w-12 text-fg-muted hover:text-fg',
     );
+  const content = (isActive: boolean, icon: string, label: string) => (
+    <>
+      {isActive && <m.span layoutId={pillId} aria-hidden="true" className="absolute inset-0 rounded-full bg-primary" />}
+      <Icon name={icon} size={20} className="relative shrink-0" />
+      <span className={cn('relative whitespace-nowrap', !isActive && 'sr-only')}>{label}</span>
+    </>
+  );
 
   return (
     <>
       <nav
         aria-label={t('nav_main')}
-        className="md:hidden fixed inset-x-3 bottom-[calc(8px+env(safe-area-inset-bottom))] z-nav rounded-xl bg-ink shadow-lg"
+        className="md:hidden fixed inset-x-3 bottom-[calc(8px+env(safe-area-inset-bottom))] z-nav rounded-full bg-surface shadow-lg"
       >
-        <ul className="flex h-[var(--bottom-nav-h)] items-stretch">
+        <ul className="flex h-[var(--bottom-nav-h)] items-center justify-between px-2">
           {barModules.map((m) => {
             const isActive = active?.id === m.id;
             return (
-              <li key={m.id} className="flex flex-1">
+              <li key={m.id} className="flex">
                 <Link href={links[m.id]} aria-current={isActive ? 'page' : undefined} className={tab(isActive)}>
-                  <span className={cn('flex h-7 w-12 items-center justify-center rounded-full', isActive && 'bg-accent text-accent-fg')}>
-                    <Icon name={m.icon} size={20} />
-                  </span>
-                  <span className="max-w-full truncate px-1">{t(m.labelKey)}</span>
+                  {content(isActive, m.icon, t(m.labelKey))}
                 </Link>
               </li>
             );
           })}
-          <li className="flex flex-1">
+          <li className="flex">
             <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} className={tab(moreActive)}>
-              <span className={cn('flex h-7 w-12 items-center justify-center rounded-full', moreActive && 'bg-accent text-accent-fg')}>
-                <Icon name="grid" size={20} />
-              </span>
-              <span>{t('nav_more')}</span>
+              {content(moreActive, 'grid', t('nav_more'))}
             </button>
           </li>
         </ul>
