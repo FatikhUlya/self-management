@@ -16,6 +16,7 @@ import { DateNavigator } from '@/components/ui/DateNavigator';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { HomeCard } from '@/components/home/HomeCard';
+import { HomeHero } from '@/components/home/HomeHero';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { useHabitActions } from '@/components/habits/useHabitActions';
 import { useTargets } from '@/components/health/NutritionSummary';
@@ -181,27 +182,21 @@ export default function HomePage() {
     <div className="mx-auto max-w-content space-y-5 pb-24">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-mono text-eyebrow uppercase text-fg-muted">{formatDate(date, locale, 'long')}</p>
-          <h1 className="mt-2 text-h1-lg md:text-display text-fg">
+          <h1 className="font-display text-h1-lg md:text-display text-fg">
             {isToday && greeting ? `${t(greeting)},` : t('home_other_day')}
             {countsReady && (
-              <span className="block font-serif italic font-normal tracking-normal">
+              <span className="block text-fg-subtle">
                 {waiting > 0 ? t('home_hero_waiting', { count: waiting }) : t('home_hero_clear')}
               </span>
             )}
           </h1>
+          <p className="mt-2 text-sm text-fg-muted">{formatDate(date, locale, 'long')}</p>
         </div>
         <DateNavigator value={date} onChange={setDate} />
       </header>
 
-      {countsReady && (doneOnDay > 0 || dayHabits.length > 0) && (
-        <section aria-label={t('home_done')} className="flex items-end justify-between gap-4 rounded-xl bg-gradient-to-br from-accent to-accent/60 p-4 text-accent-fg md:p-5">
-          <div className="min-w-0">
-            <p className="text-sm font-medium">{t('home_done')}</p>
-            <p className="mt-1 text-sm">{t('home_done_detail', { tasks: doneOnDay, habits: habitsDone, total: dayHabits.length })}</p>
-          </div>
-          <p className="font-pixel text-score tabular-nums" aria-hidden="true">{doneOnDay + habitsDone}</p>
-        </section>
+      {countsReady && doneOnDay + dayTasks.length + dayHabits.length > 0 && (
+        <HomeHero tasksDone={doneOnDay} tasksTotal={doneOnDay + dayTasks.length} habitsDone={habitsDone} habitsTotal={dayHabits.length} />
       )}
 
       {alerts.length > 0 && (
