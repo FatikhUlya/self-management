@@ -29,14 +29,14 @@ export function BottomNav() {
   const tab = (isActive: boolean) =>
     cn(
       'flex flex-1 flex-col items-center justify-center gap-0.5 min-w-0 h-full text-caption',
-      isActive ? 'text-primary-text font-semibold' : 'text-fg-muted',
+      isActive ? 'text-ink-fg font-medium' : 'text-ink-muted',
     );
 
   return (
     <>
       <nav
         aria-label={t('nav_main')}
-        className="md:hidden fixed inset-x-0 bottom-0 z-nav border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed inset-x-3 bottom-[calc(8px+env(safe-area-inset-bottom))] z-nav rounded-xl bg-ink shadow-lg"
       >
         <ul className="flex h-[var(--bottom-nav-h)] items-stretch">
           {barModules.map((m) => {
@@ -44,8 +44,8 @@ export function BottomNav() {
             return (
               <li key={m.id} className="flex flex-1">
                 <Link href={links[m.id]} aria-current={isActive ? 'page' : undefined} className={tab(isActive)}>
-                  <span className={cn('flex h-7 w-14 items-center justify-center rounded-full', isActive && 'bg-primary-soft')}>
-                    <Icon name={m.icon} size={22} />
+                  <span className={cn('flex h-7 w-12 items-center justify-center rounded-full', isActive && 'bg-accent text-accent-fg')}>
+                    <Icon name={m.icon} size={20} />
                   </span>
                   <span className="max-w-full truncate px-1">{t(m.labelKey)}</span>
                 </Link>
@@ -54,8 +54,8 @@ export function BottomNav() {
           })}
           <li className="flex flex-1">
             <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} className={tab(moreActive)}>
-              <span className={cn('flex h-7 w-14 items-center justify-center rounded-full', moreActive && 'bg-primary-soft')}>
-                <Icon name="grid" size={22} />
+              <span className={cn('flex h-7 w-12 items-center justify-center rounded-full', moreActive && 'bg-accent text-accent-fg')}>
+                <Icon name="grid" size={20} />
               </span>
               <span>{t('nav_more')}</span>
             </button>
@@ -73,8 +73,8 @@ export function BottomNav() {
                   href={links[m.id]}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex h-20 flex-col items-center justify-center gap-1.5 rounded-md border text-sm',
-                    isActive ? 'border-primary bg-primary-soft text-primary-text font-semibold' : 'border-border text-fg hover:bg-surface-2',
+                    'flex h-20 flex-col items-center justify-center gap-1.5 rounded-lg border text-sm',
+                    isActive ? 'border-primary bg-primary text-primary-fg font-medium' : 'border-border text-fg hover:bg-surface-2',
                   )}
                 >
                   <Icon name={m.icon} size={22} />
@@ -88,7 +88,7 @@ export function BottomNav() {
           <button
             type="button"
             onClick={() => signOut()}
-            className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-md text-sm font-medium text-fg-muted hover:bg-surface-2"
+            className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-medium text-fg-muted hover:bg-surface-2"
           >
             <Icon name="logOut" size={18} />
             {t('nav_sign_out')}
