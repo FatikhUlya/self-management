@@ -1,5 +1,57 @@
 {
   "root": true,
-  "extends": ["next/core-web-vitals"],
-  "ignorePatterns": ["node_modules/", ".next/", "supabase/", "scripts/"]
+  "extends": [
+    "next/core-web-vitals"
+  ],
+  "ignorePatterns": [
+    "node_modules/",
+    ".next/",
+    "supabase/",
+    "scripts/"
+  ],
+  "rules": {
+    "no-alert": "error",
+    "no-restricted-globals": [
+      "error",
+      {
+        "name": "confirm",
+        "message": "Use ConfirmDialog or delete with undo."
+      },
+      {
+        "name": "alert",
+        "message": "Use the toast or an inline message."
+      }
+    ],
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "CallExpression[callee.property.name='slice'][callee.object.callee.property.name='toISOString']",
+        "message": "toISOString() is UTC: the date shifts near midnight. Use toISODate/todayISO from lib/date."
+      },
+      {
+        "selector": "BinaryExpression[operator='==='][left.name='locale'][right.value=/^(id|en)$/]",
+        "message": "Put the text in lib/i18n and use t(), not a locale ternary."
+      },
+      {
+        "selector": "Literal[value=/(^|\\s)(text|bg|border|ring|fill|stroke|from|to)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\\d{2,3}/]",
+        "message": "Raw Tailwind colors bypass the theme. Use the tokens (fg, primary, success, danger, …)."
+      },
+      {
+        "selector": "Literal[value=/(^|\\s)text-\\[\\d+(px|rem)\\]/]",
+        "message": "Use the type scale (text-caption, text-sm, text-base, text-title-sm, …), not an arbitrary size."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/lib/date.ts",
+        "src/lib/format.ts",
+        "src/lib/period.ts"
+      ],
+      "rules": {
+        "no-restricted-syntax": "off"
+      }
+    }
+  ]
 }

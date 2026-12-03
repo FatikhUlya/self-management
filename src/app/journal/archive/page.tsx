@@ -1,5 +1,6 @@
 'use client';
 
+import { formatNumber } from '@/lib/format';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -69,8 +70,8 @@ export default function JournalArchivePage() {
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <StatCard label={t('jr_stat_streak')} value={String(streak)} unit={t('hab_unit_days')} />
-            <StatCard label={t('jr_stat_mood')} value={moodAvg === null ? '–' : String(moodAvg).replace('.', locale === 'id' ? ',' : '.')} unit="/5" />
-            <StatCard label={t('jr_stat_energy')} value={energyAvg === null ? '–' : String(energyAvg).replace('.', locale === 'id' ? ',' : '.')} unit="/5" />
+            <StatCard label={t('jr_stat_mood')} value={moodAvg === null ? '–' : formatNumber(moodAvg, locale, 1)} unit="/5" />
+            <StatCard label={t('jr_stat_energy')} value={energyAvg === null ? '–' : formatNumber(energyAvg, locale, 1)} unit="/5" />
             <StatCard label={t('jr_stat_total')} value={String(written.length)} />
           </div>
           <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('ui_search')} aria-label={t('jr_search')} className="md:w-80" />

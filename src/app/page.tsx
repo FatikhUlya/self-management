@@ -21,7 +21,7 @@ import { useHabitActions } from '@/components/habits/useHabitActions';
 import { useTargets } from '@/components/health/NutritionSummary';
 import { MoneyValue } from '@/components/finance/MoneyValue';
 import { cn } from '@/lib/utils';
-import { useI18n } from '@/lib/i18n/context';
+import { useI18n, useT } from '@/lib/i18n/context';
 import { addDays, formatDate, formatTime, todayISO } from '@/lib/date';
 import { getPeriod } from '@/lib/period';
 import { formatMoney, formatNumber } from '@/lib/format';
@@ -44,6 +44,17 @@ import type { Json } from '@/lib/supabase/types';
 import type { TranslationKey } from '@/lib/i18n/id';
 
 const SHOWN = 5;
+
+/** A card whose data could not be loaded: say so, offer a retry. */
+function CardFailed({ onRetry }: { onRetry: () => void }) {
+  const t = useT();
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-danger-soft px-3 py-2 text-sm text-fg">
+      <span>{t('ui_load_failed')}</span>
+      <Button size="sm" variant="ghost" icon="refresh" onClick={onRetry}>{t('ui_retry')}</Button>
+    </div>
+  );
+}
 
 function greetingKey(): TranslationKey {
   const h = new Date().getHours();
@@ -195,7 +206,9 @@ export default function HomePage() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <HomeCard title={isToday ? t('home_tasks_today') : t('home_tasks_day')} href="/tasks" meta={loadingTasks ? null : t('home_left', { count: dayTasks.length })} className="lg:col-span-2">
-          {loadingTasks ? (
+          {tasks.status === 'error' ? (
+            <CardFailed onRetry={() => void tasksStore.reload()} />
+          ) : loadingTasks ? (
             <Skeleton className="h-24 w-full" />
           ) : dayTasks.length === 0 ? (
             <p className="text-sm text-fg-muted">{doneOnDay ? t('home_tasks_all_done', { count: doneOnDay }) : t('home_tasks_none')}</p>
@@ -222,7 +235,9 @@ export default function HomePage() {
         </HomeCard>
 
         <HomeCard title={t('mod_habits')} href="/habits" meta={dayHabits.length ? `${habitsDone}/${dayHabits.length}` : null}>
-          {habits.status !== 'ready' ? (
+          {habits.status === 'error' ? (
+            <CardFailed onRetry={() => void habitsStore.reload()} />
+          ) : habits.status !== 'ready' ? (
             <Skeleton className="h-16 w-full" />
           ) : dayHabits.length === 0 ? (
             <p className="text-sm text-fg-muted">{t('home_habits_none')}</p>
@@ -255,7 +270,9 @@ export default function HomePage() {
         </HomeCard>
 
         <HomeCard title={t('mod_journal')} href={`/journal?date=${date}`} meta={activePrinciples.length ? t('home_principles_kept', { kept, total: activePrinciples.length }) : null}>
-          {journals.status !== 'ready' ? (
+          {journals.status === 'error' ? (
+            <CardFailed onRetry={() => void journalsStore.reload()} />
+          ) : journals.status !== 'ready' ? (
             <Skeleton className="h-12 w-full" />
           ) : entry && hasWriting(entry) ? (
             <>
@@ -275,7 +292,9 @@ export default function HomePage() {
         </HomeCard>
 
         <HomeCard title={t('mod_finance')} href="/finance">
-          {txs.status !== 'ready' ? (
+          {txs.status === 'error' ? (
+            <CardFailed onRetry={() => void transactionsStore.reload()} />
+          ) : txs.status !== 'ready' ? (
             <Skeleton className="h-12 w-full" />
           ) : (
             <div className="space-y-3">
@@ -303,7 +322,9 @@ export default function HomePage() {
         </HomeCard>
 
         <HomeCard title={t('mod_health')} href="/health">
-          {meals.status !== 'ready' ? (
+          {meals.status === 'error' ? (
+            <CardFailed onRetry={() => void mealsStore.reload()} />
+          ) : meals.status !== 'ready' ? (
             <Skeleton className="h-12 w-full" />
           ) : (
             <div className="space-y-3">

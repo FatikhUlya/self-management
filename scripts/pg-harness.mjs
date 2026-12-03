@@ -24,7 +24,7 @@ export function migrationFiles(filter = () => true) {
   return readdirSync(MIGRATIONS).filter((f) => /^\d{3}_.*\.sql$/.test(f)).sort().filter(filter);
 }
 
-export function readMigration(file) {
+function readMigration(file) {
   // The shim provides uuid_generate_v4; PGlite has no uuid-ossp extension.
   return readFileSync(join(MIGRATIONS, file), 'utf8').replace(/CREATE EXTENSION IF NOT EXISTS "uuid-ossp";?/gi, '');
 }

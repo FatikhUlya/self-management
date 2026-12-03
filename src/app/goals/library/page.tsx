@@ -21,7 +21,7 @@ import { usePersistentState } from '@/lib/hooks/usePersistentState';
 import { todayISO } from '@/lib/date';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
-import { GOAL_SUGGESTIONS } from '@/lib/data/goalSuggestions';
+import { GOAL_SUGGESTIONS, suggestionText } from '@/lib/data/goalSuggestions';
 import {
   lifeGoalsStore, categoryOf, setPriority, statusOf, prioritiesOf,
   GOAL_CATEGORIES, GOAL_CATEGORY_ICON, GOAL_CATEGORY_LABEL, GOAL_STATUS_LABEL, MIN_GOALS_PER_CATEGORY,
@@ -48,7 +48,7 @@ export default function GoalLibraryPage() {
     .filter((g) => categoryOf(g) === cat)
     .sort((a, b) => Number(Boolean(b.priority_year === year)) - Number(Boolean(a.priority_year === year)) || (a.created_at ?? '').localeCompare(b.created_at ?? ''));
   const titles = new Set(list.map((g) => g.title.toLowerCase()));
-  const ideas = GOAL_SUGGESTIONS[cat].map((p) => (locale === 'en' ? p[1] : p[0])).filter((s) => !titles.has(s.toLowerCase()));
+  const ideas = GOAL_SUGGESTIONS[cat].map((p) => suggestionText(p, locale)).filter((s) => !titles.has(s.toLowerCase()));
 
   const togglePriority = async (g: LifeGoal) => {
     try {

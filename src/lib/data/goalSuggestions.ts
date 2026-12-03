@@ -262,3 +262,7 @@ export const GOAL_SUGGESTIONS: Record<GoalCategory, Pair[]> = {
     ['Merayakan pencapaian kecil setiap bulan', 'Celebrate small wins every month'],
   ],
 };
+
+/** The example in the reader's language (the pairs are [id, en]). */
+const LANG_INDEX: Record<string, 0 | 1> = { id: 0, en: 1 };
+export const suggestionText = (p: Pair, locale: string) => p[LANG_INDEX[locale] ?? 0];

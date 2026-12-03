@@ -734,7 +734,7 @@ export const en: Record<TranslationKey, string> = {
   fin_tx_empty: 'No transactions yet',
   fin_tx_empty_hint: 'Record your first spending. An amount and a category are enough.',
   fin_empty: 'Start with an account',
-  fin_empty_hint: "Add your wallet or bank account with today's balance, then record transactions.",
+  fin_empty_hint: "Add an account (bank, e-wallet or cash) with today's balance, then record transactions.",
   fin_add_account: 'Add account',
   fin_edit_account: 'Edit account',
   fin_account_name: 'Account name',
