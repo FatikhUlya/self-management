@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { AnimatePresence, m } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { useT } from '@/lib/i18n/context';
 import { Icon } from './Icon';
@@ -149,14 +150,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           'md:inset-x-auto md:right-6 md:bottom-6 md:items-end',
         )}
       >
+        <AnimatePresence initial={false}>
         {items.map((item) => (
-          <div
+          <m.div
             key={item.id}
+            layout
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.96, transition: { duration: 0.15 } }}
             role={item.tone === 'error' ? 'alert' : 'status'}
-            className={cn(
-              'pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-lg px-4 py-2 shadow-lg',
-              'bg-ink text-ink-fg animate-in fade-in-0 slide-in-from-bottom-2 duration-base',
-            )}
+            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl bg-ink px-4 py-2 text-ink-fg shadow-lg"
           >
             <Icon
               name={item.tone === 'error' ? 'alertCircle' : item.tone === 'success' ? 'checkCircle' : 'info'}
@@ -180,8 +183,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               className="text-ink-muted hover:text-ink-fg hover:bg-ink-fg/10 -mr-2"
               onClick={() => (pending.current.has(item.id) ? commit(item.id) : remove(item.id))}
             />
-          </div>
+          </m.div>
         ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

@@ -14,9 +14,9 @@ const PAD = { none: '', sm: 'p-3', md: 'p-4 md:p-5' };
 
 function cardClass(padding: CardProps['padding'] = 'md', interactive = false, className?: string) {
   return cn(
-    'block rounded-xl bg-surface border border-border/70 shadow-sm text-fg',
+    'block rounded-xl bg-surface border border-transparent shadow-sm text-fg',
     PAD[padding],
-    interactive && 'transition-[border-color,box-shadow] duration-fast hover:border-border hover:shadow-md',
+    interactive && 'transition-shadow duration-base hover:shadow-md',
     className,
   );
 }
@@ -24,13 +24,13 @@ function cardClass(padding: CardProps['padding'] = 'md', interactive = false, cl
 export function Card({ href, padding = 'md', as: Tag = 'div', className, children, ...props }: CardProps) {
   if (href) {
     return (
-      <Link href={href} className={cardClass(padding, true, className)}>
+      <Link href={href} data-reveal="" className={cardClass(padding, true, className)}>
         {children}
       </Link>
     );
   }
   return (
-    <Tag className={cardClass(padding, false, className)} {...props}>
+    <Tag data-reveal="" className={cardClass(padding, false, className)} {...props}>
       {children}
     </Tag>
   );
