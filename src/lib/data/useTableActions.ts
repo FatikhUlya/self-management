@@ -1,7 +1,7 @@
 'use client';
 
 // Store writes with the standard feedback: a failed save shows
-// "Gagal menyimpan · Coba lagi"; a delete hides the item at once and offers
+// "Tidak bisa menyimpan · Coba lagi"; a delete hides the item at once and offers
 // Undo for 6 seconds before it is really deleted.
 import { useMemo } from 'react';
 import type { TableName } from '@/lib/supabase/types';
