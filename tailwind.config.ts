@@ -14,15 +14,25 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)", "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        sans: ["var(--font-geist-sans)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        /* Dot-matrix: key numbers only (score, streak, count). */
+        pixel: ["var(--font-geist-pixel-circle)", "var(--font-geist-mono)", "ui-monospace", "monospace"],
+        /* Italic accent in a headline: a few words, never a whole sentence. */
+        serif: ["var(--font-serif)", "Georgia", "serif"],
       },
       fontSize: {
         caption: ["12px", { lineHeight: "16px" }],
-        "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }],
-        title: ["20px", { lineHeight: "28px", fontWeight: "600" }],
-        h1: ["24px", { lineHeight: "32px", fontWeight: "600" }],
-        "h1-lg": ["28px", { lineHeight: "36px", fontWeight: "600" }],
-        figure: ["32px", { lineHeight: "40px", fontWeight: "600" }],
+        "title-sm": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+        title: ["20px", { lineHeight: "28px", fontWeight: "500", letterSpacing: "-0.01em" }],
+        h1: ["26px", { lineHeight: "32px", fontWeight: "500", letterSpacing: "-0.02em" }],
+        "h1-lg": ["32px", { lineHeight: "38px", fontWeight: "500", letterSpacing: "-0.02em" }],
+        figure: ["36px", { lineHeight: "40px", fontWeight: "500" }],
+        display: ["40px", { lineHeight: "44px", fontWeight: "500", letterSpacing: "-0.025em" }],
+        /* Dot-matrix hero number (font-pixel). */
+        score: ["56px", { lineHeight: "1" }],
+        /* Uppercase mono label above a group: WORKSPACE, BESOK. */
+        eyebrow: ["12px", { lineHeight: "16px", letterSpacing: "0.08em" }],
       },
       maxWidth: {
         prose: "65ch",
@@ -40,16 +50,18 @@ const config: Config = {
           soft: token("primary-soft"),
           text: token("primary-text"),
         },
+        accent: { DEFAULT: token("accent"), fg: token("accent-fg"), edge: token("accent-edge") },
+        ink: { DEFAULT: token("ink"), fg: token("ink-fg"), muted: token("ink-muted") },
         success: { DEFAULT: token("success"), soft: token("success-soft") },
         warning: { DEFAULT: token("warning"), soft: token("warning-soft") },
         danger: { DEFAULT: token("danger"), soft: token("danger-soft"), fg: token("primary-fg") },
         chart: { 1: token("chart-1"), 2: token("chart-2"), 3: token("chart-3"), 4: token("chart-4"), 5: token("chart-5") },
       },
       borderRadius: {
-        sm: "6px",
-        md: "10px",
-        lg: "14px",
-        xl: "20px",
+        sm: "8px",
+        md: "12px",
+        lg: "18px",
+        xl: "24px",
       },
       boxShadow: {
         sm: "var(--shadow-sm)",

@@ -1,51 +1,63 @@
 /* ============================================================
-   Life OS design tokens. Single source of truth for color, radius,
-   shadow, motion and layering. Tailwind maps these in tailwind.config.ts.
-   Colors are RGB channels so Tailwind can apply opacity (bg-surface/50).
-   Every text/background pair is checked against WCAG AA
-   (text >= 4.5:1, UI lines >= 3:1): see docs/DESIGN-SYSTEM.md.
+   Life OS design tokens: "Calm Lime". Single source of truth for
+   color, radius, shadow, motion and layering. Tailwind maps these in
+   tailwind.config.ts. Colors are RGB channels so Tailwind can apply
+   opacity (bg-surface/50). Every text/background pair is checked
+   against WCAG AA (text >= 4.5:1, UI lines >= 3:1): see
+   docs/DESIGN-SYSTEM.md.
+
+   Lime (--accent) is the one loud color. It is a fill only, always
+   with ink text on it: as text on a light background it is 1.3:1.
    ============================================================ */
 
 :root {
   color-scheme: light;
 
-  --bg: 246 247 249;            /* #F6F7F9 page */
+  --bg: 243 243 238;            /* #F3F3EE warm paper */
   --surface: 255 255 255;       /* #FFFFFF cards, sheets, inputs */
-  --surface-2: 238 240 243;     /* #EEF0F3 wells, hover rows, segmented track */
-  --border: 217 221 227;        /* #D9DDE3 card lines, dividers */
-  --border-strong: 138 147 160; /* #8A93A0 input and checkbox outlines (3.1:1) */
-  --fg: 20 24 31;               /* #14181F text (17.8:1 on surface) */
-  --fg-muted: 87 96 112;        /* #576070 secondary text (6.3:1) */
+  --surface-2: 234 234 226;     /* #EAEAE2 wells, hover rows, segmented track */
+  --border: 226 226 218;        /* #E2E2DA card lines, dividers */
+  --border-strong: 138 139 128; /* #8A8B80 input and checkbox outlines (3.5:1) */
+  --fg: 14 15 12;               /* #0E0F0C ink (19:1 on surface) */
+  --fg-muted: 92 93 85;         /* #5C5D55 secondary text (6.7:1, 5.5:1 on surface-2) */
 
-  --primary: 31 95 204;         /* #1F5FCC primary actions, active tab, focus */
-  --primary-fg: 255 255 255;    /* text on primary (5.9:1) */
-  --primary-soft: 230 238 251;  /* #E6EEFB selected background */
-  --primary-text: 26 79 170;    /* #1A4FAA links, accent text (7.7:1) */
+  --primary: 14 15 12;          /* #0E0F0C ink pill: main action, active nav, focus */
+  --primary-fg: 255 255 255;    /* text on primary */
+  --primary-soft: 239 248 204;  /* #EFF8CC lime wash: selected background */
+  --primary-text: 69 96 10;     /* #45600A olive: links, accent text (7.2:1) */
 
-  --success: 27 122 61;         /* #1B7A3D done, income */
-  --success-soft: 231 244 236;
-  --warning: 163 90 0;          /* #A35A00 near limit, due */
-  --warning-soft: 252 241 227;
-  --danger: 194 38 29;          /* #C2261D delete, overspend, error */
-  --danger-soft: 252 235 234;
+  --accent: 198 244 50;         /* #C6F432 lime: done, counts, "now". Fill only. */
+  --accent-fg: 14 15 12;        /* ink on lime (15:1) */
+  --accent-edge: 122 154 18;    /* #7A9A12 outline of a lime control on white */
 
-  --chart-1: 31 95 204;
-  --chart-2: 27 122 61;
-  --chart-3: 163 90 0;
-  --chart-4: 125 60 180;
-  --chart-5: 0 122 135;
+  --ink: 14 15 12;              /* #0E0F0C dark panels: summary bar, selection bar */
+  --ink-fg: 243 243 238;        /* text on ink (17:1) */
+  --ink-muted: 163 164 153;     /* #A3A499 secondary text on ink (7.6:1) */
 
-  --shadow-sm: 0 1px 2px rgb(20 24 31 / 0.06);
-  --shadow-md: 0 4px 12px rgb(20 24 31 / 0.10);
-  --shadow-lg: 0 12px 32px rgb(20 24 31 / 0.18);
+  --success: 47 110 18;         /* #2F6E12 done, income */
+  --success-soft: 238 247 217;
+  --warning: 154 82 0;          /* #9A5200 amber: due, near limit */
+  --warning-soft: 252 235 211;
+  --danger: 191 58 31;          /* #BF3A1F coral: delete, overspend, error */
+  --danger-soft: 251 230 224;
+
+  --chart-1: 90 138 0;          /* lime, darkened to 4.1:1 */
+  --chart-2: 212 115 26;        /* amber */
+  --chart-3: 47 107 235;        /* blue */
+  --chart-4: 217 80 58;         /* coral */
+  --chart-5: 107 108 99;        /* stone */
+
+  --shadow-sm: 0 1px 2px rgb(14 15 12 / 0.04), 0 1px 1px rgb(14 15 12 / 0.03);
+  --shadow-md: 0 6px 20px rgb(14 15 12 / 0.07), 0 1px 3px rgb(14 15 12 / 0.05);
+  --shadow-lg: 0 18px 48px rgb(14 15 12 / 0.16), 0 2px 6px rgb(14 15 12 / 0.06);
 
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 300ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
-  --sidebar-w: 240px;
-  --rail-w: 84px;
+  --sidebar-w: 256px;
+  --rail-w: 88px;
   --bottom-nav-h: 64px;
   --content-max: 1120px;
 }
@@ -53,31 +65,39 @@
 .dark {
   color-scheme: dark;
 
-  --bg: 15 18 23;               /* #0F1217 */
-  --surface: 23 27 34;          /* #171B22 */
-  --surface-2: 31 36 45;        /* #1F242D */
-  --border: 44 51 62;           /* #2C333E */
-  --border-strong: 107 117 132; /* #6B7584 (3.7:1) */
-  --fg: 233 236 241;            /* #E9ECF1 */
-  --fg-muted: 161 170 184;      /* #A1AAB8 */
+  --bg: 14 15 12;               /* #0E0F0C */
+  --surface: 24 25 21;          /* #181915 */
+  --surface-2: 34 35 30;        /* #22231E */
+  --border: 46 47 41;           /* #2E2F29 */
+  --border-strong: 110 111 102; /* #6E6F66 (3.5:1) */
+  --fg: 243 243 238;            /* #F3F3EE */
+  --fg-muted: 163 164 153;      /* #A3A499 (7:1) */
 
-  --primary: 122 174 255;       /* #7AAEFF */
-  --primary-fg: 11 26 51;       /* #0B1A33 (7.7:1) */
-  --primary-soft: 26 42 69;     /* #1A2A45 */
-  --primary-text: 156 194 255;  /* #9CC2FF */
+  --primary: 243 243 238;       /* paper pill on dark */
+  --primary-fg: 14 15 12;
+  --primary-soft: 42 50 16;     /* #2A3210 */
+  --primary-text: 198 244 50;   /* lime is readable on dark (13.8:1) */
 
-  --success: 92 203 134;        /* #5CCB86 */
-  --success-soft: 22 41 31;
-  --warning: 242 183 91;        /* #F2B75B */
-  --warning-soft: 46 36 20;
-  --danger: 255 138 128;        /* #FF8A80 */
-  --danger-soft: 51 27 26;
+  --accent: 198 244 50;
+  --accent-fg: 14 15 12;
+  --accent-edge: 198 244 50;
 
-  --chart-1: 122 174 255;
-  --chart-2: 92 203 134;
-  --chart-3: 242 183 91;
-  --chart-4: 196 150 255;
-  --chart-5: 77 208 220;
+  --ink: 38 39 31;              /* #26271F raised dark panel */
+  --ink-fg: 243 243 238;
+  --ink-muted: 163 164 153;
+
+  --success: 143 212 94;        /* #8FD45E */
+  --success-soft: 30 42 20;
+  --warning: 242 176 91;        /* #F2B05B */
+  --warning-soft: 48 36 18;
+  --danger: 255 143 120;        /* #FF8F78 */
+  --danger-soft: 54 28 22;
+
+  --chart-1: 198 244 50;
+  --chart-2: 245 165 74;
+  --chart-3: 127 168 255;
+  --chart-4: 255 138 115;
+  --chart-5: 184 185 174;
 
   --shadow-sm: 0 0 0 1px rgb(var(--border));
   --shadow-md: 0 0 0 1px rgb(var(--border)), 0 8px 24px rgb(0 0 0 / 0.45);
