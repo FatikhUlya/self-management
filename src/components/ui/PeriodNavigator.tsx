@@ -60,7 +60,7 @@ export function PeriodNavigator({ type, anchor, onChange, types = PERIOD_TYPES, 
           <button
             type="button"
             onClick={() => onChange(type, today)}
-            className="h-10 rounded-md px-3 text-sm font-medium text-primary-text hover:bg-primary-soft coarse:min-h-11"
+            className="h-10 whitespace-nowrap rounded-md px-3 text-sm font-medium text-primary-text hover:bg-primary-soft coarse:min-h-11"
           >
             {t(CURRENT_LABEL[type])}
           </button>
