@@ -2,7 +2,6 @@
 
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/lib/i18n/context';
-import { NotificationBanner } from '@/components/ui/NotificationBanner';
 import { SideNav } from './SideNav';
 import { BottomNav } from './BottomNav';
 import { QuickAddFab, QuickAddProvider } from './QuickAdd';
@@ -35,7 +34,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           tabIndex={-1}
           className="min-w-0 flex-1 outline-none pb-[calc(var(--bottom-nav-h)+96px+env(safe-area-inset-bottom))] md:pb-12"
         >
-          <NotificationBanner />
           <div className="mx-auto w-full max-w-content px-4 pt-4 md:px-8 md:pt-8 pt-safe">{children}</div>
         </main>
       </div>
