@@ -1,94 +1,58 @@
-# Google Calendar API — Setup Guide
+# Google Calendar — Panduan Setup
 
-## Langkah 1: Buat Project di Google Cloud Console
+Life OS hanya butuh **satu** variabel: `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+API key tidak lagi dipakai (`NEXT_PUBLIC_GOOGLE_API_KEY` boleh dihapus).
 
-1. Buka [Google Cloud Console](https://console.cloud.google.com/)
-2. Klik **Select a project** → **New Project**
-3. Nama project: `Life OS Calendar`
-4. Klik **Create**
+## 1. Project dan API
 
-## Langkah 2: Aktifkan Google Calendar API
+1. Buka [Google Cloud Console](https://console.cloud.google.com/), buat atau pilih project.
+2. **APIs & Services → Library** → cari **Google Calendar API** → **Enable**.
 
-1. Di sidebar kiri, buka **APIs & Services** → **Library**
-2. Cari **Google Calendar API**
-3. Klik **Enable**
+## 2. OAuth consent screen
 
-## Langkah 3: Buat OAuth 2.0 Credentials
+- User type: **External** (atau Internal jika memakai Workspace).
+- Scope: cukup `https://www.googleapis.com/auth/calendar.events`.
+  Scope `calendar.readonly` atau `calendar` penuh tidak diperlukan.
+- Selama app berstatus *Testing*, tambahkan akun Google sendiri di **Test users**.
 
-1. Buka **APIs & Services** → **Credentials**
-2. Klik **Create Credentials** → **OAuth Client ID**
-3. Jika diminta, konfigurasi **OAuth Consent Screen** dulu:
-   - User Type: **External**
-   - App name: `Life OS`
-   - User support email: (email kamu)
-   - Developer contact: (email kamu)
-   - Scopes: tambahkan `https://www.googleapis.com/auth/calendar.readonly` dan `https://www.googleapis.com/auth/calendar.events`
-4. Kembali ke Credentials, pilih **Web application**
-5. Nama: `Life OS Web`
-6. Authorized JavaScript origins:
+## 3. OAuth Client ID
+
+1. **Credentials → Create Credentials → OAuth Client ID → Web application**.
+2. **Authorized JavaScript origins**:
    - `http://localhost:3000` (development)
-   - `https://your-domain.com` (production)
-7. Authorized redirect URIs:
-   - `http://localhost:3000` (development)
-8. Klik **Create**
-9. **Copy Client ID** yang muncul
-
-## Langkah 4: Tambahkan ke Environment Variables
-
-Buat/edit file `.env.local` di root project:
+   - `https://fatikhlife-os.vercel.app` (production)
+3. Redirect URI tidak perlu: Life OS memakai Google Identity Services (popup token).
+4. Salin Client ID ke `.env.local` dan ke Environment Variables di Vercel:
 
 ```env
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=your-client-id-here.apps.googleusercontent.com
-NEXT_PUBLIC_GOOGLE_API_KEY=your-api-key-here
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
 ```
 
-Untuk API Key:
-1. Di Credentials, klik **Create Credentials** → **API Key**
-2. Restrict key ke **Google Calendar API** saja
-3. Copy dan paste ke `.env.local`
+## 4. Cara kerja
 
-## Langkah 5: Cara Kerja di Life OS
+| Hal | Perilaku |
+| --- | --- |
+| Sambungkan / putuskan | **Pengaturan → Google Calendar**, atau tombol di Kalender |
+| Acara Google | Ditampilkan langsung dari Google di **Tugas → Kalender** (lencana "Google"). Tidak disalin ke database. Klik membuka acara di Google Calendar. |
+| Kirim ke Google | Opsional per item: sakelar **Tampilkan di Google Calendar** di acara dan tugas yang punya tanggal + jam mulai. Event Google diberi tanda `extendedProperties.private.lifeosId`. |
+| Ubah / hapus | Mengubah item mengubah event Google-nya; mematikan sakelar atau menghapus item menghapus event itu. Life OS hanya mengubah/menghapus event yang bertanda `lifeosId`-nya sendiri. |
+| Gagal memuat | Muncul pesan "Google Calendar tidak bisa dimuat" + **Coba lagi**. Data lokal tidak pernah dihapus karena kegagalan ini. |
+| Token habis | Diperbarui diam-diam. Jika gagal, status menjadi "Perlu disambungkan ulang". |
+| Offline | Perubahan diantrekan (`lifeos:gcal:pending`) dan dikirim saat tersambung lagi. |
+| Acara seharian / beberapa hari | Didukung dua arah (tanggal akhir Google bersifat eksklusif, sudah ditangani). |
+| Salinan lama | Acara yang dulu diimpor dari Google (`google_origin = 'google'`) disembunyikan selama aslinya tampil dari Google. |
 
-### Authentication Flow
-```
-User klik "Sync Google Calendar"
-  → Google OAuth popup muncul
-  → User login & izinkan akses
-  → Life OS dapat access token
-  → Fetch events dari Google Calendar
-  → Tampilkan di Planning timeline
-```
+Kode: `src/lib/google/calendar.ts` (API), `src/lib/google/sync.ts` (antrean kirim),
+`src/lib/google/useGoogle.ts` (hook), `src/components/google/GoogleConnect.tsx` (UI).
 
-### Two-Way Sync
-1. **Pull**: Ambil event dari Google Calendar → tampilkan di Planning
-2. **Push**: Plan yang dibuat di Life OS → buat event di Google Calendar
+## 5. Uji manual
 
-### Kode Integrasi
-
-File `src/lib/google-calendar.ts` berisi:
-- `initGoogleCalendar()` — Load Google API client
-- `signInGoogle()` — Trigger OAuth login
-- `signOutGoogle()` — Revoke access
-- `fetchCalendarEvents(startDate, endDate)` — GET events
-- `createCalendarEvent(plan)` — POST event
-- `deleteCalendarEvent(eventId)` — DELETE event
-
-## Langkah 6: Testing
-
-1. Jalankan `npm run dev`
-2. Buka halaman Planning
-3. Klik "Sync Google Calendar"
-4. Login dengan akun Google
-5. Events dari Google Calendar akan muncul di timeline
-
-## Catatan Penting
-
-> ⚠️ Google Calendar API memerlukan HTTPS untuk production.
-> Untuk development, `localhost` diizinkan tanpa HTTPS.
-
-> ⚠️ OAuth consent screen dalam mode "Testing" hanya bisa diakses oleh
-> email yang ditambahkan sebagai test user. Untuk akses publik, perlu
-> submit untuk verifikasi Google.
-
-> 💡 Quota gratis Google Calendar API: 1,000,000 queries/hari — lebih
-> dari cukup untuk penggunaan personal.
+1. Pengaturan → **Sambungkan Google** → izinkan → status "Tersambung".
+2. Kalender → acara Google minggu ini tampil berlencana "Google".
+3. Buat acara baru, nyalakan **Tampilkan di Google Calendar** → muncul di Google Calendar.
+4. Ubah jam acara itu → berubah di Google. Matikan sakelar → hilang dari Google, tetap ada di Life OS.
+5. Tugas dengan tanggal + jam, sakelar nyala → muncul di Google; tandai selesai → judul diawali "✓ ".
+6. Hapus acara (lalu biarkan toast undo habis) → hilang dari Google.
+7. Matikan jaringan, ubah acara bersinkron → "1 perubahan menunggu"; nyalakan jaringan → terkirim.
+8. Acara seharian 3 hari di Google → tampil di ketiga hari.
+9. **Putuskan** → acara Google hilang dari Kalender, data Life OS tetap utuh.

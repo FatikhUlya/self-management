@@ -1,63 +1,68 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { id as idTranslations, type TranslationKey } from './id';
 import { en as enTranslations } from './en';
 
 export type Locale = 'id' | 'en';
+export type { TranslationKey };
+
+const LOCALE_KEY = 'lifeos-locale';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
- id: idTranslations,
- en: enTranslations,
+  id: idTranslations,
+  en: enTranslations,
 };
 
+type Vars = Record<string, string | number>;
+
 interface I18nContextValue {
- locale: Locale;
- setLocale: (locale: Locale) => void;
- t: (key: TranslationKey) => string;
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  /** Text for a key; `{name}` placeholders are filled from vars. */
+  t: (key: TranslationKey, vars?: Vars) => string;
+}
+
+function translate(locale: Locale, key: TranslationKey, vars?: Vars): string {
+  const text = translations[locale][key] ?? translations.id[key] ?? key;
+  if (!vars) return text;
+  return text.replace(/\{(\w+)\}/g, (m, name) => (name in vars ? String(vars[name]) : m));
 }
 
 const I18nContext = createContext<I18nContextValue>({
- locale: 'id',
- setLocale: () => {},
- t: (key) => key,
+  locale: 'id',
+  setLocale: () => {},
+  t: (key, vars) => translate('id', key, vars),
 });
 
 export function I18nProvider({ children }: { children: ReactNode }) {
- const [locale, setLocaleState] = useState<Locale>(() => {
- if (typeof window !== 'undefined') {
- const saved = localStorage.getItem('lifeos-locale');
- if (saved === 'en' || saved === 'id') return saved;
- }
- return 'id';
- });
+  // Starts as 'id' on server and client (no hydration mismatch), then reads the saved choice.
+  const [locale, setLocaleState] = useState<Locale>('id');
 
- const setLocale = useCallback((newLocale: Locale) => {
- setLocaleState(newLocale);
- if (typeof window !== 'undefined') {
- localStorage.setItem('lifeos-locale', newLocale);
- }
- }, []);
+  useEffect(() => {
+    const saved = window.localStorage.getItem(LOCALE_KEY);
+    if (saved === 'en' || saved === 'id') setLocaleState(saved);
+  }, []);
 
- const t = useCallback(
- (key: TranslationKey): string => {
- return translations[locale][key] || translations.id[key] || key;
- },
- [locale]
- );
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
- return (
- <I18nContext.Provider value={{ locale, setLocale, t }}>
- {children}
- </I18nContext.Provider>
- );
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    window.localStorage.setItem(LOCALE_KEY, next);
+  }, []);
+
+  const t = useCallback((key: TranslationKey, vars?: Vars) => translate(locale, key, vars), [locale]);
+
+  const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
 export function useI18n() {
- return useContext(I18nContext);
+  return useContext(I18nContext);
 }
 
 export function useT() {
- const { t } = useContext(I18nContext);
- return t;
+  return useContext(I18nContext).t;
 }

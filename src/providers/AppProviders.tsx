@@ -1,17 +1,24 @@
 'use client';
 
-import { ReactNode } from 'react';
-import { I18nProvider } from '@/lib/i18n/context';
-import { LifeOSProvider, useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { Skeleton } from '@/components/ui/skeleton';
+import { ReactNode, useEffect } from 'react';
+import { setDataSession } from '@/lib/data/session';
+import { startGoogleSync } from '@/lib/google/sync';
+import { startGoalTaskSync } from '@/lib/data/tables/lifeGoals';
+import { runLocalMigrations } from '@/lib/data/localMigration';
+import { usePreferenceSync } from '@/lib/data/tables/account';
+import { I18nProvider, useT } from '@/lib/i18n/context';
+import { AuthProvider, useAuth } from '@/lib/auth';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { usePathname } from 'next/navigation';
 import { LoginPage } from '@/components/auth/LoginPage';
+import { ToastProvider } from '@/components/ui/Toast';
 
 function LoadingSkeleton() {
  return (
- <div className="flex min-h-screen w-full bg-background text-foreground">
+ <div className="flex min-h-screen w-full bg-canvas text-fg">
  {/* Sidebar Skeleton — desktop only */}
- <aside className="hidden md:flex flex-col w-60 h-screen shrink-0 py-5 px-3 border-r border-border bg-card">
+ <aside className="hidden md:flex flex-col w-60 h-screen shrink-0 py-5 px-3 border-r border-border bg-surface">
  {/* Brand */}
  <div className="flex items-center gap-2.5 px-2 mb-8">
  <Skeleton className="w-8 h-8 rounded-lg" />
@@ -35,7 +42,7 @@ function LoadingSkeleton() {
  {/* Main Content Skeleton */}
  <div className="flex-1 flex flex-col min-w-0">
  {/* Topbar */}
- <header className="flex items-center justify-between py-3 px-6 border-b border-border bg-card/80">
+ <header className="flex items-center justify-between py-3 px-6 border-b border-border bg-surface/80">
  <div className="space-y-1.5">
  <Skeleton className="h-2.5 w-20 rounded" />
  <Skeleton className="h-5 w-36 rounded" />
@@ -62,7 +69,7 @@ function LoadingSkeleton() {
  {/* Metric cards row */}
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
  {Array.from({ length: 4 }).map((_, i) => (
- <div key={i} className="rounded-xl border border-border bg-card p-4 flex items-center gap-3.5">
+ <div key={i} className="rounded-xl border border-border bg-surface p-4 flex items-center gap-3.5">
  <Skeleton className="w-10 h-10 rounded-lg shrink-0" />
  <div className="flex-1 space-y-1.5">
  <Skeleton className="h-3 w-20 rounded" />
@@ -76,7 +83,7 @@ function LoadingSkeleton() {
  {/* Two column widgets */}
  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
  {/* Large widget */}
- <div className="lg:col-span-2 rounded-xl border border-border bg-card p-6 space-y-4">
+ <div className="lg:col-span-2 rounded-xl border border-border bg-surface p-6 space-y-4">
  <div className="flex justify-between items-center border-b border-border/80 pb-3">
  <div className="space-y-1.5">
  <Skeleton className="h-3 w-28 rounded" />
@@ -91,7 +98,7 @@ function LoadingSkeleton() {
  </div>
  </div>
  {/* Small widget */}
- <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+ <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
  <div className="space-y-1.5 border-b border-border/80 pb-3">
  <Skeleton className="h-3 w-24 rounded" />
  <Skeleton className="h-2.5 w-32 rounded" />
@@ -113,10 +120,33 @@ function LoadingSkeleton() {
  );
 }
 
+function SetupError({ onRetry }: { onRetry: () => void }) {
+ const t = useT();
+ return <ErrorState title={t('auth_setup_failed')} description={t('auth_setup_failed_hint')} onRetry={onRetry} />;
+}
+
 function AuthGate({ children }: { children: ReactNode }) {
- const { loading, isDbConnected, user, signIn, signUp } = useLifeOS();
+ const { loading, isDbConnected, user, signIn, signUp, setupError, retrySetup } = useAuth();
  const pathname = usePathname();
  const isPublicRoute = pathname?.startsWith('/f/');
+ const userId: string | undefined = user?.id;
+
+ // Tells the data stores whose data to load, and from where.
+ useEffect(() => {
+ if (loading) return;
+ if (!isDbConnected) setDataSession({ mode: 'local', userId: 'local' });
+ else setDataSession(userId ? { mode: 'remote', userId } : null);
+ }, [loading, isDbConnected, userId]);
+
+ // Items with "Show in Google Calendar" follow their changes to Google.
+ const ready = !loading && (!isDbConnected || Boolean(userId));
+ useEffect(() => (ready ? startGoogleSync() : undefined), [ready]);
+ useEffect(() => (ready ? startGoalTaskSync() : undefined), [ready]);
+ // Theme and language follow the account across devices.
+ usePreferenceSync(ready && isDbConnected);
+ useEffect(() => {
+ if (ready) void runLocalMigrations();
+ }, [ready]);
 
  if (isPublicRoute) {
  return <>{children}</>;
@@ -124,6 +154,14 @@ function AuthGate({ children }: { children: ReactNode }) {
 
  if (loading) {
  return <LoadingSkeleton />;
+ }
+
+ if (isDbConnected && user && setupError) {
+ return (
+ <main className="mx-auto flex min-h-screen max-w-md items-center px-4">
+ <SetupError onRetry={retrySetup} />
+ </main>
+ );
  }
 
  if (isDbConnected && !user) {
@@ -137,11 +175,13 @@ function AuthGate({ children }: { children: ReactNode }) {
 export function AppProviders({ children }: { children: ReactNode }) {
  return (
  <I18nProvider>
- <LifeOSProvider>
+ <ToastProvider>
+ <AuthProvider>
  <AuthGate>
  {children}
  </AuthGate>
- </LifeOSProvider>
+ </AuthProvider>
+ </ToastProvider>
  </I18nProvider>
  );
 }

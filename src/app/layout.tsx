@@ -1,8 +1,10 @@
-import type { Metadata } from 'next';
-import { Inter, Outfit, JetBrains_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
+import '@/styles/tokens.css';
 import './globals.css';
 import { AppProviders } from '@/providers/AppProviders';
-import { ClientLayout } from '@/components/layout/ClientLayout';
+import { AppShell } from '@/components/layout/AppShell';
+import { THEME_INIT_SCRIPT } from '@/lib/theme';
 
 const sansFont = Inter({
   subsets: ['latin'],
@@ -10,51 +12,30 @@ const sansFont = Inter({
   variable: '--font-sans',
 });
 
-const displayFont = Outfit({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-display',
-  weight: ['300', '400', '500', '600'],
-});
-
-const monoFont = JetBrains_Mono({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--tabular-nums',
-  weight: ['400', '500'],
-});
-
-export const viewport = {
+export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f5f8' },
-    { media: '(prefers-color-scheme: dark)', color: '#070b14' },
+    { media: '(prefers-color-scheme: light)', color: '#F6F7F9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0F1217' },
   ],
 };
 
 export const metadata: Metadata = {
   title: 'Life OS',
-  description: 'Buku kerja pribadi untuk tugas, habit, kesehatan, keuangan dan jurnal.',
+  description: 'Buku kerja pribadi untuk tugas, habit, jurnal, goal, keuangan, dan kesehatan.',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html 
-      lang="id" 
-      className={`${sansFont.variable} ${displayFont.variable} ${monoFont.variable}`} 
-      suppressHydrationWarning
-    >
-      <body className="font-sans antialiased selection:bg-blue-200 selection:text-foreground">
+    <html lang="id" className={sansFont.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="font-sans antialiased">
         <AppProviders>
-          <ClientLayout>
-            {children}
-          </ClientLayout>
+          <AppShell>{children}</AppShell>
         </AppProviders>
       </body>
     </html>

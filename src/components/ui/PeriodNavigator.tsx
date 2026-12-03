@@ -1,56 +1,68 @@
 'use client';
 
-import React from 'react';
-import { Icon } from './Icon';
-import { SegmentedTabs } from './SegmentedTabs';
-import { useI18n } from '@/lib/i18n/context';
-import { PERIOD_LABEL, PERIOD_TYPES, PeriodType, getPeriod, shiftPeriod, toISO } from '@/lib/period';
 import { cn } from '@/lib/utils';
+import { getPeriod, shiftPeriod, PERIOD_TYPES, type PeriodType } from '@/lib/period';
+import { todayISO } from '@/lib/date';
+import { useI18n } from '@/lib/i18n/context';
+import type { TranslationKey } from '@/lib/i18n/id';
+import { IconButton } from './IconButton';
+import { SegmentedControl } from './SegmentedControl';
 
-interface PeriodNavigatorProps {
+export interface PeriodNavigatorProps {
   type: PeriodType;
+  /** Any date inside the period. */
   anchor: string;
   onChange: (type: PeriodType, anchor: string) => void;
-  /** Limit which period types can be chosen. */
+  /** Which period types can be chosen. One type hides the switcher. */
   types?: PeriodType[];
   className?: string;
 }
 
-/**
- * Day / week / month / quarter / year switcher with previous / next and a
- * jump back to the current period (docs/STYLE_GUIDE.md §4.2).
- */
-export function PeriodNavigator({ type, anchor, onChange, types = PERIOD_TYPES, className }: PeriodNavigatorProps) {
-  const { locale } = useI18n();
-  const id = locale === 'id';
-  const p = getPeriod(type, anchor, id ? 'id' : 'en');
-  const today = toISO(new Date());
-  const isCurrent = today >= p.start && today <= p.end;
+const TYPE_LABEL: Record<PeriodType, TranslationKey> = {
+  day: 'ui_period_day',
+  week: 'ui_period_week',
+  month: 'ui_period_month',
+  quarter: 'ui_period_quarter',
+  year: 'ui_period_year',
+};
 
+const CURRENT_LABEL: Record<PeriodType, TranslationKey> = {
+  day: 'ui_today',
+  week: 'ui_this_week',
+  month: 'ui_this_month',
+  quarter: 'ui_this_quarter',
+  year: 'ui_this_year',
+};
+
+/** Week / month / quarter / year switcher with ‹ › and a jump back to now. */
+export function PeriodNavigator({ type, anchor, onChange, types = PERIOD_TYPES, className }: PeriodNavigatorProps) {
+  const { t, locale } = useI18n();
+  const period = getPeriod(type, anchor, locale);
+  const today = todayISO();
+  const isCurrent = today >= period.start && today <= period.end;
   return (
-    <div className={cn('flex flex-col gap-3 md:flex-row md:items-center md:justify-between', className)}>
+    <div className={cn('flex flex-col gap-2 md:flex-row md:items-center md:justify-between', className)}>
       {types.length > 1 && (
-        <SegmentedTabs
-          sticky={false}
-          label={id ? 'Jenis periode' : 'Period type'}
+        <SegmentedControl
+          label={t('ui_period_type')}
           value={type}
-          onChange={(t) => onChange(t, anchor)}
-          tabs={types.map((t) => ({ id: t, label: PERIOD_LABEL[t][id ? 'id' : 'en'] }))}
+          onChange={(next) => onChange(next, anchor)}
+          options={types.map((p) => ({ value: p, label: t(TYPE_LABEL[p]) }))}
         />
       )}
-      <div className="flex items-center gap-2">
-        <button type="button" className="icon-btn" aria-label={id ? 'Periode sebelumnya' : 'Previous period'} onClick={() => onChange(type, shiftPeriod(type, anchor, -1))}>
-          <Icon name="chevronLeft" size={18} />
-        </button>
-        <p className="flex-1 md:flex-none md:min-w-[220px] text-center font-display text-[15px] font-medium text-foreground tabular-nums" aria-live="polite">
-          {p.label}
+      <div className="flex items-center gap-1">
+        <IconButton icon="chevronLeft" label={t('ui_prev')} onClick={() => onChange(type, shiftPeriod(type, anchor, -1))} />
+        <p className="min-w-[10rem] text-center text-sm font-medium tabular-nums text-fg" aria-live="polite">
+          {period.label}
         </p>
-        <button type="button" className="icon-btn" aria-label={id ? 'Periode berikutnya' : 'Next period'} onClick={() => onChange(type, shiftPeriod(type, anchor, 1))}>
-          <Icon name="chevronRight" size={18} />
-        </button>
+        <IconButton icon="chevronRight" label={t('ui_next')} onClick={() => onChange(type, shiftPeriod(type, anchor, 1))} />
         {!isCurrent && (
-          <button type="button" className="chip" onClick={() => onChange(type, today)}>
-            {id ? 'Sekarang' : 'Now'}
+          <button
+            type="button"
+            onClick={() => onChange(type, today)}
+            className="h-10 rounded-md px-3 text-sm font-medium text-primary-text hover:bg-primary-soft coarse:min-h-11"
+          >
+            {t(CURRENT_LABEL[type])}
           </button>
         )}
       </div>

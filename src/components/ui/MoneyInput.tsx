@@ -1,33 +1,50 @@
 'use client';
 
-import React from 'react';
+import * as React from 'react';
+import { cn } from '@/lib/utils';
+import { controlClass, useField } from './Field';
 
-type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange'> & {
-  value: string | number | undefined | null;
-  /** Receives digits only in e.target.value ("Rp150.000" → "150000"). */
-  onChange?: (e: { target: { value: string }; currentTarget: { value: string } }) => void;
-};
+type LegacyChange = (e: { target: { value: string }; currentTarget: { value: string } }) => void;
+
+export interface MoneyInputProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange'> {
+  /** Whole rupiah. */
+  value: number | string | null | undefined;
+  onValueChange?: (value: number | null) => void;
+  /** @deprecated old pages: receives digits only in e.target.value. Use onValueChange. */
+  onChange?: LegacyChange;
+}
 
 /**
- * Rupiah amount field. A plain number input rejects pasted text like
- * "Rp150.000" on iOS and reads "150.000" as 150, so this is a text field with
- * the numeric keypad that keeps digits only and shows thousand separators.
+ * The only money field. Shows "Rp" and thousand separators while typing
+ * (1.250.000), opens the numeric keypad, accepts pasted "Rp150.000".
  */
-export function MoneyInput({ value, onChange, className, ...rest }: Props) {
+export const MoneyInput = React.forwardRef<HTMLInputElement, MoneyInputProps>(function MoneyInput(
+  { value, onValueChange, onChange, className, ...props },
+  ref,
+) {
+  const { invalid, ...field } = useField(props);
   const digits = String(value ?? '').replace(/\D/g, '');
   const shown = digits ? Number(digits).toLocaleString('id-ID') : '';
   return (
-    <input
-      {...rest}
-      type="text"
-      inputMode="numeric"
-      autoComplete="off"
-      className={className}
-      value={shown}
-      onChange={(e) => {
-        const d = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
-        onChange?.({ target: { value: d }, currentTarget: { value: d } });
-      }}
-    />
+    <div className={cn('relative min-w-0', className)}>
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-fg-muted">Rp</span>
+      <input
+        ref={ref}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder="0"
+        value={shown}
+        onChange={(e) => {
+          const d = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+          onValueChange?.(d ? Number(d) : null);
+          onChange?.({ target: { value: d }, currentTarget: { value: d } });
+        }}
+        className={controlClass(invalid, 'pl-10 tabular-nums')}
+        {...props}
+        {...field}
+      />
+    </div>
   );
-}
+});

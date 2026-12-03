@@ -1,381 +1,155 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
+import { useEffect, useState } from 'react';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Icon } from '@/components/ui/Icon';
-import { isGoogleCalendarConfigured } from '@/lib/google-calendar';
-import { DateStamp } from '@/components/ui/DateStamp';
+import { Field } from '@/components/ui/Field';
+import { Input } from '@/components/ui/Input';
+import { DatePicker } from '@/components/ui/DatePicker';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { useToast } from '@/components/ui/Toast';
+import { GoogleConnectCard } from '@/components/google/GoogleConnect';
+import { BackupPanel, download } from '@/components/settings/BackupPanel';
+import { useI18n } from '@/lib/i18n/context';
+import { useTheme, type ThemePreference } from '@/lib/hooks/useTheme';
+import { useAuth } from '@/lib/auth';
+import { isGoogleCalendarConfigured } from '@/lib/google/calendar';
+import { BACKUP_SCHEMA_VERSION } from '@/lib/backup';
+import { todayISO } from '@/lib/date';
+import { useTable } from '@/lib/data/store';
+import { accountStore, savePreferences } from '@/lib/data/tables/account';
+import { transactionsStore, accountsStore, transactionsCsv } from '@/lib/data/tables/money';
+import type { Locale } from '@/lib/i18n/context';
 
 export default function SettingsPage() {
-  const { 
-    state, 
-    setDisplayMode, 
-    isDbConnected
-  } = useLifeOS();
-  const { locale, setLocale, t } = useI18n();
-  const [copiedStatus, setCopiedStatus] = useState(false);
+  const { t, locale, setLocale } = useI18n();
+  const toast = useToast();
+  const { preference, setPreference } = useTheme();
+  const { user, signOut, isDbConnected } = useAuth();
+  const account = useTable(accountStore).items[0];
+  const [name, setName] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const transactions = useTable(transactionsStore);
+  const accounts = useTable(accountsStore).items;
 
-  const handleExportData = () => {
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute('download', `lifeos_backup_${state.selectedDate || new Date().toISOString().split('T')[0]}.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
+  useEffect(() => {
+    setName(account?.display_name ?? '');
+  }, [account?.display_name]);
+
+  const changeTheme = (next: ThemePreference) => {
+    setPreference(next);
+    void savePreferences({ theme: next }).catch(() => toast.error(t('st_sync_failed')));
+  };
+  const changeLocale = (next: Locale) => {
+    setLocale(next);
+    void savePreferences({ locale: next }).catch(() => toast.error(t('st_sync_failed')));
+  };
+  const saveName = async () => {
+    if (!account || name.trim() === (account.display_name ?? '')) return;
+    try {
+      await savePreferences({ display_name: name.trim() || null });
+      toast.success(t('st_name_saved'));
+    } catch {
+      toast.error(t('ui_save_failed'));
+    }
   };
 
-  const handleCopyDiagnostics = () => {
-    const diagnostics = {
-      displayMode: state.displayMode,
+  const exportCsv = () => {
+    const rows = transactions.items.filter((x) => (!from || x.date >= from) && (!to || x.date <= to));
+    if (!rows.length) {
+      toast.info(t('st_csv_empty'));
+      return;
+    }
+    const headers = ['ID', t('ui_date'), t('st_csv_title'), t('st_csv_amount'), t('st_csv_type'), t('st_csv_category'), t('st_csv_account'), t('st_csv_notes')];
+    download(`transaksi-${from || 'awal'}-${to || todayISO()}.csv`, transactionsCsv(rows, accounts, headers), 'text/csv;charset=utf-8');
+    toast.success(t('st_csv_done', { count: rows.length }));
+  };
+
+  const copyDiagnostics = async () => {
+    const info = {
+      mode: isDbConnected ? 'cloud' : 'local',
       locale,
-      isDbConnected,
-      isGoogleCalendarConfigured: isGoogleCalendarConfigured(),
-      counts: {
-        tasks: state.tasks.length,
-        projects: state.projects.length,
-        habits: state.habits.length,
-        journals: state.journals.length,
-        finances: state.transactions.length,
-        goals: state.objectives.length,
-        rules: state.selfRules.length,
-      },
-      exportedAt: new Date().toISOString(),
+      theme: preference,
+      googleCalendarConfigured: isGoogleCalendarConfigured(),
+      backupSchemaVersion: BACKUP_SCHEMA_VERSION,
+      screen: `${window.innerWidth}x${window.innerHeight}`,
+      at: new Date().toISOString(),
     };
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(JSON.stringify(diagnostics, null, 2));
-      setCopiedStatus(true);
-      setTimeout(() => setCopiedStatus(false), 2000);
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(info, null, 2));
+      toast.success(t('st_diagnostics_copied'));
+    } catch {
+      toast.error(t('st_diagnostics_failed'));
     }
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-12">
-      {/* Header */}
-      <div className="page-header">
-        <div>
-          <DateStamp />
-          <h1 className="page-title">
-            {t('settings_title')}
-          </h1>
-          <p className="page-subtitle">
-            Konfigurasi preferensi tampilan, bahasa sistem, status integrasi cloud, dan pencadangan data lokal.
-          </p>
-        </div>
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <PageHeader title={t('settings_title')} />
 
-        <div className="flex items-center gap-2">
-          <Button 
-            variant="secondary" 
-            size="sm" 
-            icon="copy"
-            onClick={handleCopyDiagnostics}
-          >
-            {copiedStatus ? 'Diagnostik Tersalin' : 'Salin Diagnostik'}
-          </Button>
-          <Button 
-            variant="primary" 
-            size="sm" 
-            icon="plus" 
-            onClick={handleExportData}
-          >
-            {t('settings_export')} JSON
-          </Button>
-        </div>
-      </div>
+      <Card className="space-y-4">
+        <CardHeader title={t('st_appearance')} />
+        <SegmentedControl
+          label={t('st_theme')}
+          value={preference}
+          onChange={changeTheme}
+          options={[{ value: 'light', label: t('st_theme_light') }, { value: 'dark', label: t('st_theme_dark') }, { value: 'system', label: t('st_theme_system') }]}
+        />
+        <p className="text-sm text-fg-muted">{t('st_theme_hint')}</p>
+      </Card>
 
-      {/* Diagnostics / Overview Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Surface className="p-4 flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-            isDbConnected ? 'bg-teal-500/10 text-teal-700 dark:text-teal-300' : 'bg-muted/40 text-muted-foreground'
-          }`}>
-            <Icon name="briefcase" size={20} />
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground font-medium">Supabase DB</div>
-            <div className="text-sm font-medium text-foreground mt-0.5 flex items-center gap-1.5">
-              <span className={`w-2 h-2 rounded-full ${isDbConnected ? 'bg-teal-400 ' : 'bg-zinc-500'}`} />
-              {isDbConnected ? t('settings_supabase_connected') : t('settings_supabase_disconnected')}
-            </div>
-          </div>
-        </Surface>
+      <Card className="space-y-4">
+        <CardHeader title={t('settings_language')} />
+        <SegmentedControl label={t('settings_language')} value={locale} onChange={changeLocale} options={[{ value: 'id', label: 'Bahasa Indonesia' }, { value: 'en', label: 'English' }]} />
+        <p className="text-sm text-fg-muted">{isDbConnected ? t('st_synced_hint') : t('st_local_hint')}</p>
+      </Card>
 
-        <Surface className="p-4 flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-            isGoogleCalendarConfigured() ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'bg-muted/40 text-muted-foreground'
-          }`}>
-            <Icon name="calendar" size={20} />
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground font-medium">Google Calendar</div>
-            <div className="text-sm font-medium text-foreground mt-0.5">
-              {isGoogleCalendarConfigured() ? t('settings_google_connected') : t('settings_google_disconnected')}
-            </div>
-          </div>
-        </Surface>
-
-        <Surface className="p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Icon name="layout" size={20} />
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground font-medium">Mode Tampilan</div>
-            <div className="text-sm font-medium text-foreground mt-0.5 capitalize">
-              {state.displayMode}
-            </div>
-          </div>
-        </Surface>
-
-        <Surface className="p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0">
-            <Icon name="globe" size={20} />
-          </div>
-          <div>
-            <div className="text-xs text-muted-foreground font-medium">Bahasa Antarmuka</div>
-            <div className="text-sm font-medium text-foreground mt-0.5">
-              {locale === 'id' ? 'Bahasa Indonesia' : 'English'}
-            </div>
-          </div>
-        </Surface>
-      </div>
-
-      {/* Display Mode Selection */}
-      <Surface className="p-6 space-y-4">
-        <div className="border-b border-border pb-3">
-          <h3 className="text-sm font-medium text-foreground ">
-            {t('settings_display_mode')}
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('settings_display_desc')}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button
-            onClick={() => setDisplayMode('auto')}
-            className={`p-4 rounded-xl border text-left flex items-start gap-3.5 transition-colors ${
-              state.displayMode === 'auto'
-                ? 'bg-primary/10 border-primary shadow-sm text-foreground'
-                : 'bg-card border-border hover:border-border-strong text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <div className={`p-2 rounded-lg shrink-0 ${
-              state.displayMode === 'auto' ? 'bg-primary text-primary-foreground' : 'bg-muted/40 text-muted-foreground'
-            }`}>
-              <Icon name="layout" size={18} />
-            </div>
-            <div>
-              <strong className="text-sm font-medium block text-foreground">{t('settings_auto')}</strong>
-              <span className="text-xs leading-relaxed text-muted-foreground mt-1 block">
-                {t('settings_auto_desc')}
-              </span>
-            </div>
-          </button>
-
-          <button
-            onClick={() => setDisplayMode('desktop')}
-            className={`p-4 rounded-xl border text-left flex items-start gap-3.5 transition-colors ${
-              state.displayMode === 'desktop'
-                ? 'bg-primary/10 border-primary shadow-sm text-foreground'
-                : 'bg-card border-border hover:border-border-strong text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <div className={`p-2 rounded-lg shrink-0 ${
-              state.displayMode === 'desktop' ? 'bg-primary text-primary-foreground' : 'bg-muted/40 text-muted-foreground'
-            }`}>
-              <Icon name="folder" size={18} />
-            </div>
-            <div>
-              <strong className="text-sm font-medium block text-foreground">{t('settings_desktop')}</strong>
-              <span className="text-xs leading-relaxed text-muted-foreground mt-1 block">
-                {t('settings_desktop_desc')}
-              </span>
-            </div>
-          </button>
-
-          <button
-            onClick={() => setDisplayMode('mobile')}
-            className={`p-4 rounded-xl border text-left flex items-start gap-3.5 transition-colors ${
-              state.displayMode === 'mobile'
-                ? 'bg-primary/10 border-primary shadow-sm text-foreground'
-                : 'bg-card border-border hover:border-border-strong text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <div className={`p-2 rounded-lg shrink-0 ${
-              state.displayMode === 'mobile' ? 'bg-primary text-primary-foreground' : 'bg-muted/40 text-muted-foreground'
-            }`}>
-              <Icon name="journal" size={18} />
-            </div>
-            <div>
-              <strong className="text-sm font-medium block text-foreground">{t('settings_mobile')}</strong>
-              <span className="text-xs leading-relaxed text-muted-foreground mt-1 block">
-                {t('settings_mobile_desc')}
-              </span>
-            </div>
-          </button>
-        </div>
-      </Surface>
-
-      {/* Language Switcher */}
-      <Surface className="p-6 space-y-4">
-        <div className="border-b border-border pb-3">
-          <h3 className="text-sm font-medium text-foreground ">
-            {t('settings_language')}
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {t('settings_language_desc')}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button
-            onClick={() => setLocale('id')}
-            className={`p-4 rounded-xl border text-left flex items-center justify-between transition-colors ${
-              locale === 'id'
-                ? 'bg-primary/10 border-primary text-foreground'
-                : 'bg-card border-border hover:border-border-strong text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">🇮🇩</span>
-              <div>
-                <strong className="text-sm font-medium block text-foreground">Bahasa Indonesia</strong>
-                <span className="text-xs text-muted-foreground">Bahasa utama aplikasi</span>
-              </div>
-            </div>
-            {locale === 'id' && (
-              <span className="p-1 rounded-full bg-primary text-primary-foreground">
-                <Icon name="check" size={14} />
-              </span>
+      <Card className="space-y-4">
+        <CardHeader title={t('st_account')} meta={<Badge tone={isDbConnected ? 'success' : 'neutral'}>{isDbConnected ? t('st_mode_cloud') : t('st_mode_local')}</Badge>} />
+        {isDbConnected && user ? (
+          <>
+            <p className="text-sm text-fg">{t('st_signed_in_as', { email: user.email ?? '' })}</p>
+            {account && (
+              <Field label={t('st_display_name')}>
+                <Input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => void saveName()} autoComplete="name" />
+              </Field>
             )}
-          </button>
+            <Button icon="logOut" onClick={() => void signOut()}>{t('nav_sign_out')}</Button>
+          </>
+        ) : (
+          <p className="text-sm text-fg-muted">{t('st_local_account')}</p>
+        )}
+      </Card>
 
-          <button
-            onClick={() => setLocale('en')}
-            className={`p-4 rounded-xl border text-left flex items-center justify-between transition-colors ${
-              locale === 'en'
-                ? 'bg-primary/10 border-primary text-foreground'
-                : 'bg-card border-border hover:border-border-strong text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">🇬🇧</span>
-              <div>
-                <strong className="text-sm font-medium block text-foreground">English</strong>
-                <span className="text-xs text-muted-foreground">International locale</span>
-              </div>
-            </div>
-            {locale === 'en' && (
-              <span className="p-1 rounded-full bg-primary text-primary-foreground">
-                <Icon name="check" size={14} />
-              </span>
-            )}
-          </button>
+      <Card className="space-y-4">
+        <CardHeader title={t('st_integrations')} />
+        <GoogleConnectCard />
+      </Card>
+
+      <BackupPanel />
+
+      <Card className="space-y-4">
+        <CardHeader title={t('st_csv')} />
+        <p className="text-sm text-fg-muted">{t('st_csv_desc')}</p>
+        <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+          <Field label={t('st_csv_from')}>
+            <DatePicker value={from} onValueChange={setFrom} showToday={false} />
+          </Field>
+          <Field label={t('st_csv_to')}>
+            <DatePicker value={to} onValueChange={setTo} showToday={false} />
+          </Field>
         </div>
-      </Surface>
+        <Button icon="download" onClick={exportCsv} disabled={transactions.status !== 'ready'}>{t('st_csv_export')}</Button>
+      </Card>
 
-      {/* Cloud & External Services Integration */}
-      <Surface className="p-6 space-y-4">
-        <div className="border-b border-border pb-3">
-          <h3 className="text-sm font-medium text-foreground ">
-            Integrasi Cloud & Layanan Eksternal
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Status modul sinkronisasi database dan kalender pihak ketiga
-          </p>
-        </div>
-
-        <div className="space-y-3">
-          {/* Supabase status */}
-          <div className="p-4 rounded-xl bg-card border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-300 mt-0.5 shrink-0">
-                <Icon name="briefcase" size={18} />
-              </div>
-              <div>
-                <strong className="text-sm font-medium text-foreground block">Supabase DB Backend</strong>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Sinkronisasi cloud otomatis multi-device secara real-time.
-                </p>
-              </div>
-            </div>
-            <Badge tone={isDbConnected ? 'teal' : 'gray'}>
-              {isDbConnected ? 'Tersinkronisasi Cloud' : t('settings_supabase_disconnected')}
-            </Badge>
-          </div>
-
-          {/* Google Calendar status */}
-          <div className="p-4 rounded-xl bg-card border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 mt-0.5 shrink-0">
-                <Icon name="calendar" size={18} />
-              </div>
-              <div>
-                <strong className="text-sm font-medium text-foreground block">Google Calendar API</strong>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Sinkronisasi jadwal dan time block 2 arah dengan Google Calendar.
-                </p>
-              </div>
-            </div>
-            <Badge tone={isGoogleCalendarConfigured() ? 'amber' : 'gray'}>
-              {isGoogleCalendarConfigured() ? t('settings_google_connected') : t('settings_google_disconnected')}
-            </Badge>
-          </div>
-        </div>
-      </Surface>
-
-      {/* Data Administration & Statistics */}
-      <Surface className="p-6 space-y-4">
-        <div className="border-b border-border pb-3">
-          <h3 className="text-sm font-medium text-foreground ">
-            Manajemen Data & Cadangan
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Statistik repositori lokal dan ekspor berkas JSON lengkap
-          </p>
-        </div>
-
-        {/* Database counter grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="p-3 rounded-lg bg-muted/20 border border-border">
-            <span className="text-lg font-medium text-foreground block">{state.tasks.length}</span>
-            <span className="text-xs text-muted-foreground font-medium ">Tasks</span>
-          </div>
-          <div className="p-3 rounded-lg bg-muted/20 border border-border">
-            <span className="text-lg font-medium text-foreground block">{state.projects.length}</span>
-            <span className="text-xs text-muted-foreground font-medium ">Projects</span>
-          </div>
-          <div className="p-3 rounded-lg bg-muted/20 border border-border">
-            <span className="text-lg font-medium text-foreground block">{state.habits.length}</span>
-            <span className="text-xs text-muted-foreground font-medium ">Habits</span>
-          </div>
-          <div className="p-3 rounded-lg bg-muted/20 border border-border">
-            <span className="text-lg font-medium text-foreground block">{state.journals.length}</span>
-            <span className="text-xs text-muted-foreground font-medium ">Journals</span>
-          </div>
-        </div>
-
-        <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 bg-muted/10 p-4 rounded-xl border border-border">
-          <div>
-            <h4 className="text-xs font-medium text-foreground">Ekspor Salinan Cadangan (JSON)</h4>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Unduh seluruh snapshot data Life OS Anda ke dalam file JSON terenkode aman.
-            </p>
-          </div>
-          <Button 
-            variant="secondary" 
-            icon="plus" 
-            onClick={handleExportData}
-            className="shrink-0 w-full sm:w-auto"
-          >
-            {t('settings_export')} JSON
-          </Button>
-        </div>
-      </Surface>
+      <Card className="space-y-3">
+        <CardHeader title={t('st_about')} />
+        <p className="text-sm text-fg-muted">{t('st_about_desc')}</p>
+        <Button icon="fileText" onClick={() => void copyDiagnostics()}>{t('st_copy_diagnostics')}</Button>
+      </Card>
     </div>
   );
 }

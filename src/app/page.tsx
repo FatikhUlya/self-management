@@ -1,788 +1,369 @@
 'use client';
 
-import { Linkify } from '@/components/ui/Linkify';
-import React, { useState } from 'react';
+// Beranda: a summary of one day. Every card opens its module; ticking a
+// task, habit or goal target and adding a glass of water work in place.
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { useLocalStorageState } from '@/lib/hooks/useLocalStorageState';
-import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
-import { TodayGoalTargets } from '@/components/goals/TodayGoalTargets';
-import { DailyChecks } from '@/components/daily/DailyChecks';
-import { MetricCard } from '@/components/ui/MetricCard';
-import { ProgressBar } from '@/components/ui/ProgressBar';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { Icon } from '@/components/ui/Icon';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { SmartAlerts } from '@/components/ui/SmartAlerts';
-import { MorningCheckIn } from '@/components/daily-command/MorningCheckIn';
-import { EveningReview } from '@/components/daily-command/EveningReview';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { StaggerGroup, StaggerItem, fadeInUp, staggerContainer } from '@/lib/animations';
-import {
-  getGreetingKey,
-  formatDate,
-  percent,
-  avg,
-  addDays,
-  cn,
-} from '@/lib/utils';
-import { PRIORITY_OPTIONS, Priority } from '@/lib/constants';
-import { DateStamp } from '@/components/ui/DateStamp';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { IconButton } from '@/components/ui/IconButton';
+import { Icon } from '@/components/ui/Icon';
+import { List } from '@/components/ui/ListItem';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { DateNavigator } from '@/components/ui/DateNavigator';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useToast } from '@/components/ui/Toast';
+import { HomeCard } from '@/components/home/HomeCard';
+import { TaskRow } from '@/components/tasks/TaskRow';
+import { useHabitActions } from '@/components/habits/useHabitActions';
+import { useTargets } from '@/components/health/NutritionSummary';
+import { MoneyValue } from '@/components/finance/MoneyValue';
+import { cn } from '@/lib/utils';
+import { useI18n, useT } from '@/lib/i18n/context';
+import { addDays, formatDate, formatTime, todayISO } from '@/lib/date';
+import { getPeriod } from '@/lib/period';
+import { formatMoney, formatNumber } from '@/lib/format';
+import { useTable } from '@/lib/data/store';
+import { useTableActions } from '@/lib/data/useTableActions';
+import { tasksStore, isOpen as isOpenTask, compareTasks } from '@/lib/data/tables/tasks';
+import { projectsStore } from '@/lib/data/tables/projects';
+import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn, compareHabits } from '@/lib/data/tables/habits';
+import { eventsStore, eventOn } from '@/lib/data/tables/events';
+import { journalsStore, journalOn, hasWriting, journalText, checksOf, saveJournal, WATER_GOAL } from '@/lib/data/tables/journals';
+import { principlesStore, principleLogsStore, isActivePrinciple } from '@/lib/data/tables/principles';
+import { transactionsStore, budgetsStore, debtsStore, cashflow, budgetPeriodOf } from '@/lib/data/tables/money';
+import { mealsStore, totals } from '@/lib/data/tables/health';
+import { lifeGoalsStore, goalTargetsStore, toggleTarget, statusOf, periodStart, type GoalTarget } from '@/lib/data/tables/lifeGoals';
+import { decisionsStore, isDueForReview } from '@/lib/data/tables/self';
+import { applicationsStore, stageOf } from '@/lib/data/tables/career';
+import { useGoogleEvents } from '@/lib/google/useGoogle';
+import { googleEventTimes, lifeosIdOf } from '@/lib/google/calendar';
+import type { Json } from '@/lib/supabase/types';
+import type { TranslationKey } from '@/lib/i18n/id';
 
-export default function Dashboard() {
-  const {
-    state,
-    addTask,
-    addIdea,
-    updateTaskStatus,
-    toggleHabit,
-    togglePlan,
-    saveDailyPlan,
-    updateDailyPlan,
-  } = useLifeOS();
+const SHOWN = 5;
 
-  const { t, locale } = useI18n();
-
-  // Dialog Controls
-  const [showMorningModal, setShowMorningModal] = useState(false);
-  const [showEveningModal, setShowEveningModal] = useState(false);
-
-  // Quick Task Input State
-  const [newQuickTask, setNewQuickTask] = useState('');
-  const [taskFilter, setTaskFilter] = useState<'all' | 'high' | 'done'>('all');
-
-  // Quick Capture Form State
-  const [captureTab, setCaptureTab] = useState<'idea' | 'note'>('idea');
-  const [ideaTitle, setIdeaTitle] = useLocalStorageState('draft_dashboard_ideaTitle', '');
-  const [ideaArea, setIdeaArea] = useLocalStorageState('draft_dashboard_ideaArea', 'Karir');
-  const [ideaPriority, setIdeaPriority] = useLocalStorageState<Priority>('draft_dashboard_ideaPriority', 'Medium');
-  const [ideaNotes, setIdeaNotes] = useLocalStorageState('draft_dashboard_ideaNotes', '');
-
-  const today = state.selectedDate;
-  const todayPlan = state.dailyPlans.find((p) => p.date === today);
-
-  // Today's tasks (due or overdue, excluding done)
-  const activeTodaysTasks = state.tasks
-    .filter((task) => task.status !== 'done' && (!task.due || task.due <= today))
-    .sort((a, b) => {
-      const priorityWeight = (p: string) => ({ High: 3, P1: 3, Medium: 2, P2: 2, Low: 1, P3: 1 }[p] || 2);
-      return priorityWeight(b.priority) - priorityWeight(a.priority);
-    });
-
-  const completedTodayTasks = state.tasks.filter(
-    (task) => task.status === 'done' && task.completedAt?.slice(0, 10) === today
+/** A card whose data could not be loaded: say so, offer a retry. */
+function CardFailed({ onRetry }: { onRetry: () => void }) {
+  const t = useT();
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-danger-soft px-3 py-2 text-sm text-fg">
+      <span>{t('ui_load_failed')}</span>
+      <Button size="sm" variant="ghost" icon="refresh" onClick={onRetry}>{t('ui_retry')}</Button>
+    </div>
   );
+}
 
-  const doneTodayCount = completedTodayTasks.length;
+function greetingKey(): TranslationKey {
+  const h = new Date().getHours();
+  return h < 11 ? 'home_morning' : h < 15 ? 'home_noon' : h < 18 ? 'home_afternoon' : 'home_evening';
+}
 
-  // Filtered task list
-  const displayedTasks = (() => {
-    if (taskFilter === 'done') return completedTodayTasks;
-    if (taskFilter === 'high') {
-      return activeTodaysTasks.filter((t) => t.priority === 'High' || t.priority === 'P1');
-    }
-    return activeTodaysTasks;
-  })();
+export default function HomePage() {
+  const { t, locale } = useI18n();
+  const router = useRouter();
+  const toast = useToast();
+  const today = todayISO();
+  const [date, setDate] = useState(today);
+  const isToday = date === today;
+  // Set after mount: the hour on the server is not the reader's hour.
+  const [greeting, setGreeting] = useState<TranslationKey | null>(null);
+  useEffect(() => setGreeting(greetingKey()), []);
 
-  // Habit metrics
-  const habitsDoneCount = state.habitLogs.filter((log) => log.date === today).length;
-  const habitPercent = percent(habitsDoneCount, state.habits.length);
+  const tasks = useTable(tasksStore);
+  const taskActions = useTableActions(tasksStore);
+  const projects = useTable(projectsStore).items;
+  const habits = useTable(habitsStore);
+  const logs = useTable(habitLogsStore).items;
+  const habitActions = useHabitActions();
+  const events = useTable(eventsStore).items;
+  const journals = useTable(journalsStore);
+  const principles = useTable(principlesStore).items;
+  const principleLogs = useTable(principleLogsStore).items;
+  const txs = useTable(transactionsStore);
+  const budgets = useTable(budgetsStore).items;
+  const debts = useTable(debtsStore).items;
+  const meals = useTable(mealsStore);
+  const { targets: nutrition } = useTargets();
+  const goals = useTable(lifeGoalsStore).items;
+  const goalTargets = useTable(goalTargetsStore).items;
+  const decisions = useTable(decisionsStore).items;
+  const applications = useTable(applicationsStore).items;
+  const google = useGoogleEvents(date, date);
 
-  // Goal average
-  const goalAverage = Math.round(avg(state.goals.map((g) => Number(g.progress) || 0)));
+  // ── Tasks: due this day (and overdue, when looking at today)
+  const dayTasks = useMemo(
+    () => tasks.items.filter((x) => isOpenTask(x) && x.due && (x.due === date || (isToday && x.due < date))).sort(compareTasks),
+    [tasks.items, date, isToday],
+  );
+  const doneOnDay = tasks.items.filter((x) => x.status === 'done' && x.due === date).length;
 
-  // Journal streak count
-  const journalStreak = () => {
-    let streak = 0;
-    let cursor = today;
-    while (state.journals.some((j) => j.date === cursor)) {
-      streak += 1;
-      cursor = addDays(cursor, -1);
-    }
-    return streak;
+  // ── Habits
+  const index = useMemo(() => indexLogs(logs), [logs]);
+  const dayHabits = habits.items.filter((h) => !isArchived(h) && activeOn(h, index, date)).sort(compareHabits);
+  const habitsDone = dayHabits.filter((h) => isDoneOn(index, h.id, date)).length;
+
+  // ── Events: own events, then Google's (minus the ones Life OS sent)
+  const agenda = useMemo(() => {
+    const shownGoogle = new Set(google.events.map((g) => g.id));
+    const own = events
+      .filter((e) => eventOn(e, date) && !(e.google_origin === 'google' && e.google_event_id && shownGoogle.has(e.google_event_id)))
+      .map((e) => ({ id: e.id, title: e.title, start: e.date === date && !e.all_day ? e.start_time : null, google: false }));
+    const ids = new Set(events.map((e) => e.id).concat(tasks.items.map((x) => x.id)));
+    const fromGoogle = google.events
+      .filter((g) => !ids.has(lifeosIdOf(g) ?? ''))
+      .map((g) => ({ g, times: googleEventTimes(g) }))
+      .filter(({ times }) => times.date <= date && times.endDate >= date)
+      .map(({ g, times }) => ({ id: g.id, title: g.summary || t('gcal_untitled'), start: times.date === date && !times.allDay ? times.start : null, google: true }));
+    return [...own, ...fromGoogle].sort((a, b) => (a.start ?? '').localeCompare(b.start ?? '') || a.title.localeCompare(b.title));
+  }, [events, google.events, tasks.items, date, t]);
+
+  // ── Journal
+  const entry = journalOn(journals.items, date);
+  const activePrinciples = principles.filter(isActivePrinciple);
+  const kept = principleLogs.filter((l) => l.date === date && l.status === 'followed' && activePrinciples.some((p) => p.id === l.rule_id)).length;
+
+  // ── Money: this day, and this month against the monthly budgets
+  const dayFlow = cashflow(txs.items, date, date);
+  const month = getPeriod('month', date, locale);
+  const monthSpent = cashflow(txs.items, month.start, month.end).expense;
+  const monthLimit = budgets.filter((b) => budgetPeriodOf(b) === 'monthly').reduce((s, b) => s + (Number(b.limit_amount) || 0), 0);
+
+  // ── Health
+  const eaten = totals(meals.items.filter((m) => m.date === date));
+  const { water } = checksOf(entry);
+  const addWater = (by: 1 | -1) => {
+    const base = entry?.checks && typeof entry.checks === 'object' && !Array.isArray(entry.checks) ? entry.checks : {};
+    saveJournal(date, { checks: { ...base, water: Math.max(0, water + by) } as Json }).catch(() => toast.error(t('ui_save_failed')));
   };
 
-  // Plans for today
-  const todayPlans = state.nextDayPlans
-    .filter((plan) => plan.date === today)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+  // ── Goals: this week's and this day's targets of active goals
+  const weekStart = periodStart('week', date);
+  const goalOf = (x: GoalTarget) => goals.find((g) => g.id === x.life_goal_id);
+  const dueTargets = goalTargets
+    .filter((x) => (x.period_type === 'week' && x.period_start === weekStart) || (x.period_type === 'day' && x.period_start === date))
+    .filter((x) => {
+      const g = goalOf(x);
+      return g && statusOf(g) === 'active';
+    })
+    .sort((a, b) => Number(a.done) - Number(b.done) || (a.period_type === 'day' ? -1 : 1));
 
-  // Health summary
-  const dailyMeals = state.meals.filter((meal) => meal.date === today);
-  const dailyCalories = dailyMeals.reduce((sum, meal) => sum + Number(meal.calories || 0), 0);
-  const dailyProtein = dailyMeals.reduce((sum, meal) => sum + Number(meal.protein || 0), 0);
-  const dailyWorkoutMins = state.workouts
-    .filter((item) => item.date === today)
-    .reduce((sum, item) => sum + Number(item.minutes || 0), 0);
+  // ── Needs attention (today only)
+  const soon = addDays(today, 3);
+  const alerts = isToday
+    ? [
+        ...(monthLimit > 0 && monthSpent >= monthLimit * 0.9
+          ? [{ id: 'budget', icon: 'wallet', href: '/finance/budget', text: monthSpent >= monthLimit ? t('home_alert_budget_over') : t('home_alert_budget_near', { pct: Math.round((monthSpent / monthLimit) * 100) }), tone: monthSpent >= monthLimit ? 'danger' : 'warning' }]
+          : []),
+        ...debts
+          .filter((d) => d.next_due_date && d.next_due_date >= today && d.next_due_date <= soon && Number(d.remaining_amount) > 0)
+          .map((d) => ({ id: `debt-${d.id}`, icon: 'receipt', href: '/finance/accounts', text: t('home_alert_debt', { name: d.name, date: formatDate(d.next_due_date!, locale, 'dayMonth'), amount: formatMoney(Number(d.monthly_installment) || 0, locale) }), tone: 'warning' })),
+        ...goals
+          .filter((g) => statusOf(g) === 'active' && g.target_date && g.target_date >= today && g.target_date <= addDays(today, 7))
+          .map((g) => ({ id: `goal-${g.id}`, icon: 'target', href: `/goals/${g.id}`, text: t('home_alert_goal', { name: g.title, date: formatDate(g.target_date!, locale, 'dayMonth') }), tone: 'warning' })),
+        ...applications
+          .filter((a) => a.deadline && a.deadline >= today && a.deadline <= soon && stageOf(a) === 'wishlist')
+          .map((a) => ({ id: `app-${a.id}`, icon: 'briefcase', href: '/work', text: t('home_alert_application', { name: `${a.role} · ${a.company}`, date: formatDate(a.deadline!, locale, 'dayMonth') }), tone: 'warning' })),
+        ...(decisions.some((d) => isDueForReview(d, today))
+          ? [{ id: 'decisions', icon: 'compass', href: '/self/decisions', text: t('home_alert_decisions', { count: decisions.filter((d) => isDueForReview(d, today)).length }), tone: 'neutral' }]
+          : []),
+      ]
+    : [];
 
-  // Journal details for selected date
-  const selectedJournal = state.journals.find((j) => j.date === today);
-
-  // Inline Quick Add Task Handler
-  const handleQuickAddTask = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newQuickTask.trim()) return;
-
-    await addTask({
-      title: newQuickTask.trim(),
-      priority: 'Medium',
-      due: today,
-      projectId: '',
-    });
-
-    setNewQuickTask('');
-  };
-
-  // Handle Quick Capture Form Submit
-  const handleQuickCapture = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!ideaTitle.trim()) return;
-
-    await addIdea({
-      title: ideaTitle,
-      area: ideaArea,
-      priority: ideaPriority,
-      notes: ideaNotes,
-    });
-
-    // Reset Form
-    setIdeaTitle('');
-    setIdeaArea('Karir');
-    setIdeaPriority('Medium');
-    setIdeaNotes('');
-  };
-
+  const n = (v: number) => formatNumber(Math.round(v), locale);
+  const loadingTasks = tasks.status !== 'ready';
 
   return (
-    <StaggerGroup className="space-y-6 max-w-7xl mx-auto">
-      {/* ═══════════════ Hero Header & Day Status ═══════════════ */}
-      <StaggerItem>
-        <div className="page-header">
-          <div>
-            <DateStamp />
-            <div className="flex items-baseline gap-3">
-              <h1 className="page-title">
-                {locale === 'id' ? 'Hari ini' : 'Today'}
-              </h1>
-              {todayPlan?.dayStatus === 'in_progress' && (
-                <span className="inline-flex items-center gap-2 text-[13px] text-muted-foreground">
-                  <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                  {locale === 'id' ? 'Sedang berjalan' : 'In progress'}
-                </span>
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-fg-muted">{formatDate(date, locale, 'long')}</p>
+          <h1 className="text-h1 text-fg">{isToday && greeting ? t(greeting) : t('home_other_day')}</h1>
+        </div>
+        <DateNavigator value={date} onChange={setDate} />
+      </header>
+
+      {alerts.length > 0 && (
+        <section aria-label={t('home_attention')} className="space-y-2">
+          {alerts.map((a) => (
+            <Link
+              key={a.id}
+              href={a.href}
+              className={cn(
+                'flex items-center gap-3 rounded-md border px-3 py-2.5 text-sm transition-colors hover:bg-surface-2',
+                a.tone === 'danger' ? 'border-danger/40 text-danger' : a.tone === 'warning' ? 'border-warning/40 text-fg' : 'border-border text-fg',
               )}
-              {todayPlan?.dayStatus === 'day_closed' && (
-                <span className="inline-flex items-center gap-2 text-[13px] text-muted-foreground">
-                  <Icon name="check" size={14} />
-                  {locale === 'id' ? 'Hari ditutup' : 'Day closed'}
-                </span>
+            >
+              <Icon name={a.icon} size={16} className={a.tone === 'danger' ? 'text-danger' : a.tone === 'warning' ? 'text-warning' : 'text-fg-muted'} />
+              <span className="min-w-0 flex-1">{a.text}</span>
+              <Icon name="chevronRight" size={16} className="text-fg-muted" />
+            </Link>
+          ))}
+        </section>
+      )}
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <HomeCard title={isToday ? t('home_tasks_today') : t('home_tasks_day')} href="/tasks" meta={loadingTasks ? null : t('home_left', { count: dayTasks.length })} className="lg:col-span-2">
+          {tasks.status === 'error' ? (
+            <CardFailed onRetry={() => void tasksStore.reload()} />
+          ) : loadingTasks ? (
+            <Skeleton className="h-24 w-full" />
+          ) : dayTasks.length === 0 ? (
+            <p className="text-sm text-fg-muted">{doneOnDay ? t('home_tasks_all_done', { count: doneOnDay }) : t('home_tasks_none')}</p>
+          ) : (
+            <>
+              <List label={t('home_tasks_today')}>
+                {dayTasks.slice(0, SHOWN).map((task) => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    actions={taskActions}
+                    today={today}
+                    showDate={task.due !== date}
+                    projectName={projects.find((p) => p.id === task.project_id)?.name}
+                    onOpen={() => router.push('/tasks')}
+                  />
+                ))}
+              </List>
+              {dayTasks.length > SHOWN && (
+                <Button href="/tasks" variant="ghost" size="sm" iconRight="arrowRight">{t('home_more', { count: dayTasks.length - SHOWN })}</Button>
+              )}
+            </>
+          )}
+        </HomeCard>
+
+        <HomeCard title={t('mod_habits')} href="/habits" meta={dayHabits.length ? `${habitsDone}/${dayHabits.length}` : null}>
+          {habits.status === 'error' ? (
+            <CardFailed onRetry={() => void habitsStore.reload()} />
+          ) : habits.status !== 'ready' ? (
+            <Skeleton className="h-16 w-full" />
+          ) : dayHabits.length === 0 ? (
+            <p className="text-sm text-fg-muted">{t('home_habits_none')}</p>
+          ) : (
+            <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+              {dayHabits.map((h) => (
+                <li key={h.id} className="min-h-11 py-1">
+                  <Checkbox checked={isDoneOn(index, h.id, date)} onCheckedChange={() => void habitActions.toggle(h, date)} label={h.name} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </HomeCard>
+
+        <HomeCard title={isToday ? t('home_events_today') : t('home_events_day')} href="/tasks/calendar?view=day" meta={agenda.length || null}>
+          {agenda.length === 0 ? (
+            <p className="text-sm text-fg-muted">{t('home_events_none')}</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {agenda.slice(0, SHOWN).map((e) => (
+                <li key={e.id} className="flex items-baseline gap-3 text-sm">
+                  <span className="w-12 shrink-0 tabular-nums text-fg-muted">{e.start ? formatTime(e.start, locale) : t('home_all_day')}</span>
+                  <span className="min-w-0 flex-1 text-fg">{e.title}</span>
+                  {e.google && <Badge>Google</Badge>}
+                </li>
+              ))}
+              {agenda.length > SHOWN && <li className="text-sm text-fg-muted">{t('home_more', { count: agenda.length - SHOWN })}</li>}
+            </ul>
+          )}
+        </HomeCard>
+
+        <HomeCard title={t('mod_journal')} href={`/journal?date=${date}`} meta={activePrinciples.length ? t('home_principles_kept', { kept, total: activePrinciples.length }) : null}>
+          {journals.status === 'error' ? (
+            <CardFailed onRetry={() => void journalsStore.reload()} />
+          ) : journals.status !== 'ready' ? (
+            <Skeleton className="h-12 w-full" />
+          ) : entry && hasWriting(entry) ? (
+            <>
+              {(entry.mood || entry.day_score) && (
+                <p className="text-sm text-fg-muted">
+                  {[entry.mood ? t('home_mood', { n: entry.mood }) : null, entry.day_score ? t('home_day_score', { n: entry.day_score }) : null].filter(Boolean).join(' · ')}
+                </p>
+              )}
+              <p className="line-clamp-3 text-sm text-fg">{journalText(entry) || t('home_journal_checked')}</p>
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-fg-muted">{t('home_journal_empty')}</p>
+              <Button href={`/journal?date=${date}`} size="sm" icon="edit">{t('home_write_journal')}</Button>
+            </div>
+          )}
+        </HomeCard>
+
+        <HomeCard title={t('mod_finance')} href="/finance">
+          {txs.status === 'error' ? (
+            <CardFailed onRetry={() => void transactionsStore.reload()} />
+          ) : txs.status !== 'ready' ? (
+            <Skeleton className="h-12 w-full" />
+          ) : (
+            <div className="space-y-3">
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <dt className="text-fg-muted">{t('home_spent_day')}</dt>
+                  <dd className="text-base font-medium text-fg"><MoneyValue value={dayFlow.expense} /></dd>
+                </div>
+                <div>
+                  <dt className="text-fg-muted">{t('home_income_day')}</dt>
+                  <dd className="text-base font-medium text-fg"><MoneyValue value={dayFlow.income} /></dd>
+                </div>
+              </dl>
+              {monthLimit > 0 && (
+                <ProgressBar
+                  label={t('home_budget_month', { month: month.short })}
+                  value={Math.min(monthSpent, monthLimit)}
+                  max={monthLimit}
+                  detail={t('home_budget_used', { pct: Math.round((monthSpent / monthLimit) * 100) })}
+                  tone={monthSpent > monthLimit ? 'danger' : monthSpent > monthLimit * 0.8 ? 'warning' : 'primary'}
+                />
               )}
             </div>
-            <p className="text-sm text-muted-foreground mt-2 max-w-prose">
-              {locale === 'id'
-                ? `${activeTodaysTasks.length} tugas menunggu, ${habitsDoneCount} dari ${state.habits.length} habit selesai`
-                : `${activeTodaysTasks.length} tasks open, ${habitsDoneCount} of ${state.habits.length} habits done`}
-            </p>
-          </div>
-
-          {/* Action Hub */}
-          <div className="flex items-center gap-2 shrink-0">
-            {(!todayPlan || todayPlan.dayStatus === 'not_started') && (
-              <Button
-                variant="primary"
-                size="sm"
-                icon="sun"
-                onClick={() => setShowMorningModal(true)}
-                className="shadow-card font-semibold"
-              >
-                Mulai Hari Ini
-              </Button>
-            )}
-
-            {todayPlan?.dayStatus === 'in_progress' && (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon="moon"
-                onClick={() => setShowEveningModal(true)}
-                className="shadow-card font-semibold"
-              >
-                Akhiri Hari
-              </Button>
-            )}
-
-            <Button href="/capture" variant="ghost" size="sm" icon="plus" className="text-xs">
-                Capture
-              </Button>
-          </div>
-        </div>
-      </StaggerItem>
-
-      {/* ═══════════════ Smart Alerts Strip ═══════════════ */}
-      <StaggerItem>
-        <SmartAlerts />
-      </StaggerItem>
-
-      {/* ═══════════════ Executive Metric Row — 4 columns ═══════════════ */}
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        animate="visible"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4"
-      >
-        <motion.div variants={fadeInUp}>
-          <MetricCard glow
-            icon="checkSquare"
-            label="Tugas Hari Ini"
-            value={activeTodaysTasks.length}
-            detail={`${doneTodayCount} selesai hari ini`}
-          />
-        </motion.div>
-        <motion.div variants={fadeInUp}>
-          <MetricCard
-            icon="check"
-            label="Habits Selesai"
-            value={`${habitPercent}%`}
-            detail={`${habitsDoneCount} dari ${state.habits.length} selesai`}
-          />
-        </motion.div>
-        <motion.div variants={fadeInUp}>
-          <MetricCard
-            icon="target"
-            label="Kemajuan Goals"
-            value={`${goalAverage}%`}
-            detail={`${state.goals.length} target aktif`}
-          />
-        </motion.div>
-        <motion.div variants={fadeInUp}>
-          <MetricCard
-            icon="zap"
-            label="Konsistensi Jurnal"
-            value={`${journalStreak()} hari`}
-            detail={journalStreak() > 0 ? "Streak aktif" : "Belum terisi"}
-          />
-        </motion.div>
-      </motion.div>
-
-      {/* Annual goal targets for today / this week */}
-      <TodayGoalTargets date={state.selectedDate} />
-
-      {/* ═══════════════ Main Command Grid (Left: Execution 7cols / Right: Context 5cols) ═══════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* ──────── Left Column: Focus & Execution Engine (7 cols) ──────── */}
-        <div className="lg:col-span-7 space-y-6">
-          
-          {/* 1. Today's Tasks & MIT */}
-          <StaggerItem>
-            <Surface className="p-5 md:p-6 space-y-4">
-              {/* Header with Filter Pills */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/80 pb-3">
-                <div>
-                  <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Icon name="checkSquare" size={14} className="text-muted-foreground" />
-                    Tugas & Prioritas Hari Ini
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-                    {activeTodaysTasks.length} tugas menunggu • {doneTodayCount} diselesaikan
-                  </p>
-                </div>
-
-                {/* Filter Pills */}
-                <div role="tablist" className="seg">
-                  <button
-                    onClick={() => setTaskFilter('all')}
-                    role="tab" aria-selected={taskFilter === 'all'} className="seg-item"
-                  >
-                    Semua ({activeTodaysTasks.length})
-                  </button>
-                  <button
-                    onClick={() => setTaskFilter('high')}
-                    role="tab" aria-selected={taskFilter === 'high'} className="seg-item"
-                  >
-                    Tinggi
-                  </button>
-                  <button
-                    onClick={() => setTaskFilter('done')}
-                    role="tab" aria-selected={taskFilter === 'done'} className="seg-item"
-                  >
-                    Selesai ({doneTodayCount})
-                  </button>
-                </div>
-              </div>
-
-              {/* Inline Quick Add Task */}
-              <form onSubmit={handleQuickAddTask} className="relative">
-                <input
-                  type="text"
-                  placeholder="Tambah tugas hari ini lalu tekan Enter"
-                  value={newQuickTask}
-                  onChange={(e) => setNewQuickTask(e.target.value)}
-                  className="glass-input text-xs pr-16 bg-muted/20 hover:bg-muted/30 focus:bg-background transition-colors" aria-label="Tambah tugas hari ini lalu tekan Enter"
-/>
-                <button
-                  type="submit"
-                  disabled={!newQuickTask.trim()}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-30 disabled:pointer-events-none transition-colors"
-                >
-                  Enter ↵
-                </button>
-              </form>
-
-              {/* Task Items List */}
-              <div className="space-y-1.5 min-h-[140px] max-h-72 overflow-y-auto pr-1">
-                {displayedTasks.length > 0 ? (
-                  displayedTasks.map((task, index) => {
-                    const isDone = task.status === 'done';
-                    return (
-                      <motion.div
-                        key={task.id}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.03, duration: 0.2 }}
-                        className={cn(
-                          "group flex items-center justify-between p-2.5 rounded-lg border transition-colors select-none",
-                          isDone
-                            ? "bg-muted/20 border-border/50 text-muted-foreground opacity-75"
-                            : "bg-muted/30 border-border/80 hover:border-border hover:bg-muted/50 text-foreground"
-                        )}
-                      >
-                        <div className="flex items-center gap-3 min-w-0 pr-2">
-                          <button
-                            type="button"
-                            onClick={() => updateTaskStatus(task.id, isDone ? 'todo' : 'done')}
-                            className={cn(
-                              "w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0",
-                              isDone
-                                ? "bg-primary border-primary text-primary-foreground"
-                                : "bg-card border-input hover:border-primary text-transparent hover:text-primary/50"
-                            )}
-                            title={isDone ? "Tandai belum selesai" : "Tandai selesai"}
-                          >
-                            <Icon name="check" size={12} />
-                          </button>
-                          <div className="min-w-0">
-                            <span className={cn(
-                              "text-xs font-medium block truncate",
-                              isDone && "line-through text-muted-foreground"
-                            )}>
-                              {task.title}
-                            </span>
-                            <div className="flex items-center gap-2 mt-0.5">
-                              {task.due && (
-                                <span className="text-xs tabular-nums text-muted-foreground tabular-nums">
-                                  {formatDate(task.due)}
-                                </span>
-                              )}
-                              {task.context && (
-                                <span className="text-xs text-muted-foreground/80 truncate">
-                                  • {task.context}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <Badge 
-                            tone={task.priority === 'High' || task.priority === 'P1' ? 'rose' : task.priority === 'Medium' || task.priority === 'P2' ? 'amber' : 'gray'}
-                            className="text-xs"
-                          >
-                            {task.priority}
-                          </Badge>
-                        </div>
-                      </motion.div>
-                    );
-                  })
-                ) : (
-                  <EmptyState
-                    title={taskFilter === 'done' ? "Belum ada tugas selesai" : "Tidak ada tugas"}
-                    description={taskFilter === 'done' ? "Selesaikan tugas dari daftar hari ini." : "Semua tugas beres atau belum ada yang dijadwalkan."}
-                    compact
-                  />
-                )}
-              </div>
-            </Surface>
-          </StaggerItem>
-
-          {/* 2. Today's Habits Tracker */}
-          <StaggerItem>
-            <Surface className="p-5 md:p-6 space-y-4">
-              <div className="flex justify-between items-center border-b border-border/80 pb-3">
-                <div>
-                  <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Icon name="check" size={14} className="text-muted-foreground" />
-                    Rutinitas & Habit Hari Ini
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-                    {habitsDoneCount} dari {state.habits.length} habit selesai ({habitPercent}%)
-                  </p>
-                </div>
-                <Button href="/habits" size="sm" variant="ghost" icon="arrowRight" className="text-xs">
-                    Semua Habit
-                  </Button>
-              </div>
-
-              {state.habits.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
-                  {state.habits.map((habit, index) => {
-                    const isDone = state.habitLogs.some(
-                      (log) => log.habitId === habit.id && log.date === today
-                    );
-
-                    return (
-                      <motion.div
-                        key={habit.id}
-                        initial={{ opacity: 0, y: 3 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.02, duration: 0.2 }}
-                        onClick={() => toggleHabit(habit.id, today)}
-                        className={cn(
-                          "group flex items-center justify-between p-2.5 rounded-lg border cursor-pointer select-none transition-colors shadow-card",
-                          isDone
-                            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-800 dark:text-emerald-300"
-                            : "bg-muted/30 border-border/80 hover:border-border hover:bg-muted/50 text-foreground"
-                        )}
-                      >
-                        <div className="min-w-0 pr-2">
-                          <span className="text-xs font-medium truncate block leading-tight">{habit.name}</span>
-                          <span className="text-xs text-muted-foreground mt-0.5 block truncate">
-                            {habit.area || 'Personal'}
-                          </span>
-                        </div>
-                        <span
-                          className={cn(
-                            "w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0",
-                            isDone 
-                              ? "bg-primary border-primary text-primary-foreground scale-100" 
-                              : "bg-card border-input text-transparent group-hover:border-primary/50 group-hover:text-primary/40"
-                          )}
-                        >
-                          <Icon name="check" size={11} />
-                        </span>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <EmptyState
-                  title="Belum ada habit"
-                  description="Tambahkan rutinitas harian pertama Anda di halaman Habits."
-                  compact
-                />
-              )}
-            </Surface>
-          </StaggerItem>
-
-          {/* 3. Today's Agenda / Timeline */}
-          <StaggerItem>
-            <Surface className="p-5 md:p-6 space-y-4">
-              <div className="flex justify-between items-center border-b border-border/80 pb-3">
-                <div>
-                  <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Icon name="calendar" size={14} className="text-muted-foreground" />
-                    Agenda & Timeline
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-                    {todayPlans.length} blok aktivitas terjadwal
-                  </p>
-                </div>
-                <Button href="/planning" size="sm" variant="ghost" icon="calendar" className="text-xs">
-                    Buka Timeline
-                  </Button>
-              </div>
-
-              {todayPlans.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {todayPlans.map((plan, index) => {
-                    const isDone = plan.status === 'done';
-                    return (
-                      <motion.div
-                        key={plan.id}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.04, duration: 0.2 }}
-                        onClick={() => togglePlan(plan.id)}
-                        className={cn(
-                          "p-3 rounded-lg border cursor-pointer select-none transition-colors shadow-card",
-                          isDone
-                            ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300 opacity-80"
-                            : "bg-muted/30 border-border/80 hover:border-border hover:bg-muted/50 text-foreground"
-                        )}
-                      >
-                        <div className="flex justify-between items-center gap-2 mb-1">
-                          <span className="text-xs tabular-nums text-muted-foreground font-medium">
-                            {plan.startTime} - {plan.endTime}
-                          </span>
-                          <Badge tone={plan.kind === 'event' ? 'blue' : 'purple'} className="text-xs">
-                            {plan.kind}
-                          </Badge>
-                        </div>
-                        <strong className={cn(
-                          "block text-xs font-medium truncate mt-0.5",
-                          isDone && "line-through text-muted-foreground"
-                        )}>
-                          {plan.title}
-                        </strong>
-                        <p className="text-xs text-muted-foreground truncate mt-0.5">{plan.area || '-'}</p>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <EmptyState
-                  title="Belum ada agenda"
-                  description="Atur blok waktu harian Anda melalui halaman Planning."
-                  compact
-                />
-              )}
-            </Surface>
-          </StaggerItem>
-
-        </div>
-
-        {/* ──────── Right Column: Pulse, Health & Reflection (5 cols) ──────── */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* Water + five daily prayers */}
-          <DailyChecks />
-
-
-          {/* 1. Quick Capture Box */}
-          <StaggerItem>
-            <Surface className="p-5 md:p-6 space-y-4">
-              <div className="flex justify-between items-center border-b border-border/80 pb-3">
-                <div>
-                  <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Icon name="plus" size={14} className="text-muted-foreground" />
-                    Tangkap Cepat (Capture)
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">Simpan ide atau catatan seketika</p>
-                </div>
-                <div role="tablist" className="seg">
-                  <button
-                    type="button"
-                    onClick={() => setCaptureTab('idea')}
-                    role="tab" aria-selected={captureTab === 'idea'} className="seg-item"
-                  >
-                    Ide
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCaptureTab('note')}
-                    role="tab" aria-selected={captureTab === 'note'} className="seg-item"
-                  >
-                    Catatan
-                  </button>
-                </div>
-              </div>
-
-              <form onSubmit={handleQuickCapture} className="space-y-3">
-                <input
-                  type="text"
-                  required
-                  placeholder={captureTab === 'idea' ? "Judul ide atau gagasan..." : "Catatan cepat..."}
-                  value={ideaTitle}
-                  onChange={(e) => setIdeaTitle(e.target.value)}
-                  className="glass-input text-xs"
-                />
-
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={ideaArea || 'Karir'}
-                    onChange={(e) => setIdeaArea(e.target.value)}
-                    className="glass-select text-xs"
-                  >
-                    <option value="Karir">Karir</option>
-                    <option value="Keuangan">Keuangan</option>
-                    <option value="Kesehatan">Kesehatan</option>
-                    <option value="Pembelajaran">Pembelajaran</option>
-                    <option value="Personal">Personal</option>
-                  </select>
-                  <select
-                    value={ideaPriority}
-                    onChange={(e) => setIdeaPriority(e.target.value as Priority)}
-                    className="glass-select text-xs"
-                  >
-                    {PRIORITY_OPTIONS.slice(0, 3).map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <textarea
-                  placeholder="Detail tambahan atau konteks singkat"
-                  value={ideaNotes}
-                  onChange={(e) => setIdeaNotes(e.target.value)}
-                  className="glass-input text-xs resize-none h-18" aria-label="Detail tambahan atau konteks singkat"
-/>
-
-                <Button type="submit" variant="primary" icon="plus" size="sm" className="w-full font-semibold">
-                  Simpan ke Inbox
-                </Button>
-              </form>
-            </Surface>
-          </StaggerItem>
-
-          {/* 2. Health & Vitals */}
-          <StaggerItem>
-            <Surface className="p-5 md:p-6 space-y-4">
-              <div className="flex justify-between items-center border-b border-border/80 pb-3">
-                <div>
-                  <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Icon name="activity" size={14} className="text-muted-foreground" />
-                    Kesehatan & Nutrisi
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">Ringkasan asupan dan latihan fisik</p>
-                </div>
-                <Button href="/health" size="sm" variant="ghost" icon="arrowRight" className="text-xs">
-                    Health Hub
-                  </Button>
-              </div>
-
-              <div className="space-y-3">
-                <ProgressBar
-                  value={dailyCalories}
-                  max={Number(state.healthProfile.mealGoalCalories || 2000)}
-                  label="Target Kalori"
-                  detail={`${dailyCalories} / ${state.healthProfile.mealGoalCalories || 2000} kcal`}
-                />
-
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="bg-muted/40 border border-border/80 rounded-lg p-2.5 flex flex-col items-center">
-                    <span className="text-xs text-muted-foreground font-semibold ">Protein</span>
-                    <strong className="text-sm font-semibold text-foreground mt-0.5 tabular-nums">{dailyProtein}g</strong>
-                  </div>
-                  <div className="bg-muted/40 border border-border/80 rounded-lg p-2.5 flex flex-col items-center">
-                    <span className="text-xs text-muted-foreground font-semibold ">Workout</span>
-                    <strong className="text-sm font-semibold text-foreground mt-0.5 tabular-nums">{dailyWorkoutMins}m</strong>
-                  </div>
-                </div>
-              </div>
-            </Surface>
-          </StaggerItem>
-
-          {/* 3. Daily Compass (Rotating Principle) */}
-          <StaggerItem>
-            <Surface className="p-5 md:p-6 space-y-3">
-              <div className="flex justify-between items-center border-b border-border/80 pb-2.5">
-                <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <Icon name="compass" size={14} className="text-muted-foreground" />
-                  Kompas Hidup
-                </h3>
-                <Button href="/rules" size="sm" variant="ghost" icon="arrowRight" className="text-xs">
-                    Rules
-                  </Button>
-              </div>
-
-              {state.selfRules.length > 0 ? (
-                (() => {
-                  const dayOfYear = Math.floor(
-                    (new Date(today).getTime() - new Date(today.substring(0, 4) + '-01-01').getTime()) / 86400000
-                  );
-                  const rule = state.selfRules[dayOfYear % state.selfRules.length];
-                  return (
-                    <div className="p-3 rounded-lg border border-border/80 bg-muted/20 space-y-1">
-                      <p className="text-xs text-foreground font-medium leading-relaxed">
-                        &ldquo;{rule.rule_text}&rdquo;
-                      </p>
-                      <span className="text-xs text-muted-foreground block tabular-nums">
-                        Rotasi Prinsip #{rule.id?.slice(0, 4) || '1'}
-                      </span>
-                    </div>
-                  );
-                })()
-              ) : (
-                <EmptyState
-                  title="Belum ada rule"
-                  description="Tetapkan prinsip hidup Anda di halaman Rules."
-                  compact
-                />
-              )}
-            </Surface>
-          </StaggerItem>
-
-          {/* 4. Journal Quick Look */}
-          <StaggerItem>
-            <Surface className="p-5 md:p-6 space-y-3">
-              <div className="flex justify-between items-center border-b border-border/80 pb-2.5">
-                <div>
-                  <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Icon name="journal" size={14} className="text-muted-foreground" />
-                    Jurnal & Refleksi
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {selectedJournal ? `Mood ${selectedJournal.mood}/5 • Energi ${selectedJournal.energy}/5` : 'Belum diisi hari ini'}
-                  </p>
-                </div>
-                <Button href="/journal" size="sm" variant="ghost" icon="edit" className="text-xs">
-                    {selectedJournal ? 'Buka' : 'Tulis'}
-                  </Button>
-              </div>
-
-              {selectedJournal ? (
-                <div className="space-y-2">
-                  {selectedJournal.gratitude_1 && (
-                    <div className="p-2.5 rounded-lg bg-muted/20 border border-border/60">
-                      <span className="text-xs font-semibold text-primary block">Gratitude</span>
-                      <p className="text-xs text-foreground mt-0.5 leading-relaxed truncate">{selectedJournal.gratitude_1}</p>
-                    </div>
-                  )}
-                  {selectedJournal.win && (
-                    <div className="p-2.5 rounded-lg bg-muted/20 border border-border/60">
-                      <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block">Daily Win</span>
-                      <p className="text-xs text-foreground mt-0.5 leading-relaxed truncate"><Linkify text={selectedJournal.win} /></p>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <EmptyState
-                  title="Jurnal belum diisi"
-                  description="Catat rasa syukur dan refleksi harian Anda."
-                  compact
-                />
-              )}
-            </Surface>
-          </StaggerItem>
-
-        </div>
-
-      </div>
-
-      {/* ═══════════════ Dialogs: Morning Check-in & Evening Review ═══════════════ */}
-      <Dialog open={showMorningModal} onOpenChange={setShowMorningModal}>
-        <DialogContent className="max-w-md p-0 overflow-hidden border-border bg-card">
-          <MorningCheckIn
-            today={today}
-            onStartDay={(plan) => {
-              saveDailyPlan(plan as any);
-              setShowMorningModal(false);
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={showEveningModal} onOpenChange={setShowEveningModal}>
-        <DialogContent className="max-w-md p-0 overflow-hidden border-border bg-card">
-          {todayPlan && (
-            <EveningReview
-              todayPlan={todayPlan}
-              onCloseDay={(plan) => {
-                updateDailyPlan(today, plan);
-                setShowEveningModal(false);
-              }}
-            />
           )}
-        </DialogContent>
-      </Dialog>
-    </StaggerGroup>
+        </HomeCard>
+
+        <HomeCard title={t('mod_health')} href="/health">
+          {meals.status === 'error' ? (
+            <CardFailed onRetry={() => void mealsStore.reload()} />
+          ) : meals.status !== 'ready' ? (
+            <Skeleton className="h-12 w-full" />
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm text-fg">
+                  <span className="text-base font-medium tabular-nums">{n(eaten.calories)}</span>
+                  <span className="text-fg-muted"> {nutrition ? `/ ${n(nutrition.calories)} ${t('hl_kcal')}` : t('hl_kcal')}</span>
+                </p>
+                {nutrition && <ProgressBar label={t('hl_calories')} hideLabel value={Math.min(eaten.calories, nutrition.calories)} max={nutrition.calories} tone={eaten.calories > nutrition.calories ? 'warning' : 'primary'} className="mt-1.5" />}
+              </div>
+              <div className="flex items-center gap-2">
+                <Icon name="droplet" size={16} className="text-primary-text" />
+                <span className="flex-1 text-sm tabular-nums text-fg">{t('jr_water_count', { count: water, goal: WATER_GOAL })}</span>
+                <IconButton icon="minus" label={t('jr_water_less')} size="sm" disabled={water === 0} onClick={() => addWater(-1)} />
+                <IconButton icon="plus" label={t('jr_water_more')} size="sm" variant="secondary" onClick={() => addWater(1)} />
+              </div>
+            </div>
+          )}
+        </HomeCard>
+
+        <HomeCard title={t('home_goal_targets')} href="/goals" meta={dueTargets.length ? `${dueTargets.filter((x) => x.done).length}/${dueTargets.length}` : null}>
+          {dueTargets.length === 0 ? (
+            <p className="text-sm text-fg-muted">{t('home_targets_none')}</p>
+          ) : (
+            <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+              {dueTargets.map((x) => (
+                <li key={x.id} className="min-h-11 py-1">
+                  <Checkbox
+                    checked={Boolean(x.done)}
+                    onCheckedChange={(on) => void toggleTarget(x, on).catch(() => toast.error(t('ui_save_failed')))}
+                    label={x.title}
+                    description={`${goalOf(x)?.title ?? ''} · ${x.period_type === 'day' ? t('home_target_day') : t('home_target_week')}`}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </HomeCard>
+      </div>
+    </div>
   );
 }

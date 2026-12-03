@@ -1,133 +1,189 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
+import { useEffect, useMemo, useState } from 'react';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Field } from '@/components/ui/Field';
+import { Textarea } from '@/components/ui/Input';
+import { NumberInput } from '@/components/ui/NumberInput';
+import { PeriodNavigator } from '@/components/ui/PeriodNavigator';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { SkeletonList } from '@/components/ui/Skeleton';
+import { useToast } from '@/components/ui/Toast';
+import { ReviewsNav } from '@/components/reviews/ReviewsNav';
+import { ReviewStats } from '@/components/reviews/ReviewStats';
 import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
-import { DashboardCard } from '@/components/ui/DashboardCard';
-import { QuickNavGrid } from '@/components/ui/QuickNavGrid';
-import { SubpageLinks } from '@/components/ui/SubpageLinks';
-import { Icon } from '@/components/ui/Icon';
-import { MiniChart } from '@/components/ui/MiniChart';
-import { AiReviewer } from '@/components/ui/AiReviewer';
-import { lastSevenDays, dayName, inLastDays, avg } from '@/lib/utils';
-import { useRouter } from 'next/navigation';
-import { DateStamp } from '@/components/ui/DateStamp';
+import { useDraft, readDraft } from '@/lib/hooks/useDraft';
+import { usePersistentState } from '@/lib/hooks/usePersistentState';
+import { isValidISODate, todayISO } from '@/lib/date';
+import { getPeriod, shiftPeriod, type PeriodType } from '@/lib/period';
+import { useTable } from '@/lib/data/store';
+import type { Json } from '@/lib/supabase/types';
+import {
+  reviewsStore, reviewOf, answersOf, archiveOf, saveReview, ANSWER_KEYS, ANSWER_LABEL, OLD_ANSWER_LABEL, REVIEW_TYPES,
+  type Answers, type ReviewType,
+} from '@/lib/data/tables/reviews';
 
-export default function ReviewsDashboardPage() {
- const { state } = useLifeOS();
- const { t, locale } = useI18n();
+interface Form {
+  score: number | null;
+  answers: Answers;
+}
 
- const totalReviews = state.reviews.length;
- 
- const avgScore = totalReviews > 0 
- ? Math.round(avg(state.reviews.map(r => r.score)) * 10) / 10 
- : 0;
+const same = (a: Form, b: Form) => JSON.stringify(a) === JSON.stringify(b);
+const NEXT_LABEL = { week: 'rv_next_week', month: 'rv_next_month', quarter: 'rv_next_quarter', year: 'rv_next_year' } as const;
 
- const thisMonthReviews = state.reviews.filter(r => 
- inLastDays(r.date, 30, state.selectedDate)
- ).length;
+export default function ReviewPeriodPage() {
+  const { t, locale } = useI18n();
+  const toast = useToast();
+  const today = todayISO();
+  const reviews = useTable(reviewsStore);
+  const [type, setType] = usePersistentState<ReviewType>('reviews:period', 'week', REVIEW_TYPES);
+  const [anchor, setAnchor] = useState(today);
+  const range = getPeriod(type, anchor, locale);
+  const key = `${type}:${range.start}`;
+  const review = reviewOf(reviews.items, type, range.start);
+  const saved = useMemo<Form>(() => ({ score: review?.score ?? null, answers: answersOf(review) }), [review]);
+  const [form, setForm] = useState<Form>(saved);
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
+  const [saving, setSaving] = useState(false);
 
- const reviewChartPoints = lastSevenDays(state.selectedDate).map((day) => {
- const reviewsOnDay = state.reviews.filter((r) => r.date === day);
- const dayAvg = reviewsOnDay.length > 0 
- ? avg(reviewsOnDay.map(r => r.score)) 
- : 0;
- 
- return {
- label: dayName(day, locale === 'id' ? 'id-ID' : 'en-US'),
- value: dayAvg,
- };
- });
+  // Links from the history carry ?type=&date=.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const ty = q.get('type') as ReviewType | null;
+    const d = q.get('date');
+    if (ty && (REVIEW_TYPES as readonly string[]).includes(ty)) setType(ty);
+    if (d && isValidISODate(d)) setAnchor(d);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
- return (
- <div className="space-y-6 max-w-5xl mx-auto">
- {/* Header */}
- <div className="page-header">
- <div>
- <DateStamp />
- <h1 className="page-title">
- {t('reviews_title')}
- </h1>
- <p className="page-subtitle">
- Tinjau ulang performa kehidupan Anda dan kelola evaluasi berkala.
- </p>
- </div>
- </div>
+  useEffect(() => {
+    if (reviews.status !== 'ready' || filledFor === key) return;
+    const draft = readDraft<Form>(`review:${key}`);
+    const merged = draft ? { score: draft.score ?? saved.score, answers: { ...saved.answers, ...draft.answers } } : saved;
+    const useIt = draft && !same(merged, saved);
+    setForm(useIt ? merged : saved);
+    setRestored(Boolean(useIt));
+    setFilledFor(key);
+  }, [reviews.status, key, filledFor, saved]);
 
- <SubpageLinks
- stacked
- columns={4}
- label="Menu review"
- links={[
- { href: '/reviews/write', icon: 'edit', title: 'Tulis Evaluasi', detail: 'Harian, mingguan, tahunan' },
- { href: '/reviews/period', icon: 'calendar', title: 'Bulanan & Kuartalan', detail: 'Hentikan · Lanjutkan · Mulai' },
- { href: '/reviews/lessons', icon: 'lightbulb', title: 'Pelajaran & Debrief', detail: 'Bedah satu peristiwa' },
- { href: '/reviews/history', icon: 'clock', title: 'Riwayat Evaluasi', detail: `${state.reviews.length} tersimpan` },
- ]}
- />
+  const dirty = filledFor === key && !same(form, saved);
+  const clearDraft = useDraft(filledFor === key ? `review:${key}` : null, form, dirty);
+  const setAnswer = (k: string, v: string) => setForm((f) => ({ ...f, answers: { ...f.answers, [k]: v } }));
 
- <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
- <DashboardCard
- icon="review"
- 
- 
- label="Total Evaluasi"
- value={totalReviews}
- detail="Selama Anda menggunakan aplikasi"
- />
- 
- <DashboardCard
- icon="star"
- 
- 
- label="Rata-rata Skor"
- value={`${avgScore}/10`}
- detail="Dari semua evaluasi tersimpan"
- >
- <div className="h-12 mt-2">
- <MiniChart points={reviewChartPoints} colorClass=" " />
- </div>
- </DashboardCard>
+  const move = (nt: PeriodType, a: string) => {
+    setType(nt as ReviewType);
+    setAnchor(a);
+    window.history.replaceState(null, '', '/reviews');
+  };
 
- <DashboardCard
- icon="calendar"
- 
- 
- label="Evaluasi 30 Hari"
- value={thisMonthReviews}
- detail="Evaluasi dalam sebulan terakhir"
- />
- </div>
+  const discard = () => {
+    clearDraft();
+    setForm(saved);
+    setRestored(false);
+  };
 
- {/* AI Reviewer Section */}
- <AiReviewer />
- 
- {/* Quick Recent Overview */}
- <Surface className="p-6">
- <div className="border-b border-border pb-3 mb-4">
- <h3 className="text-sm font-medium text-foreground ">
- Evaluasi Terbaru
- </h3>
- </div>
- <div className="space-y-3">
- {state.reviews.length > 0 ? (
- state.reviews.slice(0, 3).sort((a,b) => b.date.localeCompare(a.date)).map(review => (
- <div key={review.id} className="p-3 bg-muted/20 border border-border rounded-lg flex justify-between items-center">
- <div>
- <strong className="text-xs text-foreground block">{review.date}</strong>
- <span className="text-xs text-muted-foreground font-medium">{review.period}</span>
- </div>
- <div className="text-xs font-semibold text-amber-500 bg-amber-500/10 px-2 py-1 rounded">
- {review.score}/10
- </div>
- </div>
- ))
- ) : (
- <p className="text-xs text-muted-foreground">Belum ada evaluasi tersimpan.</p>
- )}
- </div>
- </Surface>
- </div>
- );
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    // Every answer kept, also those of questions no longer asked.
+    const answers: Record<string, string> = {};
+    for (const [k, v] of Object.entries(form.answers)) if (v.trim()) answers[k] = v.trim();
+    try {
+      await saveReview(type, anchor, { score: form.score, answers: answers as Json });
+      clearDraft();
+      setRestored(false);
+      setFilledFor(null);
+      toast.success(t('rv_saved'));
+    } catch {
+      toast.error(t('ui_save_failed'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const previous = reviewOf(reviews.items, type, getPeriod(type, shiftPeriod(type, anchor, -1)).start);
+  const lastFocus = previous ? answersOf(previous).focus : undefined;
+  const oldKeys = Object.keys(saved.answers).filter((k) => !(ANSWER_KEYS as readonly string[]).includes(k));
+  const archive = review ? archiveOf(review) : null;
+  const future = range.start > today;
+
+  return (
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <PageHeader title={t('mod_reviews')} />
+      <ReviewsNav />
+      <PeriodNavigator types={[...REVIEW_TYPES]} type={type} anchor={anchor} onChange={move} />
+
+      {reviews.status === 'error' ? (
+        <ErrorState description={reviews.error?.message} onRetry={() => void reviewsStore.reload()} />
+      ) : reviews.status !== 'ready' || filledFor !== key ? (
+        <SkeletonList rows={5} label={t('ui_loading')} />
+      ) : (
+        <>
+          {future ? (
+            <p className="rounded-md bg-surface-2 px-3 py-2 text-sm text-fg-muted">{t('rv_future')}</p>
+          ) : (
+            <ReviewStats range={range} today={today} />
+          )}
+
+          <form onSubmit={submit} className="space-y-5" aria-label={t('rv_form_label', { period: range.label })}>
+            {restored && (
+              <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-fg">
+                <span className="flex-1">{t('ui_draft_restored')}</span>
+                <Button type="button" size="sm" variant="ghost" onClick={discard}>{t('ui_discard_draft')}</Button>
+              </div>
+            )}
+            {lastFocus && (
+              <p className="whitespace-pre-wrap rounded-md bg-primary-soft px-3 py-2 text-sm text-primary-text">
+                {t('rv_last_focus', { text: lastFocus })}
+              </p>
+            )}
+
+            <Card as="section" className="space-y-4">
+              <Field label={t('rv_score')} hint={t('rv_score_hint')}>
+                <NumberInput value={form.score} onValueChange={(v) => setForm((f) => ({ ...f, score: v }))} min={1} max={10} unit="/10" className="w-32" />
+              </Field>
+              {ANSWER_KEYS.map((k) => (
+                <Field key={k} label={k === 'focus' ? t(NEXT_LABEL[type]) : t(ANSWER_LABEL[k])} hint={k === 'stop' || k === 'continue' || k === 'start' ? t(`rv_hint_${k}`) : undefined}>
+                  <Textarea value={form.answers[k] ?? ''} onChange={(e) => setAnswer(k, e.target.value)} rows={k === 'notes' || k === 'wins' ? 3 : 2} />
+                </Field>
+              ))}
+            </Card>
+
+            {oldKeys.length > 0 && (
+              <Card as="section" className="space-y-4" aria-labelledby="rv-old">
+                <div>
+                  <h2 id="rv-old" className="text-base font-semibold text-fg">{t('rv_old_answers')}</h2>
+                  <p className="text-sm text-fg-muted">{t('rv_old_answers_hint')}</p>
+                </div>
+                {oldKeys.map((k) => (
+                  <Field key={k} label={OLD_ANSWER_LABEL[k] ? t(OLD_ANSWER_LABEL[k]) : k}>
+                    <Textarea value={form.answers[k] ?? ''} onChange={(e) => setAnswer(k, e.target.value)} rows={2} />
+                  </Field>
+                ))}
+              </Card>
+            )}
+
+            {archive?.ai && (
+              <details className="rounded-md border border-border bg-surface">
+                <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium text-fg-muted">{t('rv_ai_archive')}</summary>
+                <p className="whitespace-pre-wrap break-words border-t border-border px-4 py-3 text-sm text-fg">{archive.ai}</p>
+              </details>
+            )}
+
+            <div className="sticky bottom-20 z-10 flex items-center justify-end gap-3 rounded-lg border border-border bg-surface/95 p-3 pr-20 shadow-md lg:bottom-4 lg:pr-3">
+              <span className="mr-auto text-sm text-fg-muted" aria-live="polite">
+                {dirty ? t('jr_unsaved') : review ? t('jr_saved_state') : ''}
+              </span>
+              <Button type="submit" variant="primary" loading={saving} disabled={!dirty}>
+                {t('ui_save')}
+              </Button>
+            </div>
+          </form>
+        </>
+      )}
+    </div>
+  );
 }

@@ -1,0 +1,2210 @@
+{
+ "/ @mobile/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 15,
+  "smallText": 0,
+  "h1": [
+   "Selamat siang"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks @mobile/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 8,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/calendar @mobile/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/projects @mobile/light": {
+  "overflowX": 0,
+  "targets": 17,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/projects/p1 @mobile/light": {
+  "overflowX": 0,
+  "targets": 19,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Renovasi rumah"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/inbox @mobile/light": {
+  "overflowX": 0,
+  "targets": 18,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits @mobile/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits/calendar @mobile/light": {
+  "overflowX": 0,
+  "targets": 64,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits/stats @mobile/light": {
+  "overflowX": 0,
+  "targets": 16,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal @mobile/light": {
+  "overflowX": 0,
+  "targets": 49,
+  "smallTargets": 6,
+  "smallText": 0,
+  "h1": [
+   "Jurnal"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal/archive @mobile/light": {
+  "overflowX": 0,
+  "targets": 14,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Jurnal"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals @mobile/light": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 8,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/g1 @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Lari 10 km tanpa berhenti"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/library @mobile/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/compass @mobile/light": {
+  "overflowX": 0,
+  "targets": 16,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/review @mobile/light": {
+  "overflowX": 0,
+  "targets": 11,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews @mobile/light": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/lessons @mobile/light": {
+  "overflowX": 0,
+  "targets": 14,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/history @mobile/light": {
+  "overflowX": 0,
+  "targets": 18,
+  "smallTargets": 6,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance @mobile/light": {
+  "overflowX": 0,
+  "targets": 31,
+  "smallTargets": 8,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @mobile/light": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 8,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/accounts @mobile/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/budget @mobile/light": {
+  "overflowX": 0,
+  "targets": 19,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/savings @mobile/light": {
+  "overflowX": 0,
+  "targets": 18,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health @mobile/light": {
+  "overflowX": 0,
+  "targets": 22,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/nutrition @mobile/light": {
+  "overflowX": 0,
+  "targets": 19,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/workout @mobile/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/body @mobile/light": {
+  "overflowX": 0,
+  "targets": 22,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning @mobile/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/paths @mobile/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/paths/sub1 @mobile/light": {
+  "overflowX": 0,
+  "targets": 17,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Dasar analisis data"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/sessions @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/reading @mobile/light": {
+  "overflowX": 0,
+  "targets": 16,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/dictionary @mobile/light": {
+  "overflowX": 0,
+  "targets": 21,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/roadmap @mobile/light": {
+  "overflowX": 0,
+  "targets": 16,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/notes @mobile/light": {
+  "overflowX": 0,
+  "targets": 18,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self @mobile/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/assessments @mobile/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/assessments/new @mobile/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 11,
+  "smallText": 0,
+  "h1": [
+   "Penilaian baru"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/feedback @mobile/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/principles @mobile/light": {
+  "overflowX": 0,
+  "targets": 21,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/decisions @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/settings @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Pengaturan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/f/demotoken0123456789abcdef0123456789ab @mobile/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallText": 0,
+  "h1": [
+   "Masukan untuk proyek renovasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/ @tablet/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Selamat siang"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks @tablet/light": {
+  "overflowX": 0,
+  "targets": 36,
+  "smallTargets": 10,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/calendar @tablet/light": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/projects @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 6,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/projects/p1 @tablet/light": {
+  "overflowX": 0,
+  "targets": 27,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Renovasi rumah"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/inbox @tablet/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 6,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits @tablet/light": {
+  "overflowX": 0,
+  "targets": 52,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits/calendar @tablet/light": {
+  "overflowX": 0,
+  "targets": 93,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits/stats @tablet/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal @tablet/light": {
+  "overflowX": 0,
+  "targets": 57,
+  "smallTargets": 8,
+  "smallText": 0,
+  "h1": [
+   "Jurnal"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal/archive @tablet/light": {
+  "overflowX": 0,
+  "targets": 22,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Jurnal"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals @tablet/light": {
+  "overflowX": 0,
+  "targets": 40,
+  "smallTargets": 10,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/g1 @tablet/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 9,
+  "smallText": 0,
+  "h1": [
+   "Lari 10 km tanpa berhenti"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/library @tablet/light": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/compass @tablet/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/review @tablet/light": {
+  "overflowX": 0,
+  "targets": 19,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews @tablet/light": {
+  "overflowX": 0,
+  "targets": 42,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/lessons @tablet/light": {
+  "overflowX": 0,
+  "targets": 22,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/history @tablet/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 8,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance @tablet/light": {
+  "overflowX": 0,
+  "targets": 39,
+  "smallTargets": 10,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @tablet/light": {
+  "overflowX": 0,
+  "targets": 40,
+  "smallTargets": 10,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/accounts @tablet/light": {
+  "overflowX": 0,
+  "targets": 31,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/budget @tablet/light": {
+  "overflowX": 0,
+  "targets": 27,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/savings @tablet/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @tablet/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health @tablet/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/nutrition @tablet/light": {
+  "overflowX": 0,
+  "targets": 27,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/workout @tablet/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/body @tablet/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning @tablet/light": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/paths @tablet/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/paths/sub1 @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 5,
+  "smallText": 0,
+  "h1": [
+   "Dasar analisis data"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/sessions @tablet/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/reading @tablet/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/dictionary @tablet/light": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work @tablet/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 6,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/roadmap @tablet/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/notes @tablet/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self @tablet/light": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/assessments @tablet/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/assessments/new @tablet/light": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 13,
+  "smallText": 0,
+  "h1": [
+   "Penilaian baru"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/feedback @tablet/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/principles @tablet/light": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/decisions @tablet/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 7,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/settings @tablet/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 9,
+  "smallText": 0,
+  "h1": [
+   "Pengaturan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/f/demotoken0123456789abcdef0123456789ab @tablet/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallText": 0,
+  "h1": [
+   "Masukan untuk proyek renovasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/ @desktop/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 36,
+  "smallText": 0,
+  "h1": [
+   "Selamat siang"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks @desktop/light": {
+  "overflowX": 0,
+  "targets": 36,
+  "smallTargets": 26,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/calendar @desktop/light": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/projects @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 19,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/projects/p1 @desktop/light": {
+  "overflowX": 0,
+  "targets": 27,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Renovasi rumah"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/inbox @desktop/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits @desktop/light": {
+  "overflowX": 0,
+  "targets": 52,
+  "smallTargets": 46,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits/calendar @desktop/light": {
+  "overflowX": 0,
+  "targets": 93,
+  "smallTargets": 45,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits/stats @desktop/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal @desktop/light": {
+  "overflowX": 0,
+  "targets": 57,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Jurnal"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal/archive @desktop/light": {
+  "overflowX": 0,
+  "targets": 22,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Jurnal"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals @desktop/light": {
+  "overflowX": 0,
+  "targets": 40,
+  "smallTargets": 35,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/g1 @desktop/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Lari 10 km tanpa berhenti"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/library @desktop/light": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/compass @desktop/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 16,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/review @desktop/light": {
+  "overflowX": 0,
+  "targets": 19,
+  "smallTargets": 16,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews @desktop/light": {
+  "overflowX": 0,
+  "targets": 42,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/lessons @desktop/light": {
+  "overflowX": 0,
+  "targets": 22,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/history @desktop/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/light": {
+  "overflowX": 0,
+  "targets": 39,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @desktop/light": {
+  "overflowX": 0,
+  "targets": 40,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/accounts @desktop/light": {
+  "overflowX": 0,
+  "targets": 31,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/budget @desktop/light": {
+  "overflowX": 0,
+  "targets": 27,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/savings @desktop/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @desktop/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health @desktop/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 26,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/nutrition @desktop/light": {
+  "overflowX": 0,
+  "targets": 27,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/workout @desktop/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/body @desktop/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning @desktop/light": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/paths @desktop/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/paths/sub1 @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Dasar analisis data"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/sessions @desktop/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/reading @desktop/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/dictionary @desktop/light": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work @desktop/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/roadmap @desktop/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/notes @desktop/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self @desktop/light": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/assessments @desktop/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/assessments/new @desktop/light": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Penilaian baru"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/feedback @desktop/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/principles @desktop/light": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/decisions @desktop/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/settings @desktop/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 26,
+  "smallText": 0,
+  "h1": [
+   "Pengaturan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/f/demotoken0123456789abcdef0123456789ab @desktop/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallText": 0,
+  "h1": [
+   "Masukan untuk proyek renovasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/ @desktop/dark": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 36,
+  "smallText": 0,
+  "h1": [
+   "Selamat siang"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks @desktop/dark": {
+  "overflowX": 0,
+  "targets": 36,
+  "smallTargets": 26,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/calendar @desktop/dark": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/projects @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 19,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/projects/p1 @desktop/dark": {
+  "overflowX": 0,
+  "targets": 27,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Renovasi rumah"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/tasks/inbox @desktop/dark": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits @desktop/dark": {
+  "overflowX": 0,
+  "targets": 52,
+  "smallTargets": 46,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits/calendar @desktop/dark": {
+  "overflowX": 0,
+  "targets": 93,
+  "smallTargets": 45,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits/stats @desktop/dark": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Habit"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal @desktop/dark": {
+  "overflowX": 0,
+  "targets": 57,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Jurnal"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal/archive @desktop/dark": {
+  "overflowX": 0,
+  "targets": 22,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Jurnal"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals @desktop/dark": {
+  "overflowX": 0,
+  "targets": 40,
+  "smallTargets": 35,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/g1 @desktop/dark": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Lari 10 km tanpa berhenti"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/library @desktop/dark": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/compass @desktop/dark": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 16,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/review @desktop/dark": {
+  "overflowX": 0,
+  "targets": 19,
+  "smallTargets": 16,
+  "smallText": 0,
+  "h1": [
+   "Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews @desktop/dark": {
+  "overflowX": 0,
+  "targets": 42,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/lessons @desktop/dark": {
+  "overflowX": 0,
+  "targets": 22,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/history @desktop/dark": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/dark": {
+  "overflowX": 0,
+  "targets": 39,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @desktop/dark": {
+  "overflowX": 0,
+  "targets": 40,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/accounts @desktop/dark": {
+  "overflowX": 0,
+  "targets": 31,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/budget @desktop/dark": {
+  "overflowX": 0,
+  "targets": 27,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/savings @desktop/dark": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @desktop/dark": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health @desktop/dark": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 26,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/nutrition @desktop/dark": {
+  "overflowX": 0,
+  "targets": 27,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/workout @desktop/dark": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/body @desktop/dark": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning @desktop/dark": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/paths @desktop/dark": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/paths/sub1 @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Dasar analisis data"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/sessions @desktop/dark": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/reading @desktop/dark": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/dictionary @desktop/dark": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work @desktop/dark": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/roadmap @desktop/dark": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/notes @desktop/dark": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self @desktop/dark": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/assessments @desktop/dark": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/assessments/new @desktop/dark": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Penilaian baru"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/feedback @desktop/dark": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 17,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/principles @desktop/dark": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 20,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/self/decisions @desktop/dark": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 21,
+  "smallText": 0,
+  "h1": [
+   "Diri"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/settings @desktop/dark": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 26,
+  "smallText": 0,
+  "h1": [
+   "Pengaturan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/f/demotoken0123456789abcdef0123456789ab @desktop/dark": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 0,
+  "smallText": 0,
+  "h1": [
+   "Masukan untuk proyek renovasi"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ }
+}

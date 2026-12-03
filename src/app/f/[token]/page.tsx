@@ -1,292 +1,167 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+// The public feedback form: opened from a shared link, without an account
+// and without the app frame.
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { supabase } from '@/lib/supabase/client';
-import { SELF_AWARENESS_DOMAINS } from '@/lib/constants';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { Surface } from '@/components/ui/Surface';
+import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { Input, Textarea } from '@/components/ui/Input';
+import { Rating } from '@/components/ui/Rating';
 import { Icon } from '@/components/ui/Icon';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useT } from '@/lib/i18n/context';
+import type { TranslationKey } from '@/lib/i18n/id';
+import {
+  getPublicRequest, submitPublicFeedback, domainLabel, RATING_LEVELS, type PublicRequest, type PublicError,
+} from '@/lib/data/tables/self';
 
-type FeedbackRequest = {
- id: string;
- title: string;
- token: string;
- privacy_mode: 'anonymous' | 'required';
- status: 'open' | 'closed';
- domains: string[];
+const ERROR_TEXT: Record<PublicError, TranslationKey> = {
+  invalid_token: 'fb_err_invalid',
+  request_closed: 'fb_err_closed',
+  name_required: 'fb_err_name',
+  name_too_long: 'fb_err_name_long',
+  invalid_payload: 'fb_err_payload',
+  failed: 'fb_err_failed',
 };
 
+type Answer = { rating: number | null; strength: string; growth: string };
+
 export default function PublicFeedbackPage() {
- const { token } = useParams() as { token: string };
- const { submitPublicFeedback } = useLifeOS();
- 
- const [loading, setLoading] = useState(true);
- const [error, setError] = useState('');
- const [request, setRequest] = useState<FeedbackRequest | null>(null);
- 
- const [step, setStep] = useState<'intro' | 'form' | 'success'>('intro');
- const [respondentName, setRespondentName] = useState('');
- 
- const [domainResponses, setDomainResponses] = useState<Record<string, { rating: number; strength: string; growth: string }>>({});
+  const t = useT();
+  const { token } = useParams() as { token: string };
+  const [request, setRequest] = useState<PublicRequest | null>(null);
+  const [loadError, setLoadError] = useState<PublicError | null>(null);
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const [name, setName] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
 
- useEffect(() => {
- async function fetchRequest() {
- try {
- const { data: rows, error } = await (supabase.rpc as any)('get_public_feedback_request', { p_token: token });
- const rawData = Array.isArray(rows) ? rows[0] : rows;
+  useEffect(() => {
+    let alive = true;
+    getPublicRequest(token)
+      .then((r) => {
+        if (!alive) return;
+        if (typeof r === 'string') setLoadError(r);
+        else {
+          setRequest(r);
+          setAnswers(Object.fromEntries(r.domains.map((d) => [d, { rating: null, strength: '', growth: '' }])));
+        }
+      })
+      .catch(() => alive && setLoadError('failed'));
+    return () => {
+      alive = false;
+    };
+  }, [token]);
 
- if (error || !rawData) throw new Error('Tautan tidak valid atau tidak ditemukan.');
+  const patch = (key: string, p: Partial<Answer>) => {
+    setAnswers((a) => ({ ...a, [key]: { ...a[key], ...p } }));
+    setErrors((e) => ({ ...e, [key]: '' }));
+  };
 
- const data = { ...rawData, token } as FeedbackRequest;
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!request) return;
+    const next: Record<string, string> = {};
+    if (request.privacy_mode === 'required' && !name.trim()) next.name = t('ui_required');
+    for (const d of request.domains) {
+      const a = answers[d];
+      if (!a.rating) next[d] = t('fb_pick_rating');
+      else if (!a.strength.trim() || !a.growth.trim()) next[d] = t('fb_fill_both');
+    }
+    setErrors(next);
+    if (Object.values(next).some(Boolean)) {
+      document.getElementById(`fb-${Object.keys(next).find((k) => next[k])}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    setSending(true);
+    setSubmitError('');
+    const result = await submitPublicFeedback(
+      token,
+      request.privacy_mode === 'required' ? name.trim() : null,
+      request.domains.map((d) => ({ domain_key: d, rating: answers[d].rating!, strength: answers[d].strength.trim(), growth: answers[d].growth.trim() })),
+    ).catch((): PublicError => 'failed');
+    setSending(false);
+    if (result) setSubmitError(t(ERROR_TEXT[result]));
+    else setSent(true);
+  };
 
- if (data.status !== 'open') throw new Error('Permintaan feedback ini sudah ditutup.');
- 
- setRequest(data);
- 
- // Initialize responses
- const initRes: Record<string, any> = {};
- data.domains.forEach((d: string) => {
- initRes[d] = { rating: 3, strength: '', growth: '' };
- });
- setDomainResponses(initRes);
- } catch (err: any) {
- setError(err.message || 'Terjadi kesalahan');
- } finally {
- setLoading(false);
- }
- }
- 
- if (token) fetchRequest();
- }, [token]);
+  const frame = (children: React.ReactNode) => <main id="main" className="mx-auto w-full max-w-2xl space-y-5 px-4 py-8 md:py-12">{children}</main>;
+  const levels = RATING_LEVELS.map((k) => t(k)) as [string, string, string, string, string];
 
- const handleSubmit = async (e: React.FormEvent) => {
- e.preventDefault();
- if (!request) return;
- 
- setLoading(true);
- try {
- const payload = Object.keys(domainResponses).map(domainKey => ({
- domainKey,
- rating: domainResponses[domainKey].rating,
- strengthObservation: domainResponses[domainKey].strength,
- growthObservation: domainResponses[domainKey].growth,
- }));
- 
- await submitPublicFeedback(
- token, 
- request.privacy_mode === 'required' ? respondentName : null, 
- payload
- );
- 
- setStep('success');
- } catch (err: any) {
- alert('Gagal mengirim feedback: ' + (err.message || 'Unknown error'));
- } finally {
- setLoading(false);
- }
- };
+  if (loadError) {
+    return frame(
+      <Card className="space-y-2 text-center">
+        <Icon name="alertCircle" size={28} className="mx-auto text-danger" />
+        <h1 className="text-title text-fg">{t('fb_unavailable')}</h1>
+        <p className="text-sm text-fg-muted">{t(ERROR_TEXT[loadError])}</p>
+      </Card>,
+    );
+  }
+  if (!request) {
+    return frame(
+      <div role="status" aria-label={t('ui_loading')} className="space-y-3">
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-40 w-full" />
+      </div>,
+    );
+  }
+  if (sent) {
+    return frame(
+      <Card className="space-y-2 text-center">
+        <Icon name="checkCircle" size={28} className="mx-auto text-success" />
+        <h1 className="text-title text-fg">{t('fb_thanks')}</h1>
+        <p className="text-sm text-fg-muted">{t('fb_thanks_hint')}</p>
+      </Card>,
+    );
+  }
 
- if (loading && !request) {
- return (
- <div className="flex-1 flex items-center justify-center">
- <div className="animate-spin text-blue-500">
- <Icon name="loader" size={32} />
- </div>
- </div>
- );
- }
+  return frame(
+    <form onSubmit={submit} className="space-y-5" noValidate>
+      <header className="space-y-2">
+        <p className="text-sm font-medium text-fg-muted">{t('fb_invited')}</p>
+        <h1 className="text-h1 text-fg">{request.title}</h1>
+        <p className="text-sm text-fg-muted">{t('fb_intro')}</p>
+        <p className="flex items-start gap-2 rounded-md bg-surface-2 px-3 py-2 text-sm text-fg">
+          <Icon name="shield" size={16} className="mt-0.5 shrink-0 text-fg-muted" />
+          {request.privacy_mode === 'anonymous' ? t('fb_privacy_anonymous') : t('fb_privacy_named')}
+        </p>
+      </header>
 
- if (error) {
- return (
- <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
- <div className="w-16 h-16 rounded-full bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-300 flex items-center justify-center mb-6">
- <Icon name="x" size={32} />
- </div>
- <h1 className="page-title mb-2">Tautan Tidak Valid</h1>
- <p className="text-muted-foreground text-sm leading-relaxed">{error}</p>
- </div>
- );
- }
+      {request.privacy_mode === 'required' && (
+        <Card id="fb-name">
+          <Field label={t('fb_your_name')} required error={errors.name}>
+            <Input value={name} onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: '' })); }} autoComplete="name" maxLength={120} />
+          </Field>
+        </Card>
+      )}
 
- if (step === 'success') {
- return (
- <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
- <div className="w-16 h-16 rounded-full bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300 flex items-center justify-center mb-6">
- <Icon name="check" size={32} />
- </div>
- <h1 className="page-title mb-2">Terima Kasih</h1>
- <p className="text-muted-foreground text-sm leading-relaxed">
- Feedback Anda telah tersimpan dan akan sangat membantu dalam proses pengembangan diri.
- </p>
- </div>
- );
- }
+      {request.domains.map((d) => {
+        const a = answers[d];
+        const label = domainLabel(t, d);
+        return (
+          <Card key={d} id={`fb-${d}`} className="space-y-4">
+            <h2 className="text-title-sm text-fg">{label}</h2>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium text-fg">{t('fb_rating')}</legend>
+              <Rating value={a.rating} onChange={(v) => patch(d, { rating: v })} label={t('sf_rating_for', { domain: label })} levels={levels} />
+            </fieldset>
+            <Field label={t('fb_strength')} hint={t('fb_strength_hint')}>
+              <Textarea value={a.strength} onChange={(e) => patch(d, { strength: e.target.value })} rows={3} maxLength={2000} />
+            </Field>
+            <Field label={t('fb_growth')} hint={t('fb_growth_hint')}>
+              <Textarea value={a.growth} onChange={(e) => patch(d, { growth: e.target.value })} rows={3} maxLength={2000} />
+            </Field>
+            {errors[d] && <p role="alert" className="text-sm text-danger">{errors[d]}</p>}
+          </Card>
+        );
+      })}
 
- if (step === 'intro' && request) {
- return (
- <div className="flex-1 flex items-center justify-center p-4">
- <Surface className="max-w-xl w-full p-6 md:p-8 text-center space-y-6">
- <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-300 mb-2">
- <Icon name="lightbulb" size={32} />
- </div>
- <div>
- <h1 className="page-title mb-2">{request.title}</h1>
- <p className="text-muted-foreground text-sm leading-relaxed">
- Anda diundang untuk memberikan feedback. Feedback yang konstruktif dan berbasis fakta (bukan sekadar penilaian label) akan sangat berharga.
- </p>
- </div>
- 
- <div className="well text-left">
- <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
- <Icon name="shield" size={16} className="text-blue-600 dark:text-blue-300" />
- Privasi Anda
- </h4>
- <p className="text-xs text-muted-foreground">
- {request.privacy_mode === 'anonymous' 
- ? 'Feedback ini bersifat anonim. Nama Anda tidak akan dicatat atau ditampilkan.' 
- : 'Feedback ini bersifat terbuka. Anda akan diminta untuk mencantumkan nama Anda.'}
- </p>
- </div>
-
- <Button 
- onClick={() => setStep('form')} 
- variant="primary" 
- className="w-full h-12 text-sm font-medium"
- >
- Mulai Isi Feedback
- </Button>
- </Surface>
- </div>
- );
- }
-
- return (
- <div className="flex-1 max-w-2xl mx-auto w-full px-4 py-8 md:py-12">
- <div className="mb-8 text-center">
- <h1 className="page-title mb-2">{request?.title}</h1>
- <p className="text-sm text-muted-foreground">
- Fokus pada observasi konkret, hindari menggunakan label yang menghakimi.
- </p>
- </div>
-
- <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
- {request?.privacy_mode === 'required' && (
- <Surface variant="soft" className="p-5 md:p-6">
- <h3 className="section-title mb-4">Identitas Anda</h3>
- <div className="space-y-2">
- <label className="text-xs font-medium text-muted-foreground ">
- Nama Lengkap
- </label>
- <input
- type="text"
- required
- value={respondentName}
- onChange={(e) => setRespondentName(e.target.value)}
- placeholder="Masukkan nama Anda"
- className="glass-input" aria-label="Masukkan nama Anda"
-/>
- </div>
- </Surface>
- )}
-
- {request?.domains.map((domainKey) => {
- const domain = SELF_AWARENESS_DOMAINS.find(d => d.key === domainKey);
- if (!domain) return null;
- 
- return (
- <Surface key={domainKey} className="p-5 md:p-6">
- <div className="flex items-center gap-3 mb-6 border-b border-border pb-4">
- <div className="icon-tile w-10 h-10">
- <Icon name={domain.icon as any} size={20} />
- </div>
- <div>
- <h3 className="section-title">{domain.label}</h3>
- </div>
- </div>
-
- <div className="space-y-6">
- <div className="space-y-3">
- <label className="text-xs font-medium text-muted-foreground ">
- Rating (1-5)
- </label>
- <div className="flex items-center justify-between gap-2 max-w-xs">
- {[1, 2, 3, 4, 5].map((rating) => (
- <button
- key={rating}
- type="button"
- onClick={() => setDomainResponses(prev => ({
- ...prev,
- [domainKey]: { ...prev[domainKey], rating }
- }))}
- aria-pressed={domainResponses[domainKey].rating === rating}
- aria-label={`Nilai ${rating}`}
- className={`w-11 h-11 rounded-full text-sm font-medium transition-colors ${
- domainResponses[domainKey].rating === rating
- ? 'bg-primary text-primary-foreground'
- : 'bg-card text-foreground border border-border hover:bg-muted'
- }`}
- >
- {rating}
- </button>
- ))}
- </div>
- </div>
-
- <div className="space-y-2">
- <label className="text-xs font-medium text-teal-700 dark:text-teal-300 flex items-center gap-2">
- <Icon name="arrowUp" size={12} />
- Hal yang Sudah Baik (Kekuatan)
- </label>
- <p className="text-xs text-muted-foreground mb-2">
- Apa yang menurut Anda sudah dilakukan dengan baik? Berikan contoh spesifik.
- </p>
- <textarea
- required
- value={domainResponses[domainKey].strength}
- onChange={(e) => setDomainResponses(prev => ({
- ...prev,
- [domainKey]: { ...prev[domainKey], strength: e.target.value }
- }))}
- placeholder="Contoh: Dia sangat responsif ketika ditanya mengenai progress proyek X minggu lalu"
- className="glass-input h-24 resize-none" aria-label="Contoh: Dia sangat responsif ketika ditanya mengenai progress proyek X minggu lalu"
-/>
- </div>
-
- <div className="space-y-2">
- <label className="text-xs font-medium text-amber-700 dark:text-amber-300 flex items-center gap-2">
- <Icon name="arrowRight" size={12} />
- Area untuk Dikembangkan
- </label>
- <p className="text-xs text-muted-foreground mb-2">
- Apa yang bisa ditingkatkan ke depannya? Hindari menghakimi, fokus pada observasi dan saran perbaikan.
- </p>
- <textarea
- required
- value={domainResponses[domainKey].growth}
- onChange={(e) => setDomainResponses(prev => ({
- ...prev,
- [domainKey]: { ...prev[domainKey], growth: e.target.value }
- }))}
- placeholder="Contoh: Pada saat meeting Y, akan lebih baik jika"
- className="glass-input h-24 resize-none" aria-label="Contoh: Pada saat meeting Y, akan lebih baik jika"
-/>
- </div>
- </div>
- </Surface>
- );
- })}
-
- <Button 
- type="submit" 
- variant="primary" 
- disabled={loading}
- className="w-full h-14 text-[15px]"
- >
- {loading ? 'Mengirim...' : 'Kirim Feedback'}
- </Button>
- </form>
- </div>
- );
+      {submitError && <p role="alert" className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{submitError}</p>}
+      <Button type="submit" variant="primary" size="lg" fullWidth loading={sending}>{t('fb_send')}</Button>
+    </form>,
+  );
 }

@@ -1,0 +1,85 @@
+/* ============================================================
+   Life OS design tokens. Single source of truth for color, radius,
+   shadow, motion and layering. Tailwind maps these in tailwind.config.ts.
+   Colors are RGB channels so Tailwind can apply opacity (bg-surface/50).
+   Every text/background pair is checked against WCAG AA
+   (text >= 4.5:1, UI lines >= 3:1): see docs/DESIGN-SYSTEM.md.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  --bg: 246 247 249;            /* #F6F7F9 page */
+  --surface: 255 255 255;       /* #FFFFFF cards, sheets, inputs */
+  --surface-2: 238 240 243;     /* #EEF0F3 wells, hover rows, segmented track */
+  --border: 217 221 227;        /* #D9DDE3 card lines, dividers */
+  --border-strong: 138 147 160; /* #8A93A0 input and checkbox outlines (3.1:1) */
+  --fg: 20 24 31;               /* #14181F text (17.8:1 on surface) */
+  --fg-muted: 87 96 112;        /* #576070 secondary text (6.3:1) */
+
+  --primary: 31 95 204;         /* #1F5FCC primary actions, active tab, focus */
+  --primary-fg: 255 255 255;    /* text on primary (5.9:1) */
+  --primary-soft: 230 238 251;  /* #E6EEFB selected background */
+  --primary-text: 26 79 170;    /* #1A4FAA links, accent text (7.7:1) */
+
+  --success: 27 122 61;         /* #1B7A3D done, income */
+  --success-soft: 231 244 236;
+  --warning: 163 90 0;          /* #A35A00 near limit, due */
+  --warning-soft: 252 241 227;
+  --danger: 194 38 29;          /* #C2261D delete, overspend, error */
+  --danger-soft: 252 235 234;
+
+  --chart-1: 31 95 204;
+  --chart-2: 27 122 61;
+  --chart-3: 163 90 0;
+  --chart-4: 125 60 180;
+  --chart-5: 0 122 135;
+
+  --shadow-sm: 0 1px 2px rgb(20 24 31 / 0.06);
+  --shadow-md: 0 4px 12px rgb(20 24 31 / 0.10);
+  --shadow-lg: 0 12px 32px rgb(20 24 31 / 0.18);
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --sidebar-w: 240px;
+  --rail-w: 84px;
+  --bottom-nav-h: 64px;
+  --content-max: 1120px;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: 15 18 23;               /* #0F1217 */
+  --surface: 23 27 34;          /* #171B22 */
+  --surface-2: 31 36 45;        /* #1F242D */
+  --border: 44 51 62;           /* #2C333E */
+  --border-strong: 107 117 132; /* #6B7584 (3.7:1) */
+  --fg: 233 236 241;            /* #E9ECF1 */
+  --fg-muted: 161 170 184;      /* #A1AAB8 */
+
+  --primary: 122 174 255;       /* #7AAEFF */
+  --primary-fg: 11 26 51;       /* #0B1A33 (7.7:1) */
+  --primary-soft: 26 42 69;     /* #1A2A45 */
+  --primary-text: 156 194 255;  /* #9CC2FF */
+
+  --success: 92 203 134;        /* #5CCB86 */
+  --success-soft: 22 41 31;
+  --warning: 242 183 91;        /* #F2B75B */
+  --warning-soft: 46 36 20;
+  --danger: 255 138 128;        /* #FF8A80 */
+  --danger-soft: 51 27 26;
+
+  --chart-1: 122 174 255;
+  --chart-2: 92 203 134;
+  --chart-3: 242 183 91;
+  --chart-4: 196 150 255;
+  --chart-5: 77 208 220;
+
+  --shadow-sm: 0 0 0 1px rgb(var(--border));
+  --shadow-md: 0 0 0 1px rgb(var(--border)), 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 0 0 1px rgb(var(--border)), 0 16px 40px rgb(0 0 0 / 0.6);
+}

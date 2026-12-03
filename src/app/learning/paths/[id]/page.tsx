@@ -1,314 +1,142 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
-import Link from 'next/link';
-import dynamic from 'next/dynamic';
-import 'react-quill/dist/quill.snow.css';
+import { Card } from '@/components/ui/Card';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { List, ListItem } from '@/components/ui/ListItem';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { SkeletonList } from '@/components/ui/Skeleton';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useToast } from '@/components/ui/Toast';
+import { SubjectSheet } from '@/components/learning/SubjectSheet';
+import { ModuleSheet } from '@/components/learning/ModuleSheet';
+import { useT } from '@/lib/i18n/context';
+import { useTable } from '@/lib/data/store';
+import { useTableActions } from '@/lib/data/useTableActions';
+import { subjectsStore, modulesStore, modulesOf, moveModule, plainText, type Module } from '@/lib/data/tables/learning';
 
-const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
+export default function PathDetailPage() {
+  const t = useT();
+  const toast = useToast();
+  const router = useRouter();
+  const { id } = useParams<{ id: string }>();
+  const subjects = useTable(subjectsStore);
+  const modules = useTable(modulesStore);
+  const moduleActions = useTableActions(modulesStore);
+  const [editingPath, setEditingPath] = useState(false);
+  const [editing, setEditing] = useState<Module | null | undefined>(undefined);
+  const [deleting, setDeleting] = useState(false);
 
-const quillModules = {
- toolbar: [
- [{ 'header': [1, 2, 3, false] }],
- ['bold', '', 'underline', 'strike'],
- [{'list': 'ordered'}, {'list': 'bullet'}, {'indent': '-1'}, {'indent': '+1'}],
- ['link', 'image'],
- ['clean']
- ],
-};
+  const subject = subjects.items.find((s) => s.id === id);
+  const list = useMemo(() => modulesOf(modules.items, id), [modules.items, id]);
+  const done = list.filter((m) => m.is_completed).length;
 
-export default function LearningPathDetailPage() {
- const params = useParams();
- const router = useRouter();
- const id = params.id as string;
- const { state, loading, updateLearningSubject, addLearningModule, updateLearningModule, deleteLearningModule, toggleLearningModuleCompletion } = useLifeOS();
- 
- const subject = state.learningSubjects?.find(s => s.id === id);
- const modules = state.learningModules?.filter(m => m.subjectId === id).sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)) || [];
+  const move = async (i: number, by: -1 | 1) => {
+    try {
+      await moveModule(list, i, by);
+    } catch {
+      toast.error(t('ui_save_failed'));
+    }
+  };
 
- const [isEditingSubject, setIsEditingSubject] = useState(false);
- const [editSubjectTitle, setEditSubjectTitle] = useState('');
- const [editSubjectDesc, setEditSubjectDesc] = useState('');
+  if (subjects.status === 'error' || modules.status === 'error') {
+    return (
+      <div className="mx-auto max-w-content space-y-5">
+        <PageHeader title={t('ln_tab_paths')} back="/learning/paths" />
+        <ErrorState description={(subjects.error ?? modules.error)?.message} onRetry={() => void Promise.all([subjectsStore.reload(), modulesStore.reload()])} />
+      </div>
+    );
+  }
+  if (subjects.status !== 'ready' || modules.status !== 'ready') {
+    return (
+      <div className="mx-auto max-w-content space-y-5">
+        <PageHeader title={t('ln_tab_paths')} back="/learning/paths" />
+        <SkeletonList rows={4} label={t('ui_loading')} />
+      </div>
+    );
+  }
+  if (!subject) {
+    return (
+      <div className="mx-auto max-w-content space-y-5">
+        <PageHeader title={t('ln_tab_paths')} back="/learning/paths" />
+        <EmptyState icon="search" title={t('ln_path_not_found')} action={{ label: t('ln_all_paths'), href: '/learning/paths' }} />
+      </div>
+    );
+  }
 
- const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
- const [editModuleData, setEditModuleData] = useState<any>({});
- 
- const [isAddingModule, setIsAddingModule] = useState(false);
- const [newModuleData, setNewModuleData] = useState<any>({ title: '', contentMaterial: '', contentImageUrl: '', contentVideoLink: '' });
+  return (
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <PageHeader
+        title={subject.title}
+        back="/learning/paths"
+        actions={<Button variant="primary" icon="plus" onClick={() => setEditing(null)}>{t('ln_add_module')}</Button>}
+      />
 
- useEffect(() => {
- if (subject) {
- setEditSubjectTitle(subject.title);
- setEditSubjectDesc(subject.description || '');
- }
- }, [subject]);
+      <Card className="space-y-3">
+        {subject.description && <p className="whitespace-pre-line text-sm text-fg">{subject.description}</p>}
+        {list.length > 0 && <ProgressBar value={done} max={list.length} label={t('ln_progress')} detail={t('ln_modules_done', { done, total: list.length })} />}
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="secondary" icon="edit" onClick={() => setEditingPath(true)}>{t('ln_edit_path')}</Button>
+          <Button size="sm" variant="ghost" icon="trash" onClick={() => setDeleting(true)}>{t('ln_delete_path')}</Button>
+        </div>
+      </Card>
 
- if (!subject && !loading) {
- return (
- <div className="text-center py-20 space-y-4">
- <h1 className="page-title">Topik tidak ditemukan</h1>
- <Button onClick={() => router.push('/learning')}>Kembali</Button>
- </div>
- );
- }
+      {list.length === 0 ? (
+        <EmptyState icon="fileText" title={t('ln_modules_empty')} description={t('ln_modules_empty_hint')} action={{ label: t('ln_add_module'), onClick: () => setEditing(null), icon: 'plus' }} />
+      ) : (
+        <List label={t('ln_modules')}>
+          {list.map((m, i) => {
+            const preview = plainText(m.content_material);
+            return (
+              <ListItem
+                key={m.id}
+                leading={
+                  <Checkbox
+                    checked={Boolean(m.is_completed)}
+                    onCheckedChange={(v) => void moduleActions.update(m.id, { is_completed: v })}
+                    aria-label={t('ln_module_done', { name: m.title })}
+                  />
+                }
+                href={`/learning/paths/${subject.id}/modules/${m.id}`}
+                title={<span><span className="tabular-nums text-fg-muted">{i + 1}. </span>{m.title}</span>}
+                done={Boolean(m.is_completed)}
+                meta={preview ? [<span key="p" className="line-clamp-1">{preview}</span>] : undefined}
+                actions={[
+                  { label: t('ui_edit'), icon: 'edit', onSelect: () => setEditing(m) },
+                  ...(i > 0 ? [{ label: t('hl_move_up'), icon: 'arrowUp', onSelect: () => void move(i, -1) }] : []),
+                  ...(i < list.length - 1 ? [{ label: t('hl_move_down'), icon: 'arrowDown', onSelect: () => void move(i, 1) }] : []),
+                  { label: t('ui_delete'), icon: 'trash', tone: 'danger' as const, onSelect: () => moduleActions.remove(m.id, t('ln_module_deleted', { name: m.title })) },
+                ]}
+              />
+            );
+          })}
+        </List>
+      )}
 
- const handleSaveSubject = async () => {
- if (!editSubjectTitle.trim()) return;
- await updateLearningSubject(id, { title: editSubjectTitle, description: editSubjectDesc });
- setIsEditingSubject(false);
- };
-
- const handleAddModule = async () => {
- if (!newModuleData.title.trim()) return;
- await addLearningModule(id, {
- title: newModuleData.title,
- contentMaterial: newModuleData.contentMaterial,
- contentImageUrl: newModuleData.contentImageUrl,
- contentVideoLink: newModuleData.contentVideoLink,
- isCompleted: false,
- orderIndex: modules.length
- });
- setNewModuleData({ title: '', contentMaterial: '', contentImageUrl: '', contentVideoLink: '' });
- setIsAddingModule(false);
- };
-
- const handleSaveModule = async () => {
- if (!editingModuleId || !editModuleData.title?.trim()) return;
- await updateLearningModule(editingModuleId, {
- title: editModuleData.title,
- contentMaterial: editModuleData.contentMaterial,
- contentImageUrl: editModuleData.contentImageUrl,
- contentVideoLink: editModuleData.contentVideoLink
- });
- setEditingModuleId(null);
- };
-
- const startEditModule = (m: any) => {
- setEditingModuleId(m.id);
- setEditModuleData(m);
- };
-
- const completed = modules.filter(m => m.isCompleted).length;
- const progress = modules.length === 0 ? 0 : Math.round((completed / modules.length) * 100);
-
- return (
- <div className="max-w-4xl mx-auto space-y-6">
- <div className="flex items-center gap-2 mb-4">
- <Link href="/learning" className="chip"><Icon name="arrowLeft" size={16} />Kembali</Link>
- </div>
-
- <Surface className="p-6">
- {isEditingSubject ? (
- <div className="space-y-4">
- <input 
- type="text" 
- value={editSubjectTitle} 
- onChange={e => setEditSubjectTitle(e.target.value)}
- className="w-full text-2xl font-medium glass-input"
- placeholder="Judul Topik" aria-label="Judul Topik"
-/>
- <textarea 
- value={editSubjectDesc}
- onChange={e => setEditSubjectDesc(e.target.value)}
- className="w-full h-24 glass-input resize-none"
- placeholder="Deskripsi Singkat" aria-label="Deskripsi Singkat"
-/>
- <div className="flex gap-2">
- <Button onClick={handleSaveSubject} variant="primary">Simpan</Button>
- <Button variant="secondary" onClick={() => setIsEditingSubject(false)}>Batal</Button>
- </div>
- </div>
- ) : (
- <div className="flex justify-between items-start">
- <div>
- <h1 className="page-title">{subject?.title}</h1>
- <p className="text-muted-foreground mt-2">{subject?.description || 'Belum ada deskripsi.'}</p>
- </div>
- <button 
- onClick={() => setIsEditingSubject(true)}
- className="icon-btn" aria-label="Ubah topik"
- >
- <Icon name="edit" size={18} />
- </button>
- </div>
- )}
-
- <div className="mt-6">
- <div className="flex justify-between text-sm font-medium text-muted-foreground mb-2">
- <span>Progres Topik ({completed}/{modules.length} Selesai)</span>
- <span>{progress}%</span>
- </div>
- <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
- <div 
- className="h-full transition-[width] duration-500 bg-primary rounded-full"
- style={{ width: `${progress}%` }}
- />
- </div>
- </div>
- </Surface>
-
- <div className="flex items-center justify-between mt-8 mb-4">
- <h2 className="font-display text-xl font-medium text-foreground flex items-center gap-2">
- <Icon name="list" size={24} className="text-blue-500" />
- Modul & Aksi
- </h2>
- <Button 
- onClick={() => setIsAddingModule(true)} 
- variant="primary" 
- icon="plus"
- >
- Tambah Modul
- </Button>
- </div>
-
- {isAddingModule && (
- <Surface variant="soft" className="p-4 md:p-5 mb-6">
- <h3 className="text-lg font-medium mb-4">Tambah Modul Baru</h3>
- <div className="space-y-4">
- <input 
- type="text" 
- value={newModuleData.title} 
- onChange={e => setNewModuleData({...newModuleData, title: e.target.value})}
- className="glass-input font-medium"
- placeholder="Judul Modul" aria-label="Judul Modul"
-/>
- <div className="bg-card rounded-lg overflow-hidden border border-border">
- <ReactQuill 
- theme="snow" 
- modules={quillModules}
- value={newModuleData.contentMaterial} 
- onChange={(value: string) => setNewModuleData({...newModuleData, contentMaterial: value})}
- placeholder="Tulis atau tempel materi"
- className="text-foreground bg-card"
- />
- </div>
- <input 
- type="url" 
- value={newModuleData.contentVideoLink} 
- onChange={e => setNewModuleData({...newModuleData, contentVideoLink: e.target.value})}
- className="glass-input"
- placeholder="Link Video (Opsional)" aria-label="Link Video (Opsional)"
-/>
- <input 
- type="url" 
- value={newModuleData.contentImageUrl} 
- onChange={e => setNewModuleData({...newModuleData, contentImageUrl: e.target.value})}
- className="glass-input"
- placeholder="Link Gambar (Opsional)" aria-label="Link Gambar (Opsional)"
-/>
- <div className="flex gap-2 pt-2">
- <Button onClick={handleAddModule} variant="primary">Simpan Modul</Button>
- <Button variant="secondary" onClick={() => setIsAddingModule(false)}>Batal</Button>
- </div>
- </div>
- </Surface>
- )}
-
- {modules.length === 0 && !isAddingModule ? (
- <div className="text-center py-12 bg-card rounded-xl border border-border">
- <Icon name="book" size={48} className="mx-auto text-zinc-300 dark:text-zinc-700 mb-4" />
- <p className="text-muted-foreground">Belum ada modul untuk topik ini.</p>
- </div>
- ) : (
- <div className="space-y-4">
- {modules.map((module) => (
- <Surface 
- key={module.id} 
- className={`p-5 transition-colors ${module.isCompleted ? 'border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-900/10' : ''}`}
- >
- {editingModuleId === module.id ? (
- <div className="space-y-4">
- <input 
- type="text" 
- value={editModuleData.title} 
- onChange={e => setEditModuleData({...editModuleData, title: e.target.value})}
- className="glass-input font-medium"
- />
- <div className="bg-card rounded-lg overflow-hidden border border-border">
- <ReactQuill 
- theme="snow" 
- modules={quillModules}
- value={editModuleData.contentMaterial} 
- onChange={(value: string) => setEditModuleData({...editModuleData, contentMaterial: value})}
- className="text-foreground bg-card"
- />
- </div>
- <input 
- type="url" 
- value={editModuleData.contentVideoLink} 
- onChange={e => setEditModuleData({...editModuleData, contentVideoLink: e.target.value})}
- className="glass-input"
- placeholder="Link Video" aria-label="Link Video"
-/>
- <input 
- type="url" 
- value={editModuleData.contentImageUrl} 
- onChange={e => setEditModuleData({...editModuleData, contentImageUrl: e.target.value})}
- className="glass-input"
- placeholder="Link Gambar" aria-label="Link Gambar"
-/>
- <div className="flex gap-2">
- <Button onClick={handleSaveModule} variant="primary">Simpan</Button>
- <Button variant="secondary" onClick={() => setEditingModuleId(null)}>Batal</Button>
- </div>
- </div>
- ) : (
- <div>
- <div className="flex items-start justify-between gap-4">
- <div className="flex items-start gap-3 flex-1">
- <button 
- onClick={() => toggleLearningModuleCompletion(module.id)}
- aria-label={module.isCompleted ? 'Tandai belum selesai' : 'Tandai selesai'}
- aria-pressed={module.isCompleted}
- className={`shrink-0 w-9 h-9 rounded-full border-2 flex items-center justify-center transition-colors ${
- module.isCompleted 
- ? 'bg-success border-success text-white' 
- : 'border-border hover:border-blue-500'
- }`}
- >
- {module.isCompleted && <Icon name="check" size={14} />}
- </button>
- <div className="flex-1">
- <Link href={`/learning/paths/${id}/modules/${module.id}`}>
- <h3 className={`section-title hover:text-ink transition-colors ${module.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
- {module.title}
- </h3>
- </Link>
-
- </div>
- </div>
- 
- <div className="flex items-center gap-1 flex-shrink-0">
- <button 
- onClick={() => startEditModule(module)}
- className="icon-btn" aria-label="Edit modul"
- title="Edit Modul"
- >
- <Icon name="edit" size={16} />
- </button>
- <button 
- onClick={() => {
- if (confirm('Hapus modul ini?')) deleteLearningModule(module.id);
- }}
- className="icon-btn hover:text-destructive" aria-label="Hapus modul"
- title="Hapus Modul"
- >
- <Icon name="trash" size={16} />
- </button>
- </div>
- </div>
- </div>
- )}
- </Surface>
- ))}
- </div>
- )}
- </div>
- );
+      <SubjectSheet open={editingPath} subject={subject} onClose={() => setEditingPath(false)} />
+      <ModuleSheet open={editing !== undefined} module={editing} subjectId={subject.id} nextOrder={list.length ? Math.max(...list.map((m) => m.order_index ?? 0)) + 1 : 0} onClose={() => setEditing(undefined)} />
+      <ConfirmDialog
+        open={deleting}
+        onClose={() => setDeleting(false)}
+        onConfirm={async () => {
+          setDeleting(false);
+          try {
+            await subjectsStore.remove(subject.id);
+            toast.success(t('ln_path_deleted', { name: subject.title }));
+            router.push('/learning/paths');
+          } catch {
+            toast.error(t('ui_delete_failed'));
+          }
+        }}
+        title={t('ui_confirm_delete_title', { name: subject.title })}
+        description={t('ln_path_delete_hint', { count: list.length })}
+        confirmLabel={t('ui_delete')}
+      />
+    </div>
+  );
 }

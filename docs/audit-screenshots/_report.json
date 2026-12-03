@@ -1,0 +1,3491 @@
+{
+ "/ @mobile/light": {
+  "overflowX": 0,
+  "targets": 42,
+  "smallTargets": 12,
+  "smallText": 0,
+  "h1": [
+   "Hari ini"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/capture @mobile/light": {
+  "overflowX": 114,
+  "targets": 20,
+  "smallTargets": 3,
+  "smallText": 2,
+  "h1": [
+   "Quick Capture & Idea Inbox"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/planning @mobile/light": {
+  "overflowX": 0,
+  "targets": 21,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Perencanaan & Timeline (Planning)"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/planning/add @mobile/light": {
+  "overflowX": 0,
+  "targets": 18,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Tambah Agenda Baru"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/planning/month @mobile/light": {
+  "overflowX": 0,
+  "targets": 49,
+  "smallTargets": 36,
+  "smallText": 0,
+  "h1": [
+   "Planner Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/planning/timeline @mobile/light": {
+  "overflowX": 0,
+  "targets": 14,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Timeline Agenda"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 2
+   },
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/projects @mobile/light": {
+  "overflowX": 0,
+  "targets": 17,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Proyek & Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/projects/manage @mobile/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Kelola Proyek"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/projects/tasks @mobile/light": {
+  "overflowX": 0,
+  "targets": 11,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Kelola Tugas (Tasks)"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/projects/milestones @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Milestone Proyek"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/focus @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Mode Fokus"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 1,
+  "smallText": 2,
+  "h1": [
+   "Goals & Strategic OKRs"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/goals/annual @mobile/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 1,
+  "smallText": 1,
+  "h1": [
+   "Goals Tahunan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/manage @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 1,
+  "smallText": 2,
+  "h1": [
+   "Goals & Strategic OKRs"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/habits @mobile/light": {
+  "overflowX": 0,
+  "targets": 46,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Habits & Rutinitas"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "nodes": 1
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 21
+   }
+  ],
+  "errors": []
+ },
+ "/habits/calendar @mobile/light": {
+  "overflowX": 0,
+  "targets": 43,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Kalender Habit Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 53
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/habits/analytics @mobile/light": {
+  "overflowX": 0,
+  "targets": 14,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Analitik Kebiasaan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 3
+   },
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/habits/manage @mobile/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Kelola Kebiasaan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health @mobile/light": {
+  "overflowX": 0,
+  "targets": 22,
+  "smallTargets": 9,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan & Vitalitas (Health)"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health/nutrition @mobile/light": {
+  "overflowX": 0,
+  "targets": 21,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Nutrisi & Makanan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 2
+   },
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 4
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/health/workout @mobile/light": {
+  "overflowX": 22,
+  "targets": 19,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Workout"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/health/metrics @mobile/light": {
+  "overflowX": 0,
+  "targets": 18,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Body Metrics"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/health/body @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Progres Tubuh"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal @mobile/light": {
+  "overflowX": 0,
+  "targets": 12,
+  "smallTargets": 1,
+  "smallText": 4,
+  "h1": [
+   "Journal & Reflection"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/journal/today @mobile/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Refleksi Hari Ini"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 4
+   }
+  ],
+  "errors": []
+ },
+ "/journal/write @mobile/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 6,
+  "smallText": 0,
+  "h1": [
+   "Tulis Evaluasi (Review)"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/journal/entries @mobile/light": {
+  "overflowX": 0,
+  "targets": 8,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Riwayat Evaluasi (Reviews)"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning @mobile/light": {
+  "overflowX": 0,
+  "targets": 14,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Knowledge & Learning"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/sessions @mobile/light": {
+  "overflowX": 0,
+  "targets": 17,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Sesi Pembelajaran"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/learning/schedule @mobile/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Jadwal Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/dictionary @mobile/light": {
+  "overflowX": 0,
+  "targets": 16,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Kamus Saya"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/reading @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Catatan Bacaan & Pengetahuan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/rules @mobile/light": {
+  "overflowX": 0,
+  "targets": 14,
+  "smallTargets": 1,
+  "smallText": 2,
+  "h1": [
+   "Personal Rules & Daily Compass"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/rules/decisions @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Log Keputusan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/mirror @mobile/light": {
+  "overflowX": 34,
+  "targets": 24,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Self-Awareness Mirror"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/mirror/new @mobile/light": {
+  "overflowX": 0,
+  "targets": 11,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Refleksi Diri Baru"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 7
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/mirror/goals @mobile/light": {
+  "overflowX": 0,
+  "targets": 9,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Growth Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/mirror/feedback @mobile/light": {
+  "overflowX": 0,
+  "targets": 9,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Feedback Kolega"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Keuangan & Kekayaan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/record @mobile/light": {
+  "overflowX": 0,
+  "targets": 19,
+  "smallTargets": 3,
+  "smallText": 0,
+  "h1": [
+   "Catat Transaksi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/finance/ledger @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 4,
+  "smallText": 0,
+  "h1": [
+   "Buku Kas & Distribusi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/finance/budget @mobile/light": {
+  "overflowX": 0,
+  "targets": 13,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Anggaran Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wealth @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Aset & Liabilitas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/goals @mobile/light": {
+  "overflowX": 0,
+  "targets": 9,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Target Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @mobile/light": {
+  "overflowX": 0,
+  "targets": 14,
+  "smallTargets": 1,
+  "smallText": 1,
+  "h1": [
+   "Wishlist & Keputusan Beli"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work @mobile/light": {
+  "overflowX": 74,
+  "targets": 18,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Career & Job Pipeline"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/work/applications @mobile/light": {
+  "overflowX": 74,
+  "targets": 18,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Career & Job Pipeline"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/work/roadmap @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Peta Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/visits @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Catatan Kerja & Kunjungan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/portfolio @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Studi Kasus Portofolio"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/meetings @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Catatan Rapat & Feedback"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews @mobile/light": {
+  "overflowX": 0,
+  "targets": 13,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Review & Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/reviews/write @mobile/light": {
+  "overflowX": 0,
+  "targets": 20,
+  "smallTargets": 2,
+  "smallText": 0,
+  "h1": [
+   "Tulis Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/reviews/history @mobile/light": {
+  "overflowX": 0,
+  "targets": 13,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Riwayat Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/reviews/period @mobile/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 12,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi Bulanan & Kuartalan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/lessons @mobile/light": {
+  "overflowX": 0,
+  "targets": 10,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Pelajaran & Debrief"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reports @mobile/light": {
+  "overflowX": 0,
+  "targets": 31,
+  "smallTargets": 1,
+  "smallText": 12,
+  "h1": [
+   "Laporan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/settings @mobile/light": {
+  "overflowX": 0,
+  "targets": 15,
+  "smallTargets": 1,
+  "smallText": 0,
+  "h1": [
+   "Pengaturan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 4
+   }
+  ],
+  "errors": []
+ },
+ "/f/contoh-token @mobile/light": {
+  "overflowX": 0,
+  "targets": 0,
+  "smallTargets": 0,
+  "smallText": 0,
+  "h1": [
+   "Tautan Tidak Valid"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": [
+   "error: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+   "error: Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ]
+ },
+ "/ @tablet/light": {
+  "overflowX": 0,
+  "targets": 56,
+  "smallTargets": 54,
+  "smallText": 0,
+  "h1": [
+   "Hari ini"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/capture @tablet/light": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 2,
+  "h1": [
+   "Quick Capture & Idea Inbox"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/planning @tablet/light": {
+  "overflowX": 336,
+  "targets": 36,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Perencanaan & Timeline (Planning)"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/planning/add @tablet/light": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Tambah Agenda Baru"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/planning/month @tablet/light": {
+  "overflowX": 0,
+  "targets": 97,
+  "smallTargets": 96,
+  "smallText": 0,
+  "h1": [
+   "Planner Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/planning/timeline @tablet/light": {
+  "overflowX": 90,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Timeline Agenda"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/projects @tablet/light": {
+  "overflowX": 33,
+  "targets": 34,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Proyek & Tugas"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/projects/manage @tablet/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 29,
+  "smallText": 0,
+  "h1": [
+   "Kelola Proyek"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/projects/tasks @tablet/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Kelola Tugas (Tasks)"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/projects/milestones @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Milestone Proyek"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/focus @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Mode Fokus"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/goals @tablet/light": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 2,
+  "h1": [
+   "Goals & Strategic OKRs"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/goals/annual @tablet/light": {
+  "overflowX": 152,
+  "targets": 41,
+  "smallTargets": 40,
+  "smallText": 1,
+  "h1": [
+   "Goals Tahunan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/goals/manage @tablet/light": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 2,
+  "h1": [
+   "Goals & Strategic OKRs"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/habits @tablet/light": {
+  "overflowX": 433,
+  "targets": 59,
+  "smallTargets": 58,
+  "smallText": 0,
+  "h1": [
+   "Habits & Rutinitas"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/habits/calendar @tablet/light": {
+  "overflowX": 0,
+  "targets": 58,
+  "smallTargets": 26,
+  "smallText": 0,
+  "h1": [
+   "Kalender Habit Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/habits/analytics @tablet/light": {
+  "overflowX": 146,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Analitik Kebiasaan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/habits/manage @tablet/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 29,
+  "smallText": 0,
+  "h1": [
+   "Kelola Kebiasaan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/health @tablet/light": {
+  "overflowX": 113,
+  "targets": 48,
+  "smallTargets": 43,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan & Vitalitas (Health)"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/health/nutrition @tablet/light": {
+  "overflowX": 0,
+  "targets": 36,
+  "smallTargets": 35,
+  "smallText": 0,
+  "h1": [
+   "Nutrisi & Makanan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/health/workout @tablet/light": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Workout"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/health/metrics @tablet/light": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 32,
+  "smallText": 0,
+  "h1": [
+   "Body Metrics"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/health/body @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Progres Tubuh"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/journal @tablet/light": {
+  "overflowX": 0,
+  "targets": 46,
+  "smallTargets": 41,
+  "smallText": 2,
+  "h1": [
+   "Journal & Reflection"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/journal/today @tablet/light": {
+  "overflowX": 0,
+  "targets": 43,
+  "smallTargets": 38,
+  "smallText": 0,
+  "h1": [
+   "Refleksi Hari Ini"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/journal/write @tablet/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 32,
+  "smallText": 0,
+  "h1": [
+   "Tulis Evaluasi (Review)"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/journal/entries @tablet/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Riwayat Evaluasi (Reviews)"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/learning @tablet/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 29,
+  "smallText": 3,
+  "h1": [
+   "Knowledge & Learning"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/learning/sessions @tablet/light": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 30,
+  "smallText": 0,
+  "h1": [
+   "Sesi Pembelajaran"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/learning/schedule @tablet/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Jadwal Belajar"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/learning/dictionary @tablet/light": {
+  "overflowX": 0,
+  "targets": 31,
+  "smallTargets": 30,
+  "smallText": 0,
+  "h1": [
+   "Kamus Saya"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/learning/reading @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Catatan Bacaan & Pengetahuan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/rules @tablet/light": {
+  "overflowX": 32,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 2,
+  "h1": [
+   "Personal Rules & Daily Compass"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/rules/decisions @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Log Keputusan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/mirror @tablet/light": {
+  "overflowX": 0,
+  "targets": 39,
+  "smallTargets": 38,
+  "smallText": 0,
+  "h1": [
+   "Self-Awareness Mirror"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/mirror/new @tablet/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Refleksi Diri Baru"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/mirror/goals @tablet/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Growth Goals"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/mirror/feedback @tablet/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Feedback Kolega"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/finance @tablet/light": {
+  "overflowX": 146,
+  "targets": 48,
+  "smallTargets": 47,
+  "smallText": 3,
+  "h1": [
+   "Keuangan & Kekayaan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/finance/record @tablet/light": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 31,
+  "smallText": 0,
+  "h1": [
+   "Catat Transaksi"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/finance/ledger @tablet/light": {
+  "overflowX": 44,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 0,
+  "h1": [
+   "Buku Kas & Distribusi"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/finance/budget @tablet/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Anggaran Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/finance/wealth @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Aset & Liabilitas"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/finance/goals @tablet/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Target Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/finance/wishlist @tablet/light": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 1,
+  "h1": [
+   "Wishlist & Keputusan Beli"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/work @tablet/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Career & Job Pipeline"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/work/applications @tablet/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Career & Job Pipeline"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/work/roadmap @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Peta Karier"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/work/visits @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Catatan Kerja & Kunjungan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/work/portfolio @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Studi Kasus Portofolio"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/work/meetings @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Catatan Rapat & Feedback"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/reviews @tablet/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Review & Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/reviews/write @tablet/light": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Tulis Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/reviews/history @tablet/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Riwayat Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/reviews/period @tablet/light": {
+  "overflowX": 0,
+  "targets": 45,
+  "smallTargets": 39,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi Bulanan & Kuartalan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/reviews/lessons @tablet/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Pelajaran & Debrief"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/reports @tablet/light": {
+  "overflowX": 208,
+  "targets": 46,
+  "smallTargets": 29,
+  "smallText": 0,
+  "h1": [
+   "Laporan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/settings @tablet/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Pengaturan"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": []
+ },
+ "/f/contoh-token @tablet/light": {
+  "overflowX": 0,
+  "targets": 0,
+  "smallTargets": 0,
+  "smallText": 0,
+  "h1": [
+   "Tautan Tidak Valid"
+  ],
+  "title": "Life OS",
+  "axe": null,
+  "errors": [
+   "error: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+   "error: Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ]
+ },
+ "/ @desktop/light": {
+  "overflowX": 0,
+  "targets": 56,
+  "smallTargets": 54,
+  "smallText": 0,
+  "h1": [
+   "Hari ini"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/capture @desktop/light": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 2,
+  "h1": [
+   "Quick Capture & Idea Inbox"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/planning @desktop/light": {
+  "overflowX": 0,
+  "targets": 36,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Perencanaan & Timeline (Planning)"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/planning/add @desktop/light": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Tambah Agenda Baru"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/planning/month @desktop/light": {
+  "overflowX": 0,
+  "targets": 97,
+  "smallTargets": 96,
+  "smallText": 0,
+  "h1": [
+   "Planner Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/planning/timeline @desktop/light": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Timeline Agenda"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 2
+   },
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/projects @desktop/light": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Proyek & Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/projects/manage @desktop/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 29,
+  "smallText": 0,
+  "h1": [
+   "Kelola Proyek"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/projects/tasks @desktop/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Kelola Tugas (Tasks)"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/projects/milestones @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Milestone Proyek"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/focus @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Mode Fokus"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals @desktop/light": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 2,
+  "h1": [
+   "Goals & Strategic OKRs"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/goals/annual @desktop/light": {
+  "overflowX": 0,
+  "targets": 41,
+  "smallTargets": 40,
+  "smallText": 1,
+  "h1": [
+   "Goals Tahunan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/manage @desktop/light": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 2,
+  "h1": [
+   "Goals & Strategic OKRs"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/habits @desktop/light": {
+  "overflowX": 0,
+  "targets": 59,
+  "smallTargets": 58,
+  "smallText": 0,
+  "h1": [
+   "Habits & Rutinitas"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/habits/calendar @desktop/light": {
+  "overflowX": 0,
+  "targets": 58,
+  "smallTargets": 26,
+  "smallText": 0,
+  "h1": [
+   "Kalender Habit Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 53
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/habits/analytics @desktop/light": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Analitik Kebiasaan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/habits/manage @desktop/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 29,
+  "smallText": 0,
+  "h1": [
+   "Kelola Kebiasaan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health @desktop/light": {
+  "overflowX": 0,
+  "targets": 48,
+  "smallTargets": 43,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan & Vitalitas (Health)"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/health/nutrition @desktop/light": {
+  "overflowX": 0,
+  "targets": 36,
+  "smallTargets": 35,
+  "smallText": 0,
+  "h1": [
+   "Nutrisi & Makanan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 2
+   },
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 4
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/health/workout @desktop/light": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Workout"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/health/metrics @desktop/light": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 32,
+  "smallText": 0,
+  "h1": [
+   "Body Metrics"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/health/body @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Progres Tubuh"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal @desktop/light": {
+  "overflowX": 0,
+  "targets": 46,
+  "smallTargets": 31,
+  "smallText": 2,
+  "h1": [
+   "Journal & Reflection"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 4
+   }
+  ],
+  "errors": []
+ },
+ "/journal/today @desktop/light": {
+  "overflowX": 0,
+  "targets": 43,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Refleksi Hari Ini"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 4
+   }
+  ],
+  "errors": []
+ },
+ "/journal/write @desktop/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 32,
+  "smallText": 0,
+  "h1": [
+   "Tulis Evaluasi (Review)"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/journal/entries @desktop/light": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Riwayat Evaluasi (Reviews)"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning @desktop/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 29,
+  "smallText": 3,
+  "h1": [
+   "Knowledge & Learning"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/sessions @desktop/light": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 30,
+  "smallText": 0,
+  "h1": [
+   "Sesi Pembelajaran"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/learning/schedule @desktop/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Jadwal Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/dictionary @desktop/light": {
+  "overflowX": 0,
+  "targets": 31,
+  "smallTargets": 30,
+  "smallText": 0,
+  "h1": [
+   "Kamus Saya"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/reading @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Catatan Bacaan & Pengetahuan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/rules @desktop/light": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 2,
+  "h1": [
+   "Personal Rules & Daily Compass"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/rules/decisions @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Log Keputusan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/mirror @desktop/light": {
+  "overflowX": 0,
+  "targets": 39,
+  "smallTargets": 38,
+  "smallText": 0,
+  "h1": [
+   "Self-Awareness Mirror"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/mirror/new @desktop/light": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Refleksi Diri Baru"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 7
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/mirror/goals @desktop/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Growth Goals"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/mirror/feedback @desktop/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Feedback Kolega"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/light": {
+  "overflowX": 0,
+  "targets": 48,
+  "smallTargets": 47,
+  "smallText": 3,
+  "h1": [
+   "Keuangan & Kekayaan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "definition-list",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 4
+   }
+  ],
+  "errors": []
+ },
+ "/finance/record @desktop/light": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 31,
+  "smallText": 0,
+  "h1": [
+   "Catat Transaksi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 2
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/finance/ledger @desktop/light": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 0,
+  "h1": [
+   "Buku Kas & Distribusi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/finance/budget @desktop/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Anggaran Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wealth @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Aset & Liabilitas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/goals @desktop/light": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Target Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @desktop/light": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 1,
+  "h1": [
+   "Wishlist & Keputusan Beli"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work @desktop/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Career & Job Pipeline"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/work/applications @desktop/light": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Career & Job Pipeline"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/work/roadmap @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Peta Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/visits @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Catatan Kerja & Kunjungan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/portfolio @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Studi Kasus Portofolio"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/meetings @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Catatan Rapat & Feedback"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews @desktop/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Review & Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/reviews/write @desktop/light": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Tulis Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/reviews/history @desktop/light": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Riwayat Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/reviews/period @desktop/light": {
+  "overflowX": 0,
+  "targets": 45,
+  "smallTargets": 39,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi Bulanan & Kuartalan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/lessons @desktop/light": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Pelajaran & Debrief"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reports @desktop/light": {
+  "overflowX": 0,
+  "targets": 46,
+  "smallTargets": 29,
+  "smallText": 0,
+  "h1": [
+   "Laporan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/settings @desktop/light": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Pengaturan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 4
+   }
+  ],
+  "errors": []
+ },
+ "/f/contoh-token @desktop/light": {
+  "overflowX": 0,
+  "targets": 0,
+  "smallTargets": 0,
+  "smallText": 0,
+  "h1": [
+   "Tautan Tidak Valid"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": [
+   "error: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+   "error: Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ]
+ },
+ "/ @desktop/dark": {
+  "overflowX": 0,
+  "targets": 56,
+  "smallTargets": 54,
+  "smallText": 0,
+  "h1": [
+   "Hari ini"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/capture @desktop/dark": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 2,
+  "h1": [
+   "Quick Capture & Idea Inbox"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/planning @desktop/dark": {
+  "overflowX": 0,
+  "targets": 36,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Perencanaan & Timeline (Planning)"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/planning/add @desktop/dark": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Tambah Agenda Baru"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/planning/month @desktop/dark": {
+  "overflowX": 0,
+  "targets": 97,
+  "smallTargets": 96,
+  "smallText": 0,
+  "h1": [
+   "Planner Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/planning/timeline @desktop/dark": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Timeline Agenda"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 2
+   },
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/projects @desktop/dark": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Proyek & Tugas"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/projects/manage @desktop/dark": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 29,
+  "smallText": 0,
+  "h1": [
+   "Kelola Proyek"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/projects/tasks @desktop/dark": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Kelola Tugas (Tasks)"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/projects/milestones @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Milestone Proyek"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/focus @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Mode Fokus"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals @desktop/dark": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 2,
+  "h1": [
+   "Goals & Strategic OKRs"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/goals/annual @desktop/dark": {
+  "overflowX": 0,
+  "targets": 41,
+  "smallTargets": 40,
+  "smallText": 1,
+  "h1": [
+   "Goals Tahunan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/goals/manage @desktop/dark": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 2,
+  "h1": [
+   "Goals & Strategic OKRs"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/habits @desktop/dark": {
+  "overflowX": 0,
+  "targets": 59,
+  "smallTargets": 58,
+  "smallText": 0,
+  "h1": [
+   "Habits & Rutinitas"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/habits/calendar @desktop/dark": {
+  "overflowX": 0,
+  "targets": 58,
+  "smallTargets": 26,
+  "smallText": 0,
+  "h1": [
+   "Kalender Habit Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/habits/analytics @desktop/dark": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Analitik Kebiasaan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/habits/manage @desktop/dark": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 29,
+  "smallText": 0,
+  "h1": [
+   "Kelola Kebiasaan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/health @desktop/dark": {
+  "overflowX": 0,
+  "targets": 48,
+  "smallTargets": 43,
+  "smallText": 0,
+  "h1": [
+   "Kesehatan & Vitalitas (Health)"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/health/nutrition @desktop/dark": {
+  "overflowX": 0,
+  "targets": 36,
+  "smallTargets": 35,
+  "smallText": 0,
+  "h1": [
+   "Nutrisi & Makanan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "button-name",
+    "impact": "critical",
+    "nodes": 2
+   },
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 4
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/health/workout @desktop/dark": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Workout"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/health/metrics @desktop/dark": {
+  "overflowX": 0,
+  "targets": 33,
+  "smallTargets": 32,
+  "smallText": 0,
+  "h1": [
+   "Body Metrics"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/health/body @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Progres Tubuh"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/journal @desktop/dark": {
+  "overflowX": 0,
+  "targets": 46,
+  "smallTargets": 31,
+  "smallText": 2,
+  "h1": [
+   "Journal & Reflection"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/journal/today @desktop/dark": {
+  "overflowX": 0,
+  "targets": 43,
+  "smallTargets": 28,
+  "smallText": 0,
+  "h1": [
+   "Refleksi Hari Ini"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 3
+   }
+  ],
+  "errors": []
+ },
+ "/journal/write @desktop/dark": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 32,
+  "smallText": 0,
+  "h1": [
+   "Tulis Evaluasi (Review)"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/journal/entries @desktop/dark": {
+  "overflowX": 0,
+  "targets": 23,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Riwayat Evaluasi (Reviews)"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning @desktop/dark": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 29,
+  "smallText": 3,
+  "h1": [
+   "Knowledge & Learning"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/sessions @desktop/dark": {
+  "overflowX": 0,
+  "targets": 32,
+  "smallTargets": 30,
+  "smallText": 0,
+  "h1": [
+   "Sesi Pembelajaran"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/learning/schedule @desktop/dark": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 22,
+  "smallText": 0,
+  "h1": [
+   "Jadwal Belajar"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/dictionary @desktop/dark": {
+  "overflowX": 0,
+  "targets": 31,
+  "smallTargets": 30,
+  "smallText": 0,
+  "h1": [
+   "Kamus Saya"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/learning/reading @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Catatan Bacaan & Pengetahuan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/rules @desktop/dark": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 2,
+  "h1": [
+   "Personal Rules & Daily Compass"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/rules/decisions @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Log Keputusan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/mirror @desktop/dark": {
+  "overflowX": 0,
+  "targets": 39,
+  "smallTargets": 38,
+  "smallText": 0,
+  "h1": [
+   "Self-Awareness Mirror"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/mirror/new @desktop/dark": {
+  "overflowX": 0,
+  "targets": 26,
+  "smallTargets": 25,
+  "smallText": 0,
+  "h1": [
+   "Refleksi Diri Baru"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/mirror/goals @desktop/dark": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Growth Goals"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/mirror/feedback @desktop/dark": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Feedback Kolega"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/dark": {
+  "overflowX": 0,
+  "targets": 48,
+  "smallTargets": 47,
+  "smallText": 3,
+  "h1": [
+   "Keuangan & Kekayaan"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "definition-list",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 4
+   }
+  ],
+  "errors": []
+ },
+ "/finance/record @desktop/dark": {
+  "overflowX": 0,
+  "targets": 34,
+  "smallTargets": 31,
+  "smallText": 0,
+  "h1": [
+   "Catat Transaksi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 1
+   },
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 2
+   }
+  ],
+  "errors": []
+ },
+ "/finance/ledger @desktop/dark": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 34,
+  "smallText": 0,
+  "h1": [
+   "Buku Kas & Distribusi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/finance/budget @desktop/dark": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Anggaran Bulanan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wealth @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Aset & Liabilitas"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/goals @desktop/dark": {
+  "overflowX": 0,
+  "targets": 24,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Target Keuangan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @desktop/dark": {
+  "overflowX": 0,
+  "targets": 29,
+  "smallTargets": 28,
+  "smallText": 1,
+  "h1": [
+   "Wishlist & Keputusan Beli"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work @desktop/dark": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Career & Job Pipeline"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/work/applications @desktop/dark": {
+  "overflowX": 0,
+  "targets": 38,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Career & Job Pipeline"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/work/roadmap @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Peta Karier"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/visits @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Catatan Kerja & Kunjungan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/portfolio @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Studi Kasus Portofolio"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/work/meetings @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Catatan Rapat & Feedback"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews @desktop/dark": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 23,
+  "smallText": 0,
+  "h1": [
+   "Review & Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "select-name",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/reviews/write @desktop/dark": {
+  "overflowX": 0,
+  "targets": 35,
+  "smallTargets": 33,
+  "smallText": 0,
+  "h1": [
+   "Tulis Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "label",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/reviews/history @desktop/dark": {
+  "overflowX": 0,
+  "targets": 28,
+  "smallTargets": 27,
+  "smallText": 0,
+  "h1": [
+   "Riwayat Evaluasi"
+  ],
+  "title": "Life OS",
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "nodes": 1
+   }
+  ],
+  "errors": []
+ },
+ "/reviews/period @desktop/dark": {
+  "overflowX": 0,
+  "targets": 45,
+  "smallTargets": 39,
+  "smallText": 0,
+  "h1": [
+   "Evaluasi Bulanan & Kuartalan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reviews/lessons @desktop/dark": {
+  "overflowX": 0,
+  "targets": 25,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Pelajaran & Debrief"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/reports @desktop/dark": {
+  "overflowX": 0,
+  "targets": 46,
+  "smallTargets": 29,
+  "smallText": 0,
+  "h1": [
+   "Laporan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/settings @desktop/dark": {
+  "overflowX": 0,
+  "targets": 30,
+  "smallTargets": 24,
+  "smallText": 0,
+  "h1": [
+   "Pengaturan"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": []
+ },
+ "/f/contoh-token @desktop/dark": {
+  "overflowX": 0,
+  "targets": 0,
+  "smallTargets": 0,
+  "smallText": 0,
+  "h1": [
+   "Tautan Tidak Valid"
+  ],
+  "title": "Life OS",
+  "axe": [],
+  "errors": [
+   "error: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+   "error: Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ]
+ }
+}
