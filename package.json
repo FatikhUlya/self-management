@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm run build",
     "test:migration": "node scripts/test-migration.mjs",
+    "test:shortcut": "node scripts/test-shortcut.mjs",
     "gen:types": "node scripts/gen-types.mjs"
   },
   "dependencies": {
