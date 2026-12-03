@@ -27,12 +27,12 @@ const db = await freshDb();
 const q = async (sql, params) => (await db.query(sql, params).catch(fail)).rows;
 const one = async (sql, params) => (await q(sql, params))[0];
 
-// LATE_020=1: a database where 020 was never run, which runs it only now,
-// after 021–027 (one real database was in this state).
-const late020 = process.env.LATE_020 === '1';
-const M020 = '020_personal_os_core.sql';
-await applyMigrations(db, migrationFiles((f) => f < '028' && !(late020 && f === M020)));
-if (late020) await applyMigrations(db, [M020]);
+// LATE=004,007,…: a database that never ran these migrations runs them only
+// now, after the others (one real database was missing 004, 007, 019, 020, 021).
+const late = (process.env.LATE ?? '').split(',').filter(Boolean);
+const isLate = (f) => late.some((n) => f.startsWith(n + '_'));
+await applyMigrations(db, migrationFiles((f) => f < '028' && !isLate(f)));
+if (late.length) await applyMigrations(db, migrationFiles((f) => f < '028' && isLate(f)));
 await exec(readFileSync(join(process.cwd(), 'tests', 'fixtures', 'legacy-v1.sql'), 'utf8'));
 
 // Balance per account name, the way the old app computed it.
