@@ -12,6 +12,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useToast } from '@/components/ui/Toast';
 import { GoogleConnectCard } from '@/components/google/GoogleConnect';
 import { BackupPanel, download } from '@/components/settings/BackupPanel';
+import { ShortcutPanel } from '@/components/settings/ShortcutPanel';
 import { useI18n } from '@/lib/i18n/context';
 import { useTheme, type ThemePreference } from '@/lib/hooks/useTheme';
 import { useAuth } from '@/lib/auth';
@@ -128,6 +129,8 @@ export default function SettingsPage() {
         <CardHeader title={t('st_integrations')} />
         <GoogleConnectCard />
       </Card>
+
+      <ShortcutPanel />
 
       <BackupPanel />
 
