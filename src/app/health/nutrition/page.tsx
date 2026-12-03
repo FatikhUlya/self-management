@@ -1,386 +1,124 @@
 ﻿'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { useLocalStorageState } from '@/lib/hooks/useLocalStorageState';
-import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
+import { useEffect, useMemo, useState } from 'react';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { DateNavigator } from '@/components/ui/DateNavigator';
+import { BarChart } from '@/components/ui/Chart';
+import { List, ListItem, ListSection } from '@/components/ui/ListItem';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Icon } from '@/components/ui/Icon';
-import { ProgressBar } from '@/components/ui/ProgressBar';
-import { AiFoodScanner } from '@/components/ui/AiFoodScanner';
-import { WeeklyNutritionAnalytics } from '@/components/health/WeeklyNutritionAnalytics';
-import { todayISO, formatDate } from '@/lib/utils';
-import { MEAL_TYPES, ACTIVITY_LEVELS } from '@/lib/constants';
-import { calculateDailyNutrition, Gender, Goal } from '@/lib/nutritionEngine';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { SkeletonList } from '@/components/ui/Skeleton';
+import { HealthNav } from '@/components/health/HealthNav';
+import { MealSheet } from '@/components/health/MealSheet';
+import { NutritionSummary, useTargets } from '@/components/health/NutritionSummary';
+import { useI18n } from '@/lib/i18n/context';
+import { addDays, daysBetween, formatDate, todayISO } from '@/lib/date';
+import { formatNumber } from '@/lib/format';
+import { useTable } from '@/lib/data/store';
+import { useTableActions } from '@/lib/data/useTableActions';
+import { mealsStore, totals, isMealType, MEAL_TYPES, MEAL_TYPE_LABEL, type Meal } from '@/lib/data/tables/health';
 
-export default function HealthNutritionPage() {
- const { state, addMeal, deleteMeal } = useLifeOS();
- const { t, locale } = useI18n();
- const today = state.selectedDate || todayISO();
+export default function NutritionPage() {
+  const { t, locale } = useI18n();
+  const today = todayISO();
+  const meals = useTable(mealsStore);
+  const actions = useTableActions(mealsStore);
+  const { targets } = useTargets();
+  const [date, setDate] = useState(today);
+  const [editing, setEditing] = useState<Meal | null | undefined>(undefined);
 
- const [activeTab, setActiveTab] = useState<'today' | 'history'>('today');
+  // /health/nutrition?new=1 opens the form (Quick add from older links).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('new')) {
+      setEditing(null);
+      window.history.replaceState(null, '', '/health/nutrition');
+    }
+  }, []);
 
- // Meal form
- const [mealType, setMealType] = useLocalStorageState<'Breakfast' | 'Lunch' | 'Dinner' | 'Snack'>('draft_health_mealType', 'Breakfast');
- const [mealFood, setMealFood] = useLocalStorageState('draft_health_mealFood', '');
- const [mealProtein, setMealProtein] = useLocalStorageState<number>('draft_health_mealProtein', 0);
- const [mealCalories, setMealCalories] = useLocalStorageState<number>('draft_health_mealCalories', 0);
- const [mealCarbs, setMealCarbs] = useLocalStorageState<number>('draft_health_mealCarbs', 0);
- const [mealFat, setMealFat] = useLocalStorageState<number>('draft_health_mealFat', 0);
+  const n = (v: number) => formatNumber(Math.round(v), locale);
+  const ofDay = useMemo(() => meals.items.filter((m) => m.date === date), [meals.items, date]);
+  const groups = useMemo(() => {
+    const types: string[] = [...MEAL_TYPES, ...Array.from(new Set(ofDay.map((m) => m.type ?? ''))).filter((x) => !isMealType(x))];
+    return types
+      .map((type) => [type, ofDay.filter((m) => (m.type ?? '') === type).sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? ''))] as const)
+      .filter(([, list]) => list.length > 0);
+  }, [ofDay]);
 
- const dailyMeals = state.meals.filter((m) => m.date === today);
- const allMealsSorted = [...state.meals].sort((a, b) => b.date.localeCompare(a.date));
- const displayMeals = activeTab === 'today' ? dailyMeals : allMealsSorted;
+  const week = daysBetween(addDays(date, -6), date);
+  const perDay = week.map((d) => {
+    const list = meals.items.filter((m) => m.date === d);
+    return { d, list, sum: totals(list) };
+  });
+  const logged = perDay.filter((x) => x.list.length > 0);
+  const avg = (k: 'calories' | 'protein') => (logged.length ? logged.reduce((s, x) => s + x.sum[k], 0) / logged.length : 0);
+  const typeLabel = (type: string) => (isMealType(type) ? t(MEAL_TYPE_LABEL[type]) : type || t('hl_meal_other'));
 
- const getLatestWeight = () => {
- const logs = [...state.weightLogs].sort((a, b) => b.date.localeCompare(a.date));
- return logs[0] || null;
- };
+  return (
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <PageHeader title={t('mod_health')} actions={<Button variant="primary" icon="plus" onClick={() => setEditing(null)}>{t('hl_add_meal')}</Button>} />
+      <HealthNav />
+      <DateNavigator value={date} onChange={(d) => setDate(d > today ? today : d)} />
 
- const getNutritionTargets = () => {
- const latest = getLatestWeight();
- const w = latest ? Number(latest.weight) : 0;
- const h = Number(state.healthProfile.height || 0);
- const a = Number(state.healthProfile.age || 0);
- const gender = state.healthProfile.gender as Gender || 'male';
- const goal = state.healthProfile.goal as Goal || 'maintain';
- const activity = ACTIVITY_LEVELS.find((l) => l.id === state.healthProfile.activityLevel) || ACTIVITY_LEVELS[2];
- 
- if (!w || !h || !a || !gender || !goal) return null;
+      {meals.status === 'error' ? (
+        <ErrorState description={meals.error?.message} onRetry={() => void mealsStore.reload()} />
+      ) : meals.status !== 'ready' ? (
+        <SkeletonList rows={5} label={t('ui_loading')} />
+      ) : (
+        <>
+          <Card as="section" aria-labelledby="eaten-title">
+            <CardHeader title={<span id="eaten-title">{t('hl_eaten')}</span>} />
+            <NutritionSummary eaten={totals(ofDay)} />
+          </Card>
 
- return calculateDailyNutrition({
- weight_kg: w,
- height_cm: h,
- age_years: a,
- gender,
- activity_level: activity.factor,
- goal
- });
- };
+          {ofDay.length === 0 ? (
+            <EmptyState icon="utensils" title={t('hl_meals_empty')} description={t('hl_meals_empty_hint')} action={{ label: t('hl_add_meal'), onClick: () => setEditing(null), icon: 'plus' }} />
+          ) : (
+            <div className="space-y-5">
+              {groups.map(([type, list]) => (
+                <ListSection key={type} title={typeLabel(type)} meta={`${n(totals(list).calories)} ${t('hl_kcal')}`}>
+                  <List label={typeLabel(type)}>
+                    {list.map((m) => (
+                      <ListItem
+                        key={m.id}
+                        title={m.food}
+                        meta={[
+                          m.portion ? <span key="p">{m.portion}</span> : null,
+                          <span key="m">{t('hl_macro_line', { p: n(Number(m.protein) || 0), c: n(Number(m.carbs) || 0), f: n(Number(m.fat) || 0) })}</span>,
+                        ].filter(Boolean)}
+                        trailing={<span className="text-sm font-medium tabular-nums text-fg">{n(Number(m.calories) || 0)} {t('hl_kcal')}</span>}
+                        onClick={() => setEditing(m)}
+                        actions={[
+                          { label: t('ui_edit'), icon: 'edit', onSelect: () => setEditing(m) },
+                          { label: t('ui_delete'), icon: 'trash', tone: 'danger', onSelect: () => actions.remove(m.id, t('hl_meal_deleted', { name: m.food })) },
+                        ]}
+                      />
+                    ))}
+                  </List>
+                </ListSection>
+              ))}
+            </div>
+          )}
 
- const nutrition = getNutritionTargets();
- const mealGoalCalories = Number(state.healthProfile.mealGoalCalories || nutrition?.calories || 2000);
- 
- const totalCalories = dailyMeals.reduce((s, m) => s + Number(m.calories || 0), 0);
- const totalProtein = dailyMeals.reduce((s, m) => s + Number(m.protein || 0), 0);
- const totalCarbs = dailyMeals.reduce((s, m) => s + Number(m.carbs || 0), 0);
- const totalFat = dailyMeals.reduce((s, m) => s + Number(m.fat || 0), 0);
+          <Card as="section" aria-labelledby="week-title">
+            <CardHeader
+              title={<span id="week-title">{t('hl_week_calories')}</span>}
+              meta={logged.length ? t('hl_avg_line', { kcal: n(avg('calories')), protein: n(avg('protein')) }) : undefined}
+            />
+            <BarChart
+              label={t('hl_week_calories')}
+              data={perDay.map(({ d, list, sum }) => ({ key: d, label: formatDate(d, locale, 'weekday'), title: formatDate(d, locale, 'long'), value: list.length ? Math.round(sum.calories) : null }))}
+              format={(v) => `${n(v)} ${t('hl_kcal')}`}
+              highlight={date}
+              target={targets?.calories}
+            />
+            {targets && <p className="mt-2 text-caption text-fg-muted">{t('hl_target_line_hint', { n: n(targets.calories) })}</p>}
+          </Card>
+        </>
+      )}
 
- // Meal Form Handler
- const handleMealSubmit = async (e: React.FormEvent) => {
- e.preventDefault();
- if (!mealFood.trim()) return;
-
- await addMeal({
- date: today,
- type: mealType,
- food: mealFood,
- protein: mealProtein,
- calories: mealCalories,
- carbs: mealCarbs,
- fat: mealFat,
- portion: '',
- imageUrl: '',
- });
-
- setMealFood('');
- setMealProtein(0);
- setMealCalories(0);
- setMealCarbs(0);
- setMealFat(0);
- };
-
- // AI Scan save handler
- const handleAiSave = async (data: {
- food: string;
- portion: string;
- calories: number;
- carbs: number;
- protein: number;
- fat: number;
- imageUrl: string;
- }) => {
- await addMeal({
- date: today,
- type: mealType, // Use currently selected meal type
- food: data.food,
- protein: data.protein,
- calories: data.calories,
- carbs: data.carbs,
- fat: data.fat,
- portion: data.portion,
- imageUrl: '', // Do not save the heavy base64 image to DB
- });
- };
-
- return (
- <div className="space-y-6 max-w-5xl mx-auto">
- {/* Header */}
- <div className="page-header">
- <div className="page-header-title">
- <Link href="/health" className="icon-btn" aria-label="Kembali"><Icon name="arrowLeft" size={18} /></Link>
- <div>
- <h1 className="page-title">
- {locale === 'id' ? 'Nutrisi & Makanan' : 'Nutrition & Meals'}
- </h1>
- <p className="page-subtitle">
- {locale === 'id' ? 'Catat kalori, protein, dan asupan harian.' : 'Log your daily calories, protein, and meals.'}
- </p>
- </div>
- </div>
- {/* AI Scan Button */}
- <AiFoodScanner onSave={handleAiSave} />
- </div>
-
- {/* Macro Summary Cards (STYLE_GUIDE §4.4: one hero, the rest white) */}
- <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
- {[
- { label: 'Kalori', value: totalCalories, target: mealGoalCalories, unit: 'kkal', hero: true },
- { label: 'Karbohidrat', value: totalCarbs, target: nutrition?.carbs_g, unit: 'g' },
- { label: 'Protein', value: totalProtein, target: nutrition?.protein_g, unit: 'g' },
- { label: 'Lemak', value: totalFat, target: nutrition?.fat_g, unit: 'g' },
- ].map((m) => {
- const pct = m.target ? Math.min(100, (m.value / m.target) * 100) : 0;
- return (
- <Surface key={m.label} variant={m.hero ? 'hero' : 'default'} className="p-4 md:p-5 flex flex-col gap-3">
- <span className="text-[13px] text-muted-foreground">{m.label}</span>
- <p className="figure-lg text-current">
- {Math.round(m.value)}
- <span className="unit">{m.target ? `/ ${Math.round(m.target)} ${m.unit}` : m.unit}</span>
- </p>
- {m.target ? (
- <div
- className={m.hero ? 'h-1.5 rounded-full bg-white/30 overflow-hidden' : 'duo-progress-track'}
- role="progressbar" aria-label={m.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}
- >
- <div className={m.hero ? 'h-full rounded-full bg-white' : 'duo-progress-fill'} style={{ width: `${pct}%` }} />
- </div>
- ) : (
- <span className="text-xs text-muted-foreground">Lengkapi profil untuk target</span>
- )}
- </Surface>
- );
- })}
- </div>
-
- <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
- {/* Meal Tracker */}
- <Surface className="p-4 md:p-6">
- <div className="border-b border-border pb-3 mb-4">
- <h3 className="section-title">
- {t('health_meal_log')}
- </h3>
- <p className="text-xs text-muted-foreground mt-0.5">
- {totalCalories} / {mealGoalCalories} kcal
- </p>
- </div>
-
- <form onSubmit={handleMealSubmit} className="space-y-3">
- <ProgressBar
- value={totalCalories}
- max={mealGoalCalories}
- label={t('health_calorie_progress')}
- detail={`${totalCalories} / ${mealGoalCalories} kcal`}
- />
-
- <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
- <div className="flex flex-col space-y-1">
- <label className="text-xs font-medium text-muted-foreground ">
- {t('health_meal_type')}
- </label>
- <select
- value={mealType}
- onChange={(e) => setMealType(e.target.value as any)}
- className="glass-select"
- >
- {MEAL_TYPES.map((m) => (
- <option key={m} value={m}>
- {m}
- </option>
- ))}
- </select>
- </div>
-
- <div className="flex flex-col space-y-1 sm:col-span-2">
- <label className="text-xs font-medium text-muted-foreground ">
- {t('health_food')}
- </label>
- <input
- type="text"
- required
- placeholder={t('health_food_placeholder')}
- value={mealFood}
- onChange={(e) => setMealFood(e.target.value)}
- className="glass-input"
- />
- </div>
- </div>
-
- <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
- <div className="flex flex-col space-y-1">
- <label className="text-xs font-medium text-muted-foreground ">
- {t('health_calories')}
- </label>
- <input
- type="number"
- min="0"
- step="any"
- required
- value={mealCalories}
- onChange={(e) => setMealCalories(Number(e.target.value))}
- className="glass-input"
- />
- </div>
-
- <div className="flex flex-col space-y-1">
- <label className="text-xs font-medium text-muted-foreground ">
- Karbo
- </label>
- <input
- type="number"
- min="0"
- step="any"
- value={mealCarbs}
- onChange={(e) => setMealCarbs(Number(e.target.value))}
- className="glass-input"
- />
- </div>
-
- <div className="flex flex-col space-y-1">
- <label className="text-xs font-medium text-muted-foreground ">
- {t('health_protein')}
- </label>
- <input
- type="number"
- min="0"
- step="any"
- required
- value={mealProtein}
- onChange={(e) => setMealProtein(Number(e.target.value))}
- className="glass-input"
- />
- </div>
-
- <div className="flex flex-col space-y-1">
- <label className="text-xs font-medium text-muted-foreground ">
- Lemak
- </label>
- <input
- type="number"
- min="0"
- step="any"
- value={mealFat}
- onChange={(e) => setMealFat(Number(e.target.value))}
- className="glass-input"
- />
- </div>
- </div>
-
- <Button type="submit" variant="primary" icon="plus" className="w-full">
- {t('health_add_meal')}
- </Button>
- </form>
- </Surface>
-
- {/* Daily Logs List (Meals today) */}
- <Surface className="p-4 md:p-6">
- <div className="border-b border-border pb-3 mb-4 flex items-center justify-between">
- <div>
- <h3 className="section-title">
- {activeTab === 'today' ? t('health_meals_today') : locale === 'id' ? 'Riwayat Logs' : 'Logs History'}
- </h3>
- <p className="text-xs text-muted-foreground mt-0.5">
- {displayMeals.length} logs saved
- </p>
- </div>
- <div role="tablist" className="seg">
- <button 
- onClick={() => setActiveTab('today')}
- role="tab" aria-selected={activeTab === 'today'} className="seg-item"
- >
- {locale === 'id' ? 'Hari Ini' : 'Today'}
- </button>
- <button 
- onClick={() => setActiveTab('history')}
- role="tab" aria-selected={activeTab === 'history'} className="seg-item"
- >
- {locale === 'id' ? 'Riwayat' : 'History'}
- </button>
- </div>
- </div>
-
- <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
- {displayMeals.length > 0 ? (
- displayMeals.map((meal) => (
- <div 
- key={meal.id} 
- className="p-3 rounded-lg bg-muted flex justify-between items-start gap-3"
- >
- <div className="flex gap-3 min-w-0 flex-1">
- {/* Thumbnail if available */}
- {meal.imageUrl && (
- <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-border">
- <img 
- src={meal.imageUrl} 
- alt={meal.food} 
- className="w-full h-full object-cover"
- />
- </div>
- )}
- <div className="min-w-0">
- <strong className="text-xs text-foreground block truncate">
- {activeTab === 'history' && <span className="text-muted-foreground mr-1">{formatDate(meal.date, { short: true, locale })} &bull;</span>}
- {meal.type}: {meal.food}
- </strong>
- {meal.portion && (
- <span className="text-xs text-muted-foreground block">{meal.portion}</span>
- )}
- <div className="flex flex-wrap gap-x-2 gap-y-0.5 mt-1">
- <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-full">
- {meal.calories} kcal
- </span>
- {(meal.carbs > 0) && (
- <span className="text-xs font-semibold text-blue-600 dark:text-blue-300 bg-blue-500/10 px-2 py-0.5 rounded-full">
- K: {meal.carbs}g
- </span>
- )}
- <span className="text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 px-2 py-0.5 rounded-full">
- P: {meal.protein}g
- </span>
- {(meal.fat > 0) && (
- <span className="text-xs font-semibold text-yellow-700 dark:text-yellow-300 bg-yellow-500/10 px-2 py-0.5 rounded-full">
- L: {meal.fat}g
- </span>
- )}
- </div>
- </div>
- </div>
- <button
- onClick={() => deleteMeal(meal.id)}
- className="icon-btn hover:text-destructive"
- title={t('delete')}
- >
- <Icon name="trash" size={12} />
- </button>
- </div>
- ))
- ) : (
- <EmptyState />
- )}
- </div>
- </Surface>
- </div>
-
- <WeeklyNutritionAnalytics 
- meals={state.meals} 
- targetNutrition={nutrition} 
- baseGoalCalories={mealGoalCalories}
- today={today}
- locale={locale}
- />
- </div>
- );
+      <MealSheet open={editing !== undefined} meal={editing} date={date} onClose={() => setEditing(undefined)} />
+    </div>
+  );
 }

@@ -13,7 +13,8 @@ import {
   journalsStore, journalOn, checksOf, saveJournal, PRAYERS, PRAYER_LABEL, WATER_GOAL, type Prayer,
 } from '@/lib/data/tables/journals';
 
-export function DailyChecksCard({ date, className }: { date: string; className?: string }) {
+/** Water and prayers of a day, saved in that day's journal entry. waterOnly: the Health page. */
+export function DailyChecksCard({ date, className, waterOnly = false }: { date: string; className?: string; waterOnly?: boolean }) {
   const t = useT();
   const toast = useToast();
   const items = useTable(journalsStore).items;
@@ -29,14 +30,18 @@ export function DailyChecksCard({ date, className }: { date: string; className?:
 
   return (
     <Card as="section" className={cn('space-y-5', className)} aria-labelledby="checks-title">
-      <h2 id="checks-title" className="text-base font-semibold text-fg">{t('jr_checks')}</h2>
+      <h2 id="checks-title" className="text-base font-semibold text-fg">{waterOnly ? t('jr_water') : t('jr_checks')}</h2>
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="inline-flex items-center gap-2 text-sm font-medium text-fg">
+          {waterOnly ? (
             <Icon name="droplet" size={16} className="text-primary-text" />
-            {t('jr_water')}
-          </h3>
+          ) : (
+            <h3 className="inline-flex items-center gap-2 text-sm font-medium text-fg">
+              <Icon name="droplet" size={16} className="text-primary-text" />
+              {t('jr_water')}
+            </h3>
+          )}
           <span className="text-sm tabular-nums text-fg-muted">{t('jr_water_count', { count: water, goal: WATER_GOAL })}</span>
         </div>
         <div className="flex items-center gap-2">
@@ -50,6 +55,7 @@ export function DailyChecksCard({ date, className }: { date: string; className?:
         </div>
       </div>
 
+      {!waterOnly && (
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="inline-flex items-center gap-2 text-sm font-medium text-fg">
@@ -76,6 +82,7 @@ export function DailyChecksCard({ date, className }: { date: string; className?:
           ))}
         </div>
       </div>
+      )}
     </Card>
   );
 }

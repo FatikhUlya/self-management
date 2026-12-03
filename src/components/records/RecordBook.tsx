@@ -17,21 +17,7 @@ import { isTaskDone } from '@/lib/hooks/useLinks';
 import { Linkify } from '@/components/ui/Linkify';
 import type { LifeGoal } from '@/lib/lifeGoals';
 import Link from 'next/link';
-
-/** Downscale a picked photo to a small JPEG data URL so it fits in a row. */
-async function compressPhoto(file: File, max = 720): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => {
-      const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url;
-    });
-    const s = Math.min(1, max / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.72);
-  } finally { URL.revokeObjectURL(url); }
-}
+import { compressPhoto } from '@/lib/photo';
 
 export function RecordBook({ kind }: { kind: keyof typeof RECORD_KINDS }) {
   const def = RECORD_KINDS[kind];

@@ -129,6 +129,9 @@ eq('income and expense totals unchanged (transfers excluded)', totalsAfter, tota
 eq('categories renamed', (await q(`SELECT category FROM transactions WHERE id IN ('1c000000-0000-4000-a000-000000000001','1c000000-0000-4000-a000-000000000003','1c000000-0000-4000-a000-000000000011','1c000000-0000-4000-a000-000000000014') ORDER BY id`)).map((r) => r.category), ['Gaji', 'Belanja & Kebutuhan', 'Investasi', 'Pendidikan']);
 eq('budgets renamed unless taken', (await q(`SELECT category, limit_amount::int FROM budgets ORDER BY limit_amount`)).map((r) => `${r.category}:${r.limit_amount}`), ['Pendidikan:200000', 'Belanja & Hiburan:500000', 'Belanja & Kebutuhan:700000']);
 eq('savings linked to account', (await one(`SELECT a.name FROM financial_goals g JOIN financial_accounts a ON a.id = g.account_id`)).name, 'BCA');
+await q(`INSERT INTO life_records (id, user_id, kind, title, data) VALUES ('1d000000-0000-4000-a000-0000000000f1', $1, 'workout_program', 'Push A', '{"exercises":["Bench"]}')`, [A]);
+eq('workout programs can be saved', (await one(`SELECT count(*)::int AS n FROM life_records WHERE kind = 'workout_program'`)).n, 1);
+await q(`DELETE FROM life_records WHERE kind = 'workout_program'`);
 eq('schema version', (await q(`SELECT DISTINCT schema_version FROM users`)).map((r) => r.schema_version), [2]);
 
 // ── Second run changes nothing ──

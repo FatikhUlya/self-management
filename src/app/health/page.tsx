@@ -1,844 +1,121 @@
 'use client';
 
-import { Linkify } from '@/components/ui/Linkify';
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
-import { MetricCard } from '@/components/ui/MetricCard';
-import { ProgressBar } from '@/components/ui/ProgressBar';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { Badge } from '@/components/ui/Badge';
-import { Icon } from '@/components/ui/Icon';
-import { SubpageLinks } from '@/components/ui/SubpageLinks';
-import { DailyChecks } from '@/components/daily/DailyChecks';
+import { useEffect, useMemo, useState } from 'react';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { DateNavigator } from '@/components/ui/DateNavigator';
+import { List, ListItem } from '@/components/ui/ListItem';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { SkeletonList } from '@/components/ui/Skeleton';
+import { DailyChecksCard } from '@/components/journal/DailyChecksCard';
+import { HealthNav } from '@/components/health/HealthNav';
+import { MealSheet } from '@/components/health/MealSheet';
+import { WeightSheet } from '@/components/health/WeightSheet';
+import { CardioSheet } from '@/components/health/CardioSheet';
+import { NutritionSummary } from '@/components/health/NutritionSummary';
+import { useI18n } from '@/lib/i18n/context';
+import { formatDate, todayISO } from '@/lib/date';
+import { formatNumber } from '@/lib/format';
+import { useTable } from '@/lib/data/store';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { StaggerGroup, StaggerItem } from '@/lib/animations';
-import { formatDate, todayISO, percent, cn } from '@/lib/utils';
-import { ACTIVITY_LEVELS, MEAL_TYPES, WORKOUT_PROGRAM_NAMES } from '@/lib/constants';
-import { DateStamp } from '@/components/ui/DateStamp';
+  mealsStore, workoutsStore, weightLogsStore, exercisesStore, setsStore, totals, latestWeight, isStrength, isCardioType,
+  exercisesByWorkout, readActiveSession, CARDIO_LABEL, type Workout,
+} from '@/lib/data/tables/health';
 
-export default function HealthPage() {
-  const { 
-    state, 
-    addMeal, 
-    deleteMeal, 
-    addWorkout, 
-    deleteWorkout, 
-    saveWeightLog, 
-    deleteWeightLog,
-    updateHealthProfile 
-  } = useLifeOS();
+export default function HealthTodayPage() {
   const { t, locale } = useI18n();
-  const today = state.selectedDate || todayISO();
+  const today = todayISO();
+  const meals = useTable(mealsStore);
+  const workouts = useTable(workoutsStore);
+  const weights = useTable(weightLogsStore);
+  const exercises = useTable(exercisesStore);
+  const sets = useTable(setsStore);
+  const [date, setDate] = useState(today);
+  const [adding, setAdding] = useState<'meal' | 'weight' | 'cardio' | null>(null);
+  const [inSession, setInSession] = useState(false);
+  useEffect(() => setInSession(readActiveSession() !== null), []);
 
-  // Active Main Tab
-  const [activeTab, setActiveTab] = useState<'nutrition' | 'workout' | 'metrics'>('nutrition');
-
-  // Modals
-  const [isAddMealModalOpen, setIsAddMealModalOpen] = useState(false);
-  const [isAddWorkoutModalOpen, setIsAddWorkoutModalOpen] = useState(false);
-  const [isAddWeightModalOpen, setIsAddWeightModalOpen] = useState(false);
-
-  // Form states: Meal
-  const [mealFood, setMealFood] = useState('');
-  const [mealCalories, setMealCalories] = useState<number>(400);
-  const [mealProtein, setMealProtein] = useState<number>(25);
-  const [mealCarbs, setMealCarbs] = useState<number>(45);
-  const [mealFat, setMealFat] = useState<number>(12);
-  const [mealType, setMealType] = useState<'Breakfast' | 'Lunch' | 'Dinner' | 'Snack'>('Lunch');
-  const [mealPortion, setMealPortion] = useState('1 porsi');
-
-  // Inline Quick Add Meal
-  const [quickMealFood, setQuickMealFood] = useState('');
-  const [quickMealCalories, setQuickMealCalories] = useState('450');
-  const [quickMealProtein, setQuickMealProtein] = useState('25');
-  const [quickMealType, setQuickMealType] = useState<'Breakfast' | 'Lunch' | 'Dinner' | 'Snack'>('Lunch');
-
-  // Form states: Workout
-  const [workoutProgram, setWorkoutProgram] = useState(WORKOUT_PROGRAM_NAMES[0] || 'Lari');
-  const [workoutMinutes, setWorkoutMinutes] = useState<number>(45);
-  const [workoutCategory, setWorkoutCategory] = useState<'strength' | 'simple'>('strength');
-  const [workoutNotes, setWorkoutNotes] = useState('');
-
-  // Form states: Weight
-  const [newWeight, setNewWeight] = useState<number>(68);
-  const [weightNotes, setWeightNotes] = useState('');
-
-  // Computations
-  const getLatestWeight = () => {
-    const logs = [...state.weightLogs].sort((a, b) => b.date.localeCompare(a.date));
-    return logs[0] || null;
-  };
-
-  const latestWeight = getLatestWeight();
-
-  const calculateTdee = () => {
-    const w = latestWeight ? Number(latestWeight.weight) : 0;
-    const h = Number(state.healthProfile.height || 0);
-    const a = Number(state.healthProfile.age || 0);
-    const activity = ACTIVITY_LEVELS.find((l) => l.id === state.healthProfile.activityLevel) || ACTIVITY_LEVELS[2];
-    if (!w || !h || !a) return 0;
-    const bmr = 10 * w + 6.25 * h - 5 * a + 5;
-    return Math.round(bmr * activity.factor);
-  };
-
-  const tdee = calculateTdee();
-  const mealGoalCalories = Number(state.healthProfile.mealGoalCalories || tdee || 2000);
-  
-  const dailyMeals = state.meals.filter((m) => m.date === today);
-  const totalCalories = dailyMeals.reduce((s, m) => s + Number(m.calories || 0), 0);
-  const totalProtein = dailyMeals.reduce((s, m) => s + Number(m.protein || 0), 0);
-  const totalCarbs = dailyMeals.reduce((s, m) => s + Number(m.carbs || 0), 0);
-  const totalFat = dailyMeals.reduce((s, m) => s + Number(m.fat || 0), 0);
-
-  const dailyWorkouts = state.workouts.filter((w) => w.date === today);
-  const totalWorkoutMins = dailyWorkouts.reduce((s, w) => s + Number(w.minutes || 0), 0);
-
-  const caloriePercent = mealGoalCalories > 0 ? Math.min(100, Math.round((totalCalories / mealGoalCalories) * 100)) : 0;
-
-  // Handlers
-  const handleQuickAddMeal = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!quickMealFood.trim()) return;
-
-    await addMeal({
-      date: today,
-      type: quickMealType,
-      food: quickMealFood.trim(),
-      calories: Number(quickMealCalories) || 0,
-      protein: Number(quickMealProtein) || 0,
-      carbs: 0,
-      fat: 0,
-      portion: '1 porsi',
-      imageUrl: '',
-    });
-
-    setQuickMealFood('');
-  };
-
-  const handleMealSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!mealFood.trim()) return;
-
-    await addMeal({
-      date: today,
-      type: mealType,
-      food: mealFood.trim(),
-      calories: Number(mealCalories) || 0,
-      protein: Number(mealProtein) || 0,
-      carbs: Number(mealCarbs) || 0,
-      fat: Number(mealFat) || 0,
-      portion: mealPortion || '1 porsi',
-      imageUrl: '',
-    });
-
-    setMealFood('');
-    setIsAddMealModalOpen(false);
-  };
-
-  const handleWorkoutSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    await addWorkout({
-      date: today,
-      program: workoutProgram,
-      category: workoutCategory,
-      type: workoutProgram,
-      minutes: Number(workoutMinutes) || 30,
-      notes: workoutNotes,
-    });
-
-    setWorkoutNotes('');
-    setIsAddWorkoutModalOpen(false);
-  };
-
-  const handleWeightSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newWeight) return;
-
-    await saveWeightLog(Number(newWeight), weightNotes, today);
-    setWeightNotes('');
-    setIsAddWeightModalOpen(false);
-  };
+  const n = (v: number, d = 0) => formatNumber(v, locale, d);
+  const ofDay = useMemo(() => meals.items.filter((m) => m.date === date), [meals.items, date]);
+  const trained = useMemo(() => workouts.items.filter((w) => w.date === date), [workouts.items, date]);
+  const byWorkout = useMemo(() => exercisesByWorkout(exercises.items, sets.items), [exercises.items, sets.items]);
+  const weightOfDay = weights.items.find((w) => w.date === date);
+  const latest = latestWeight(weights.items.filter((w) => w.date <= date));
+  const name = (w: Workout) => (isStrength(w) ? w.program || w.type || t('hl_strength') : isCardioType(w.activity) ? t(CARDIO_LABEL[w.activity]) : w.activity || w.program || t('hl_cardio'));
+  const failed = [meals, workouts, weights].find((s) => s.status === 'error');
 
   return (
-    <StaggerGroup className="space-y-6 max-w-7xl mx-auto">
-      {/* ═══════════════ Header ═══════════════ */}
-      <StaggerItem>
-        <div className="page-header">
-          <div>
-            <DateStamp />
-            <h1 className="page-title">
-              Kesehatan & Vitalitas (Health)
-            </h1>
-            <p className="page-subtitle">
-              Pantau nutrisi harian, asupan kalori & makro, aktivitas latihan fisik, dan metrik tubuh.
-            </p>
-          </div>
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <PageHeader title={t('mod_health')} actions={<Button variant="primary" icon="plus" onClick={() => setAdding('meal')}>{t('hl_add_meal')}</Button>} />
+      <HealthNav />
+      <DateNavigator value={date} onChange={(d) => setDate(d > today ? today : d)} />
 
-          <div className="flex items-center flex-wrap gap-2 shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              icon="activity"
-              onClick={() => setIsAddWeightModalOpen(true)}
-              className="text-xs font-medium hidden md:inline-flex"
-            >
-              Catat Berat
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              icon="dumbbell"
-              onClick={() => setIsAddWorkoutModalOpen(true)}
-              className="text-xs font-medium hidden md:inline-flex"
-            >
-              Catat Workout
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              icon="plus"
-              onClick={() => setIsAddMealModalOpen(true)}
-              className="text-xs font-semibold shadow-card"
-            >
-              Catat Makanan
-            </Button>
-          </div>
-        </div>
-      </StaggerItem>
+      {failed ? (
+        <ErrorState description={failed.error?.message} onRetry={() => void Promise.all([mealsStore.reload(), workoutsStore.reload(), weightLogsStore.reload()])} />
+      ) : meals.status !== 'ready' || workouts.status !== 'ready' || weights.status !== 'ready' ? (
+        <SkeletonList rows={5} label={t('ui_loading')} />
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card as="section" aria-labelledby="food-title" className="lg:col-span-2">
+            <CardHeader
+              title={<span id="food-title">{t('hl_eaten')}</span>}
+              meta={<Button size="sm" variant="ghost" href="/health/nutrition" icon="arrowRight">{t('hl_meals_n', { count: ofDay.length })}</Button>}
+            />
+            <NutritionSummary eaten={totals(ofDay)} />
+          </Card>
 
-      <StaggerItem>
-        <SubpageLinks
-          stacked
-          label="Halaman kesehatan"
-          links={[
-            { href: '/health/nutrition', icon: 'apple', title: 'Nutrisi & Makanan', detail: `${dailyMeals.length} makanan · ${totalCalories} kkal hari ini` },
-            { href: '/health/workout', icon: 'dumbbell', title: 'Workout', detail: `${dailyWorkouts.length} sesi hari ini` },
-            { href: '/health/metrics', icon: 'activity', title: 'Metrik Tubuh & TDEE', detail: 'Berat, tinggi, target kalori' },
-            { href: '/health/body', icon: 'ruler', title: 'Progres Tubuh', detail: 'Lingkar tubuh & foto progres' },
-          ]}
-        />
-      </StaggerItem>
-
-      {/* ═══════════════ Top 4-Metric Grid ═══════════════ */}
-      <StaggerItem>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-          <MetricCard glow
-            icon="apple"
-            label="Kalori Hari Ini"
-            value={`${totalCalories} kcal`}
-            detail={`Target: ${mealGoalCalories} kcal (${caloriePercent}%)`}
-          />
-          <MetricCard
-            icon="activity"
-            label="Asupan Protein"
-            value={`${totalProtein}g`}
-            detail="Protein pembangun massa otot"
-          />
-          <MetricCard
-            icon="dumbbell"
-            label="Latihan Fisik"
-            value={`${totalWorkoutMins}m`}
-            detail={`${dailyWorkouts.length} sesi diselesaikan hari ini`}
-          />
-          <MetricCard
-            icon="heart"
-            label="Berat Badan"
-            value={latestWeight ? `${latestWeight.weight} kg` : '—'}
-            detail={tdee > 0 ? `Estimasi TDEE: ${tdee} kcal` : 'Belum ada data'}
-          />
-        </div>
-      </StaggerItem>
-
-      <StaggerItem>
-        <DailyChecks show={['water']} />
-      </StaggerItem>
-
-      {/* ═══════════════ Tab Switcher (desktop; mobile uses the menu above) ═══════════════ */}
-      <StaggerItem className="hidden md:block">
-        <div className="flex items-center justify-between gap-3 min-w-0">
-          <div role="tablist" className="seg">
-            <button
-              onClick={() => setActiveTab('nutrition')}
-              role="tab" aria-selected={activeTab === 'nutrition'} className="seg-item"
-            >
-              <Icon name="apple" size={13} className={activeTab === 'nutrition' ? "text-primary" : "text-muted-foreground"} />
-              Nutrisi & Makanan ({dailyMeals.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('workout')}
-              role="tab" aria-selected={activeTab === 'workout'} className="seg-item"
-            >
-              <Icon name="dumbbell" size={13} className={activeTab === 'workout' ? "text-primary" : "text-muted-foreground"} />
-              Workout & Latihan ({dailyWorkouts.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('metrics')}
-              role="tab" aria-selected={activeTab === 'metrics'} className="seg-item"
-            >
-              <Icon name="activity" size={13} className={activeTab === 'metrics' ? "text-primary" : "text-muted-foreground"} />
-              Metrik Tubuh & TDEE
-            </button>
-          </div>
-
-          <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground tabular-nums shrink-0">
-            <span>{formatDate(today, { locale: locale === 'id' ? 'id-ID' : 'en-US' })}</span>
-          </div>
-        </div>
-      </StaggerItem>
-
-      {/* ═══════════════ TAB 1: NUTRISI & MAKANAN ═══════════════ */}
-      {activeTab === 'nutrition' && (
-        <div className="hidden md:grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left: Meal Log & Inline Add (7 cols) */}
-          <div className="lg:col-span-7 space-y-4">
-            <Surface className="p-5 md:p-6 space-y-4">
-              <div className="flex items-center justify-between border-b border-border/80 pb-3">
-                <div>
-                  <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Icon name="apple" size={14} className="text-muted-foreground" />
-                    Catatan Makanan Hari Ini
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {dailyMeals.length} item tercatat • {totalCalories} kcal total
-                  </p>
-                </div>
-                <Button href="/health/nutrition" size="sm" variant="ghost" icon="arrowRight" className="text-xs">
-                    Analisis Nutrisi
-                  </Button>
-              </div>
-
-              {/* Inline Fast Add Meal */}
-              <form onSubmit={handleQuickAddMeal} className="flex items-center gap-2 bg-muted/20 p-2 rounded-lg border border-border/70 flex-wrap sm:flex-nowrap">
-                <input
-                  type="text"
-                  placeholder="Catat makanan"
-                  value={quickMealFood}
-                  onChange={(e) => setQuickMealFood(e.target.value)}
-                  className="glass-input py-1 text-xs flex-1 bg-background min-w-[120px]" aria-label="Catat makanan"
-/>
-                <input
-                  type="number"
-                  placeholder="kcal"
-                  value={quickMealCalories}
-                  onChange={(e) => setQuickMealCalories(e.target.value)}
-                  className="glass-input py-1 px-2 text-xs w-20 tabular-nums text-center bg-background" aria-label="kcal"
-/>
-                <input
-                  type="number"
-                  placeholder="protein (g)"
-                  value={quickMealProtein}
-                  onChange={(e) => setQuickMealProtein(e.target.value)}
-                  className="glass-input py-1 px-2 text-xs w-20 tabular-nums text-center bg-background" aria-label="protein (g)"
-/>
-                <select
-                  value={quickMealType}
-                  onChange={(e) => setQuickMealType(e.target.value as any)}
-                  className="glass-select py-1 text-xs bg-background"
-                >
-                  {MEAL_TYPES.map((t) => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
-                </select>
-                <Button type="submit" variant="primary" size="sm" disabled={!quickMealFood.trim()} className="text-xs shrink-0 py-1">
-                  Catat
-                </Button>
-              </form>
-
-              {/* Meal List */}
-              <div className="space-y-2 min-h-[220px]">
-                {dailyMeals.length > 0 ? (
-                  dailyMeals.map((meal, index) => (
-                    <motion.div
-                      key={meal.id}
-                      initial={{ opacity: 0, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.02, duration: 0.2 }}
-                      className="group flex items-center justify-between p-3 rounded-lg border border-border/80 bg-muted/20 hover:bg-muted/40 transition-colors shadow-card"
-                    >
-                      <div className="flex items-center gap-3 min-w-0 pr-2">
-                        <Badge tone={meal.type === 'Breakfast' ? 'amber' : meal.type === 'Lunch' ? 'teal' : meal.type === 'Dinner' ? 'blue' : 'gray'}>
-                          {meal.type}
-                        </Badge>
-                        <div className="min-w-0">
-                          <strong className="text-xs font-medium text-foreground block truncate">{meal.food}</strong>
-                          <span className="text-xs text-muted-foreground">{meal.portion || '1 porsi'}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <div className="text-right">
-                          <span className="text-xs font-medium text-foreground tabular-nums block">{meal.calories} kcal</span>
-                          {meal.protein > 0 && (
-                            <span className="text-xs text-emerald-600 dark:text-emerald-400 tabular-nums block">{meal.protein}g protein</span>
-                          )}
-                        </div>
-                        <button
-                          onClick={() => deleteMeal(meal.id)}
-                          className="opacity-100 md:opacity-0 md:group-hover:opacity-100 p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors rounded-md"
-                          title="Hapus"
-                        >
-                          <Icon name="trash" size={12} />
-                        </button>
-                      </div>
-                    </motion.div>
-                  ))
-                ) : (
-                  <EmptyState
-                    title="Belum ada makanan dicatat hari ini"
-                    description="Gunakan form di atas untuk mencatat sarapan, makan siang, atau camilan Anda."
-                    compact
-                  />
-                )}
-              </div>
-            </Surface>
-          </div>
-
-          {/* Right: Nutrition Targets & Macros (5 cols) */}
-          <div className="lg:col-span-5 space-y-4">
-            <Surface className="p-5 md:p-6 space-y-4">
-              <div className="border-b border-border/80 pb-3">
-                <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <Icon name="activity" size={14} className="text-muted-foreground" />
-                  Target Kalori & Makronutrisi
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Realisasi asupan harian terhadap pagu gizi
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <ProgressBar
-                  value={totalCalories}
-                  max={mealGoalCalories}
-                  label="Target Kalori Harian"
-                  detail={`${totalCalories} / ${mealGoalCalories} kcal (${caloriePercent}%)`}
-                />
-
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/60">
-                  <div className="bg-muted/40 p-2.5 rounded-lg border border-border/70 text-center">
-                    <span className="text-xs font-semibold text-muted-foreground block">Protein</span>
-                    <strong className="text-sm font-medium text-foreground tabular-nums mt-0.5 block">{totalProtein}g</strong>
-                  </div>
-                  <div className="bg-muted/40 p-2.5 rounded-lg border border-border/70 text-center">
-                    <span className="text-xs font-semibold text-muted-foreground block">Carbs</span>
-                    <strong className="text-sm font-medium text-foreground tabular-nums mt-0.5 block">{totalCarbs}g</strong>
-                  </div>
-                  <div className="bg-muted/40 p-2.5 rounded-lg border border-border/70 text-center">
-                    <span className="text-xs font-semibold text-muted-foreground block">Fat</span>
-                    <strong className="text-sm font-medium text-foreground tabular-nums mt-0.5 block">{totalFat}g</strong>
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-muted-foreground leading-relaxed">
-                  <span className="font-medium text-foreground">Tips</span> Pertahankan rasio protein minimal 1.6g per kg berat badan untuk memelihara massa otot selama periode defisit atau maintenance.
-                </div>
-              </div>
-            </Surface>
-          </div>
-        </div>
-      )}
-
-      {/* ═══════════════ TAB 2: WORKOUT & LATIHAN ═══════════════ */}
-      {activeTab === 'workout' && (
-        <div className="hidden md:block space-y-4">
-          <Surface className="p-5 md:p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-border/80 pb-3">
-              <div>
-                <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <Icon name="dumbbell" size={14} className="text-muted-foreground" />
-                  Sesi Latihan Hari Ini ({formatDate(today)})
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {dailyWorkouts.length} sesi • {totalWorkoutMins} menit total
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button href="/health/workout" size="sm" variant="ghost" icon="arrowRight" className="text-xs">
-                    Workout Detail & Sets
-                  </Button>
-                <Button
-                  size="sm"
-                  variant="primary"
-                  icon="plus"
-                  onClick={() => setIsAddWorkoutModalOpen(true)}
-                  className="text-xs font-semibold shadow-card"
-                >
-                  Catat Sesi
-                </Button>
-              </div>
-            </div>
-
-            {/* Workouts Grid */}
-            {dailyWorkouts.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {dailyWorkouts.map((workout) => (
-                  <div
-                    key={workout.id}
-                    className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:bg-muted/40 transition-colors flex flex-col justify-between space-y-3"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                            <Icon name="dumbbell" size={14} />
-                          </span>
-                          <strong className="text-xs font-medium text-foreground truncate">{workout.program}</strong>
-                        </div>
-                        <Badge tone="teal" className="text-xs">
-                          {workout.minutes}m
-                        </Badge>
-                      </div>
-
-                      {workout.notes && (
-                        <p className="text-xs text-muted-foreground mt-2 line-clamp-2 leading-relaxed">
-                          <Linkify text={workout.notes} />
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs">
-                      <span className="text-xs text-muted-foreground font-semibold tabular-nums">
-                        {workout.category}
-                      </span>
-                      <button
-                        onClick={() => deleteWorkout(workout.id)}
-                        className="p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md text-muted-foreground hover:text-destructive transition-colors"
-                        title="Hapus sesi"
-                      >
-                        <Icon name="trash" size={13} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+          <Card as="section" aria-labelledby="train-title">
+            <CardHeader title={<span id="train-title">{t('hl_tab_workout')}</span>} />
+            {trained.length === 0 ? (
+              <p className="text-sm text-fg-muted">{date === today ? t('hl_no_workout_today') : t('hl_no_workout_day')}</p>
             ) : (
-              <EmptyState
-                title="Belum ada sesi latihan hari ini"
-                description="Lakukan aktivitas fisik, angkat beban, lari, atau renang lalu catat sesi Anda."
-                action={{
-                  label: 'Catat Sesi Latihan',
-                  onClick: () => setIsAddWorkoutModalOpen(true),
-                }}
-              />
+              <List label={t('hl_tab_workout')}>
+                {trained.map((w) => {
+                  const done = byWorkout.get(w.id) ?? [];
+                  return (
+                    <ListItem
+                      key={w.id}
+                      title={name(w)}
+                      meta={[
+                        w.minutes ? <span key="m">{t('hl_minutes_n', { n: w.minutes })}</span> : null,
+                        isStrength(w) && done.length ? <span key="e" className="line-clamp-1">{done.map((e) => e.name).join(', ')}</span> : null,
+                      ].filter(Boolean)}
+                    />
+                  );
+                })}
+              </List>
             )}
-          </Surface>
+            {date === today && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" icon="play" href="/health/workout">{inSession ? t('hl_continue_session') : t('hl_start_workout')}</Button>
+                <Button size="sm" variant="ghost" icon="activity" onClick={() => setAdding('cardio')}>{t('hl_add_cardio')}</Button>
+              </div>
+            )}
+          </Card>
+
+          <Card as="section" aria-labelledby="weight-title">
+            <CardHeader title={<span id="weight-title">{t('hl_weight')}</span>} meta={<Button size="sm" variant="ghost" href="/health/body" icon="arrowRight">{t('hl_tab_body')}</Button>} />
+            {latest ? (
+              <p className="text-title tabular-nums text-fg">
+                {n(Number(latest.weight), 1)} <span className="text-base font-normal text-fg-muted">kg</span>
+              </p>
+            ) : (
+              <p className="text-sm text-fg-muted">{t('hl_weights_empty')}</p>
+            )}
+            {latest && <p className="text-sm text-fg-muted">{weightOfDay ? t('hl_weighed_today') : t('hl_last_weighed', { date: formatDate(latest.date, locale, 'medium') })}</p>}
+            {date === today && !weightOfDay && (
+              <Button size="sm" variant="secondary" icon="scale" className="mt-3" onClick={() => setAdding('weight')}>{t('hl_add_weight')}</Button>
+            )}
+          </Card>
+
+          <DailyChecksCard date={date} waterOnly className="lg:col-span-2" />
         </div>
       )}
 
-      {/* ═══════════════ TAB 3: METRIK TUBUH & TDEE ═══════════════ */}
-      {activeTab === 'metrics' && (
-        <div className="hidden md:grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left: Weight History (7 cols) */}
-          <div className="lg:col-span-7 space-y-4">
-            <Surface className="p-5 md:p-6 space-y-4">
-              <div className="flex items-center justify-between border-b border-border/80 pb-3">
-                <div>
-                  <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                    <Icon name="activity" size={14} className="text-muted-foreground" />
-                    Riwayat Berat Badan
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Catatan timbangan berat badan terakhir
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="primary"
-                  icon="plus"
-                  onClick={() => setIsAddWeightModalOpen(true)}
-                  className="text-xs font-semibold shadow-card"
-                >
-                  Timbang Berat
-                </Button>
-              </div>
-
-              {state.weightLogs.length > 0 ? (
-                <div className="divide-y divide-border/60">
-                  {[...state.weightLogs]
-                    .sort((a, b) => b.date.localeCompare(a.date))
-                    .slice(0, 8)
-                    .map((log) => (
-                      <div key={log.id} className="py-2.5 flex items-center justify-between group text-xs">
-                        <div className="flex items-center gap-3">
-                          <span className="tabular-nums text-muted-foreground tabular-nums text-xs font-medium">
-                            {formatDate(log.date)}
-                          </span>
-                          {log.notes && (
-                            <span className="text-muted-foreground/80 truncate max-w-xs">• <Linkify text={log.notes} /></span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <strong className="tabular-nums text-foreground font-medium tabular-nums">{log.weight} kg</strong>
-                          <button
-                            onClick={() => deleteWeightLog(log.id)}
-                            className="md:opacity-0 md:group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-colors"
-                            title="Hapus"
-                          >
-                            <Icon name="trash" size={12} />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              ) : (
-                <EmptyState
-                  title="Belum ada riwayat berat badan"
-                  description="Catat berat badan Anda untuk melihat tren dan menghitung kebutuhan kalori."
-                  action={{
-                    label: 'Catat Berat Pertama',
-                    onClick: () => setIsAddWeightModalOpen(true),
-                  }}
-                  compact
-                />
-              )}
-            </Surface>
-          </div>
-
-          {/* Right: TDEE & Body Stats (5 cols) */}
-          <div className="lg:col-span-5 space-y-4">
-            <Surface className="p-5 md:p-6 space-y-4">
-              <div className="border-b border-border/80 pb-3">
-                <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-                  <Icon name="heart" size={14} className="text-muted-foreground" />
-                  Kalkulator TDEE & Profil
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Estimasi kebutuhan kalori harian (Mifflin-St Jeor)
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="bg-muted/40 p-2.5 rounded-lg border border-border/70">
-                    <span className="text-xs text-muted-foreground font-semibold ">Tinggi Badan</span>
-                    <strong className="block text-sm font-medium text-foreground tabular-nums mt-0.5">
-                      {state.healthProfile.height ? `${state.healthProfile.height} cm` : '—'}
-                    </strong>
-                  </div>
-                  <div className="bg-muted/40 p-2.5 rounded-lg border border-border/70">
-                    <span className="text-xs text-muted-foreground font-semibold ">Usia</span>
-                    <strong className="block text-sm font-medium text-foreground tabular-nums mt-0.5">
-                      {state.healthProfile.age ? `${state.healthProfile.age} th` : '—'}
-                    </strong>
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-2">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-muted-foreground font-medium">Estimasi TDEE Harian:</span>
-                    <strong className="text-base font-medium text-foreground tabular-nums">{tdee} kcal</strong>
-                  </div>
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-muted-foreground font-medium">Target Kalori Disetel:</span>
-                    <strong className="text-sm font-semibold text-primary tabular-nums">{mealGoalCalories} kcal</strong>
-                  </div>
-                </div>
-
-                <Button href="/health/metrics" variant="outline" size="sm" icon="edit" className="w-full text-xs mt-1">
-                    Ubah Profil & Target Kalori
-                  </Button>
-              </div>
-            </Surface>
-          </div>
-        </div>
-      )}
-
-      {/* ═══════════════ MODAL: CATAT MAKANAN ═══════════════ */}
-      <Dialog open={isAddMealModalOpen} onOpenChange={setIsAddMealModalOpen}>
-        <DialogContent className="max-w-md p-6 bg-card border-border">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-semibold tracking-tight">Catat Makanan Baru</DialogTitle>
-          </DialogHeader>
-
-          <form onSubmit={handleMealSubmit} className="space-y-4 mt-2">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground ">Nama Makanan</label>
-              <input
-                type="text"
-                required
-                placeholder="Contoh: Dada ayam bakar + nasi merah"
-                value={mealFood}
-                onChange={(e) => setMealFood(e.target.value)}
-                className="glass-input text-xs" aria-label="Contoh: Dada ayam bakar + nasi merah"
-/>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground ">Waktu Makan</label>
-                <select
-                  value={mealType}
-                  onChange={(e) => setMealType(e.target.value as any)}
-                  className="glass-select text-xs w-full"
-                >
-                  {MEAL_TYPES.map((t) => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground ">Porsi</label>
-                <input
-                  type="text"
-                  placeholder="1 porsi / 200g"
-                  value={mealPortion}
-                  onChange={(e) => setMealPortion(e.target.value)}
-                  className="glass-input text-xs" aria-label="1 porsi / 200g"
-/>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground ">Kalori (kcal)</label>
-                <input
-                  type="number"
-                  required
-                  value={mealCalories}
-                  onChange={(e) => setMealCalories(Number(e.target.value))}
-                  className="glass-input text-xs tabular-nums"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground ">Protein (g)</label>
-                <input
-                  type="number"
-                  value={mealProtein}
-                  onChange={(e) => setMealProtein(Number(e.target.value))}
-                  className="glass-input text-xs tabular-nums"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground ">Karbo (g)</label>
-                <input
-                  type="number"
-                  value={mealCarbs}
-                  onChange={(e) => setMealCarbs(Number(e.target.value))}
-                  className="glass-input text-xs tabular-nums"
-                />
-              </div>
-            </div>
-
-            <Button type="submit" variant="primary" size="sm" className="w-full mt-2 font-semibold">
-              Simpan Makanan
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* ═══════════════ MODAL: CATAT WORKOUT ═══════════════ */}
-      <Dialog open={isAddWorkoutModalOpen} onOpenChange={setIsAddWorkoutModalOpen}>
-        <DialogContent className="max-w-md p-6 bg-card border-border">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-semibold tracking-tight">Catat Sesi Latihan</DialogTitle>
-          </DialogHeader>
-
-          <form onSubmit={handleWorkoutSubmit} className="space-y-4 mt-2">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground ">Program / Aktivitas</label>
-              <select
-                value={workoutProgram}
-                onChange={(e) => setWorkoutProgram(e.target.value)}
-                className="glass-select text-xs w-full"
-              >
-                {WORKOUT_PROGRAM_NAMES.map((prog) => (
-                  <option key={prog} value={prog}>{prog}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground ">Durasi (Menit)</label>
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  value={workoutMinutes}
-                  onChange={(e) => setWorkoutMinutes(Number(e.target.value))}
-                  className="glass-input text-xs tabular-nums"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground ">Kategori</label>
-                <select
-                  value={workoutCategory}
-                  onChange={(e) => setWorkoutCategory(e.target.value as any)}
-                  className="glass-select text-xs w-full"
-                >
-                  <option value="strength">Beban (Strength)</option>
-                  <option value="simple">Kardio / Umum</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground ">Catatan Sesi</label>
-              <textarea
-                placeholder="RPE, intensitas, beban tertinggi, atau sensasi otot"
-                value={workoutNotes}
-                onChange={(e) => setWorkoutNotes(e.target.value)}
-                className="glass-input text-xs resize-none h-16" aria-label="RPE, intensitas, beban tertinggi, atau sensasi otot"
-/>
-            </div>
-
-            <Button type="submit" variant="primary" size="sm" className="w-full mt-2 font-semibold">
-              Simpan Sesi Workout
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* ═══════════════ MODAL: CATAT BERAT BADAN ═══════════════ */}
-      <Dialog open={isAddWeightModalOpen} onOpenChange={setIsAddWeightModalOpen}>
-        <DialogContent className="max-w-md p-6 bg-card border-border">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-semibold tracking-tight">Catat Timbangan Berat Badan</DialogTitle>
-          </DialogHeader>
-
-          <form onSubmit={handleWeightSubmit} className="space-y-4 mt-2">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground ">Berat Badan (kg)</label>
-              <input
-                type="number"
-                step="0.1"
-                required
-                value={newWeight}
-                onChange={(e) => setNewWeight(Number(e.target.value))}
-                className="glass-input text-xs tabular-nums font-medium text-base"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground ">Catatan / Kondisi (Opsional)</label>
-              <input
-                type="text"
-                placeholder="Contoh: Pagi hari sebelum sarapan"
-                value={weightNotes}
-                onChange={(e) => setWeightNotes(e.target.value)}
-                className="glass-input text-xs" aria-label="Contoh: Pagi hari sebelum sarapan"
-/>
-            </div>
-
-            <Button type="submit" variant="primary" size="sm" className="w-full mt-2 font-semibold">
-              Simpan Timbangan
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-    </StaggerGroup>
+      <MealSheet open={adding === 'meal'} date={date} onClose={() => setAdding(null)} />
+      <WeightSheet open={adding === 'weight'} onClose={() => setAdding(null)} />
+      <CardioSheet open={adding === 'cardio'} onClose={() => setAdding(null)} />
+    </div>
   );
 }

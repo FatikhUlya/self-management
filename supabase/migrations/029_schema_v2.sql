@@ -248,5 +248,13 @@ DROP TRIGGER IF EXISTS trg_self_profile_items_updated_at ON public.self_profile_
 CREATE TRIGGER trg_self_profile_items_updated_at BEFORE UPDATE ON public.self_profile_items
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
+-- ── Workout programs (Push/Pull/Leg …) become editable records ──
+
+ALTER TABLE public.life_records DROP CONSTRAINT IF EXISTS life_records_kind_check;
+ALTER TABLE public.life_records ADD CONSTRAINT life_records_kind_check CHECK (kind IN (
+  'decision','lesson','body','career','site_visit','case_study','meeting','period_review','daily',
+  'profile','milestone','reading','workout_program'
+));
+
 INSERT INTO public.app_migrations (id) VALUES ('029_schema_v2')
 ON CONFLICT (id) DO UPDATE SET runs = public.app_migrations.runs + 1, applied_at = now();

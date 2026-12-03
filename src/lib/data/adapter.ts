@@ -28,6 +28,7 @@ export class DataError extends Error {
 }
 
 const PAGE = 1000;
+const CHILD_TABLES = new Set<TableName>(['workout_exercises', 'workout_sets']);
 
 // supabase-js's generic table typing does not survive a table name that is
 // a union; rows are typed by the stores instead.
@@ -38,13 +39,17 @@ function fail(error: { message: string; code?: string } | null): void {
 }
 
 export function supabaseAdapter(userId: string): Adapter {
-  // `users` is keyed by id; every other table by user_id.
-  const own = (table: TableName) => (table === 'users' ? 'id' : 'user_id');
+  // `users` is keyed by id; most tables by user_id. Workout exercises and
+  // sets have no owner column: row-level security reaches them through
+  // their workout, so they are read and written without one.
+  const own = (table: TableName) => (table === 'users' ? 'id' : CHILD_TABLES.has(table) ? null : 'user_id');
   return {
     async list(table, opts = {}) {
       const rows: DbRow[] = [];
       for (let start = 0; ; start += PAGE) {
-        let q = from(table).select('*').eq(own(table), userId);
+        let q = from(table).select('*');
+        const owner = own(table);
+        if (owner) q = q.eq(owner, userId);
         for (const [col, val] of Object.entries(opts.filter ?? {})) q = val === null ? q.is(col, null) : q.eq(col, val);
         q = q.order(opts.orderBy?.column ?? 'id', { ascending: opts.orderBy?.ascending ?? true });
         if (opts.orderBy) q = q.order('id', { ascending: true });
@@ -55,7 +60,8 @@ export function supabaseAdapter(userId: string): Adapter {
       }
     },
     async insert(table, row) {
-      const { data, error } = await from(table).insert({ ...row, [own(table)]: userId }).select('*').single();
+      const owner = own(table);
+      const { data, error } = await from(table).insert(owner ? { ...row, [owner]: userId } : row).select('*').single();
       fail(error);
       return data as DbRow;
     },

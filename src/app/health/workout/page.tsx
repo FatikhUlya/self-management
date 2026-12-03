@@ -1,831 +1,254 @@
 ﻿'use client';
 
-import { Linkify } from '@/components/ui/Linkify';
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { useLifeOS } from '@/lib/hooks/useLifeOSState';
-import { useI18n } from '@/lib/i18n/context';
-import { Surface } from '@/components/ui/Surface';
+import { useEffect, useMemo, useState } from 'react';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { Card, CardHeader } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Icon } from '@/components/ui/Icon';
-import { Modal } from '@/components/ui/Modal';
-import { formatDate, parseDecimalInput, todayISO } from '@/lib/utils';
+import { Select } from '@/components/ui/Select';
+import { Sheet } from '@/components/ui/Sheet';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { List, ListItem, ListSection } from '@/components/ui/ListItem';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { SkeletonList } from '@/components/ui/Skeleton';
+import { useToast } from '@/components/ui/Toast';
+import { HealthNav } from '@/components/health/HealthNav';
+import { ActiveSession } from '@/components/health/ActiveSession';
+import { CardioSheet } from '@/components/health/CardioSheet';
+import { ProgramSheet } from '@/components/health/ProgramSheet';
+import { useI18n } from '@/lib/i18n/context';
+import { usePersistentState } from '@/lib/hooks/usePersistentState';
+import { formatDate, todayISO } from '@/lib/date';
+import { formatNumber } from '@/lib/format';
+import { useTable } from '@/lib/data/store';
+import { useTableActions } from '@/lib/data/useTableActions';
 import {
- workoutPrograms,
- strengthPrograms,
- allWorkoutExercises
-} from '@/lib/constants';
+  workoutsStore, exercisesStore, setsStore, programsStore, programsOf, programIdFor, exercisesByWorkout, lastPerformance,
+  knownExercises, readActiveSession, writeActiveSession, finishedExercises, saveSession, emptySet, isStrength, isCardioType,
+  CARDIO_LABEL, SET_TYPE_LABEL, type ActiveSession as Session, type Program, type Workout, type DoneExercise,
+} from '@/lib/data/tables/health';
 
-interface ActiveSet {
- weight: string;
- reps: string;
- setType: 'N' | 'W' | 'D' | 'F';
- isDone: boolean;
-}
+type View = 'history' | 'exercise';
+const VIEWS: View[] = ['history', 'exercise'];
 
-interface ActiveExercise {
- name: string;
- sets: ActiveSet[];
-}
+export default function WorkoutPage() {
+  const { t, locale } = useI18n();
+  const toast = useToast();
+  const workouts = useTable(workoutsStore);
+  const exercises = useTable(exercisesStore);
+  const sets = useTable(setsStore);
+  const programRecords = useTable(programsStore);
+  const workoutActions = useTableActions(workoutsStore);
+  const programActions = useTableActions(programsStore);
+  const [view, setView] = usePersistentState<View>('health:workout:view', 'history', VIEWS);
+  const [session, setSession] = useState<Session | null>(null);
+  const [finishing, setFinishing] = useState(false);
+  const [cardio, setCardio] = useState<Workout | null | undefined>(undefined);
+  const [program, setProgram] = useState<Program | null | undefined>(undefined);
+  const [detail, setDetail] = useState<Workout | null>(null);
+  const [exercise, setExercise] = usePersistentState<string>('health:workout:exercise', '');
 
-interface ActiveWorkout {
- title: string;
- startTime: string;
- notes: string;
- exercises: ActiveExercise[];
-}
+  // The unfinished session from this browser, if any.
+  useEffect(() => setSession(readActiveSession()), []);
+  const change = (s: Session | null) => {
+    setSession(s);
+    writeActiveSession(s);
+  };
 
-export default function HealthWorkoutPage() {
- const { state, addWorkout, deleteWorkout } = useLifeOS();
- const { t, locale } = useI18n();
- const today = state.selectedDate || todayISO();
+  const programs = useMemo(() => programsOf(programRecords.items), [programRecords.items]);
+  const byWorkout = useMemo(() => exercisesByWorkout(exercises.items, sets.items), [exercises.items, sets.items]);
+  const last = useMemo(() => lastPerformance(workouts.items, byWorkout), [workouts.items, byWorkout]);
+  const known = useMemo(() => knownExercises(programs, exercises.items), [programs, exercises.items]);
+  const sorted = useMemo(
+    () => workouts.items.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.created_at ?? '').localeCompare(a.created_at ?? '')),
+    [workouts.items],
+  );
+  const months = useMemo(() => {
+    const map = new Map<string, Workout[]>();
+    for (const w of sorted) map.set(w.date.slice(0, 7), [...(map.get(w.date.slice(0, 7)) ?? []), w]);
+    return Array.from(map.entries());
+  }, [sorted]);
+  const doneNames = useMemo(() => Array.from(new Set(exercises.items.map((e) => e.name))).sort((a, b) => a.localeCompare(b)), [exercises.items]);
+  const shownExercise = doneNames.includes(exercise) ? exercise : doneNames[0] ?? '';
+  const exerciseRows = useMemo(
+    () => sorted.filter(isStrength).flatMap((w) => (byWorkout.get(w.id) ?? []).filter((e) => e.name === shownExercise).map((e) => ({ w, e }))),
+    [sorted, byWorkout, shownExercise],
+  );
 
- // Active workout states (Hevy-style)
- const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(null);
- const [durationString, setDurationString] = useState('00:00');
- const [isAddExerciseModalOpen, setIsAddExerciseModalOpen] = useState(false);
- const [exerciseSearchQuery, setExerciseSearchQuery] = useState('');
+  const start = (p: Program | null) =>
+    change({
+      title: p?.name ?? t('hl_free_session'),
+      startTime: new Date().toISOString(),
+      notes: '',
+      exercises: (p?.exercises ?? []).map((name) => ({ name, sets: [emptySet(), emptySet(), emptySet()] })),
+    });
 
- // Quick Cardio states
- const [quickCardioType, setQuickCardioType] = useState('Lari');
- const [quickCardioMins, setQuickCardioMins] = useState('30');
+  const finish = async () => {
+    if (!session) return;
+    if (finishedExercises(session).length === 0) {
+      toast.error(t('hl_no_sets'));
+      return;
+    }
+    setFinishing(true);
+    try {
+      const minutes = Math.max(1, Math.round((Date.now() - new Date(session.startTime).getTime()) / 60000));
+      await saveSession({ ...session, title: session.title.trim() || t('hl_free_session') }, todayISO(), minutes);
+      change(null);
+      toast.success(t('hl_session_saved'));
+    } catch {
+      toast.error(t('ui_save_failed'));
+    } finally {
+      setFinishing(false);
+    }
+  };
 
- // Rest Timer states
- const [restSecondsLeft, setRestSecondsLeft] = useState(0);
- const [isRestTimerActive, setIsRestTimerActive] = useState(false);
+  const removeProgram = async (p: Program) => {
+    try {
+      const id = await programIdFor(p);
+      if (id) programActions.remove(id, t('hl_program_deleted', { name: p.name }));
+    } catch {
+      toast.error(t('ui_delete_failed'));
+    }
+  };
 
- // History selector
- const [historyExercise, setHistoryExercise] = useState<string>(allWorkoutExercises[0]);
+  const n = (v: number) => formatNumber(v, locale, 2);
+  const workoutName = (w: Workout) => (isStrength(w) ? w.program || w.type || t('hl_strength') : isCardioType(w.activity) ? t(CARDIO_LABEL[w.activity]) : w.activity || w.program || w.type || t('hl_cardio'));
+  const summary = (list: DoneExercise[]) => {
+    const count = list.reduce((s, e) => s + e.sets.length, 0);
+    return t('hl_workout_summary', { exercises: list.length, sets: count });
+  };
+  const loading = [workouts, exercises, sets].some((s) => s.status === 'loading' || s.status === 'idle');
+  const failed = [workouts, exercises, sets, programRecords].find((s) => s.status === 'error');
 
- const dailyWorkouts = state.workouts.filter((w) => w.date === today);
- const totalWorkoutMins = dailyWorkouts.reduce((s, w) => s + Number(w.minutes || 0), 0);
+  return (
+    <div className="mx-auto max-w-content space-y-5 pb-24">
+      <PageHeader
+        title={t('mod_health')}
+        actions={!session ? <Button variant="primary" icon="play" onClick={() => start(null)}>{t('hl_start_free')}</Button> : undefined}
+      />
+      <HealthNav />
 
- // Restore active workout session from localStorage on mount
- useEffect(() => {
- const saved = localStorage.getItem('lifeos_active_workout');
- if (saved) {
- try {
- setActiveWorkout(JSON.parse(saved));
- } catch (e) {
- console.error('Failed to parse active workout session', e);
- }
- }
- }, []);
+      {session ? (
+        <ActiveSession session={session} onChange={change} onFinish={() => void finish()} onDiscard={() => change(null)} finishing={finishing} last={last} known={known} />
+      ) : (
+        <Card as="section" aria-labelledby="programs-title">
+          <CardHeader
+            title={<span id="programs-title">{t('hl_programs')}</span>}
+            meta={<Button size="sm" variant="ghost" icon="plus" onClick={() => setProgram(null)}>{t('hl_add_program')}</Button>}
+          />
+          {programs.length === 0 ? (
+            <EmptyState compact icon="dumbbell" title={t('hl_programs_empty')} action={{ label: t('hl_add_program'), onClick: () => setProgram(null), icon: 'plus' }} />
+          ) : (
+            <List label={t('hl_programs')}>
+              {programs.map((p) => (
+                <ListItem
+                  key={p.id ?? p.name}
+                  title={p.name}
+                  meta={[<span key="e" className="line-clamp-1">{p.exercises.join(', ')}</span>]}
+                  trailing={<Button size="sm" variant="secondary" icon="play" onClick={() => start(p)} aria-label={t('hl_start_program', { name: p.name })}>{t('hl_start')}</Button>}
+                  actions={[
+                    { label: t('hl_start'), icon: 'play', onSelect: () => start(p) },
+                    { label: t('ui_edit'), icon: 'edit', onSelect: () => setProgram(p) },
+                    { label: t('ui_delete'), icon: 'trash', tone: 'danger' as const, onSelect: () => void removeProgram(p) },
+                  ]}
+                />
+              ))}
+            </List>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="secondary" icon="activity" onClick={() => setCardio(null)}>{t('hl_add_cardio')}</Button>
+          </div>
+        </Card>
+      )}
 
- // Persist active workout session to localStorage when it changes
- useEffect(() => {
- if (activeWorkout) {
- localStorage.setItem('lifeos_active_workout', JSON.stringify(activeWorkout));
- } else {
- localStorage.removeItem('lifeos_active_workout');
- }
- }, [activeWorkout]);
+      <section aria-labelledby="history-title" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="history-title" className="text-title-sm text-fg">{t('hl_history')}</h2>
+          <SegmentedControl label={t('hl_history')} value={view} onChange={setView} options={[{ value: 'history', label: t('hl_by_session') }, { value: 'exercise', label: t('hl_by_exercise') }]} />
+        </div>
 
- // Live timer for active workout duration
- useEffect(() => {
- if (!activeWorkout) return;
- const interval = setInterval(() => {
- const start = new Date(activeWorkout.startTime).getTime();
- const now = new Date().getTime();
- const diffMs = Math.max(0, now - start);
- const totalSecs = Math.floor(diffMs / 1000);
- const hrs = Math.floor(totalSecs / 3600);
- const mins = Math.floor((totalSecs % 3600) / 60);
- const secs = totalSecs % 60;
- 
- const pad = (n: number) => String(n).padStart(2, '0');
- if (hrs > 0) {
- setDurationString(`${pad(hrs)}:${pad(mins)}:${pad(secs)}`);
- } else {
- setDurationString(`${pad(mins)}:${pad(secs)}`);
- }
- }, 1000);
- return () => clearInterval(interval);
- }, [activeWorkout]);
+        {failed ? (
+          <ErrorState description={failed.error?.message} onRetry={() => void Promise.all([workoutsStore.reload(), exercisesStore.reload(), setsStore.reload(), programsStore.reload()])} />
+        ) : loading ? (
+          <SkeletonList rows={4} label={t('ui_loading')} />
+        ) : sorted.length === 0 ? (
+          <EmptyState icon="dumbbell" title={t('hl_workouts_empty')} description={t('hl_workouts_empty_hint')} />
+        ) : view === 'history' ? (
+          <div className="space-y-5">
+            {months.map(([month, list]) => (
+              <ListSection key={month} title={formatDate(`${month}-01`, locale, 'month')} meta={t('hl_sessions_count', { count: list.length })}>
+                <List label={formatDate(`${month}-01`, locale, 'month')}>
+                  {list.map((w) => {
+                    const done = byWorkout.get(w.id) ?? [];
+                    return (
+                      <ListItem
+                        key={w.id}
+                        title={workoutName(w)}
+                        meta={[
+                          <span key="d">{formatDate(w.date, locale, 'medium')}</span>,
+                          w.minutes ? <span key="m">{t('hl_minutes_n', { n: w.minutes })}</span> : null,
+                          isStrength(w) ? <span key="s">{summary(done)}</span> : <Badge key="c">{t('hl_cardio')}</Badge>,
+                        ].filter(Boolean)}
+                        onClick={() => (isStrength(w) ? setDetail(w) : setCardio(w))}
+                        actions={[
+                          isStrength(w)
+                            ? { label: t('hl_view_detail'), icon: 'eye', onSelect: () => setDetail(w) }
+                            : { label: t('ui_edit'), icon: 'edit', onSelect: () => setCardio(w) },
+                          { label: t('ui_delete'), icon: 'trash', tone: 'danger' as const, onSelect: () => workoutActions.remove(w.id, t('hl_workout_deleted', { name: workoutName(w) })) },
+                        ]}
+                      />
+                    );
+                  })}
+                </List>
+              </ListSection>
+            ))}
+          </div>
+        ) : doneNames.length === 0 ? (
+          <EmptyState compact icon="dumbbell" title={t('hl_exercises_empty')} />
+        ) : (
+          <div className="space-y-3">
+            <Select aria-label={t('hl_pick_exercise')} value={shownExercise} onChange={(e) => setExercise(e.target.value)} options={doneNames.map((x) => ({ value: x, label: x }))} />
+            <List label={t('hl_history_of', { name: shownExercise })}>
+              {exerciseRows.map(({ w, e }, i) => (
+                <ListItem
+                  key={`${w.id}-${i}`}
+                  title={formatDate(w.date, locale, 'medium')}
+                  meta={[<span key="p">{workoutName(w)}</span>]}
+                  trailing={<span className="text-right text-sm tabular-nums text-fg">{e.sets.map((s) => `${n(s.weight)}×${s.reps}${s.setType !== 'N' ? ` ${s.setType}` : ''}`).join(' · ')}</span>}
+                />
+              ))}
+            </List>
+          </div>
+        )}
+      </section>
 
- // Interval hook for active Rest Timer
- useEffect(() => {
- if (!isRestTimerActive || restSecondsLeft <= 0) return;
- const interval = setInterval(() => {
- setRestSecondsLeft((prev) => {
- if (prev <= 1) {
- setIsRestTimerActive(false);
- return 0;
- }
- return prev - 1;
- });
- }, 1000);
- return () => clearInterval(interval);
- }, [isRestTimerActive, restSecondsLeft]);
-
- // Quick Cardio Form Handler
- const handleQuickCardioSubmit = async (e: React.FormEvent) => {
- e.preventDefault();
- const mins = parseInt(quickCardioMins) || 30;
- await addWorkout({
- date: today,
- type: quickCardioType,
- program: quickCardioType,
- category: 'simple',
- activity: quickCardioType,
- minutes: mins,
- notes: 'Pencatatan cepat aktivitas cardio.'
- });
- setQuickCardioMins('30');
- alert('Cardio berhasil dicatat');
- };
-
- // Hevy active session helpers
- const handleAddExerciseToWorkout = (exName: string) => {
- if (!activeWorkout) return;
- const newEx: ActiveExercise = {
- name: exName,
- sets: [{ weight: '0', reps: '0', setType: 'N', isDone: false }]
- };
- setActiveWorkout({
- ...activeWorkout,
- exercises: [...activeWorkout.exercises, newEx]
- });
- setIsAddExerciseModalOpen(false);
- };
-
- const deleteActiveExercise = (exIdx: number) => {
- if (!activeWorkout) return;
- setActiveWorkout({
- ...activeWorkout,
- exercises: activeWorkout.exercises.filter((_, idx) => idx !== exIdx)
- });
- };
-
- const cycleSetType = (exIdx: number, setIdx: number) => {
- if (!activeWorkout) return;
- const types: ('N' | 'W' | 'D' | 'F')[] = ['N', 'W', 'D', 'F'];
- const current = activeWorkout.exercises[exIdx].sets[setIdx].setType || 'N';
- const nextIdx = (types.indexOf(current) + 1) % types.length;
- const nextType = types[nextIdx];
-
- const updated = activeWorkout.exercises.map((ex, eI) => {
- if (eI !== exIdx) return ex;
- return {
- ...ex,
- sets: ex.sets.map((s, sI) => (sI === setIdx ? { ...s, setType: nextType } : s))
- };
- });
- setActiveWorkout({ ...activeWorkout, exercises: updated });
- };
-
- const updateActiveSetVal = (exIdx: number, setIdx: number, field: 'weight' | 'reps', val: string) => {
- if (!activeWorkout) return;
- const updated = activeWorkout.exercises.map((ex, eI) => {
- if (eI !== exIdx) return ex;
- return {
- ...ex,
- sets: ex.sets.map((s, sI) => (sI === setIdx ? { ...s, [field]: val } : s))
- };
- });
- setActiveWorkout({ ...activeWorkout, exercises: updated });
- };
-
- const toggleActiveSetDone = (exIdx: number, setIdx: number) => {
- if (!activeWorkout) return;
- const currentStatus = activeWorkout.exercises[exIdx].sets[setIdx].isDone;
- const nextStatus = !currentStatus;
-
- const updated = activeWorkout.exercises.map((ex, eI) => {
- if (eI !== exIdx) return ex;
- return {
- ...ex,
- sets: ex.sets.map((s, sI) => (sI === setIdx ? { ...s, isDone: nextStatus } : s))
- };
- });
- setActiveWorkout({ ...activeWorkout, exercises: updated });
-
- if (nextStatus) {
- setRestSecondsLeft(90);
- setIsRestTimerActive(true);
- }
- };
-
- const addActiveSet = (exIdx: number) => {
- if (!activeWorkout) return;
- const lastSet = activeWorkout.exercises[exIdx].sets[activeWorkout.exercises[exIdx].sets.length - 1];
- const newSet: ActiveSet = {
- weight: lastSet ? lastSet.weight : '0',
- reps: lastSet ? lastSet.reps : '0',
- setType: 'N',
- isDone: false
- };
- const updated = activeWorkout.exercises.map((ex, eI) => {
- if (eI !== exIdx) return ex;
- return { ...ex, sets: [...ex.sets, newSet] };
- });
- setActiveWorkout({ ...activeWorkout, exercises: updated });
- };
-
- const deleteActiveSet = (exIdx: number, setIdx: number) => {
- if (!activeWorkout) return;
- const updated = activeWorkout.exercises.map((ex, eI) => {
- if (eI !== exIdx) return ex;
- const filtered = ex.sets.filter((_, sI) => sI !== setIdx);
- return {
- ...ex,
- sets: filtered.length > 0 ? filtered : [{ weight: '0', reps: '0', setType: 'N' as const, isDone: false }]
- };
- });
- setActiveWorkout({ ...activeWorkout, exercises: updated });
- };
-
- // Find previous set performance for guidance
- const getPreviousPerformance = (exName: string, setIdx: number) => {
- const completedWorkouts = state.workouts
- .filter((w) => w.category === 'strength')
- .sort((a, b) => b.date.localeCompare(a.date));
-
- for (const w of completedWorkouts) {
- const ex = w.exercises?.find((e) => e.name === exName);
- if (ex && ex.sets && ex.sets[setIdx]) {
- const s = ex.sets[setIdx];
- const typeStr = s.setType && s.setType !== 'N' ? ` (${s.setType})` : '';
- return `${s.weight}kg x ${s.reps}${typeStr}`;
- }
- }
- return '—';
- };
-
- // Finish session and save to DB
- const handleFinishActiveWorkout = async () => {
- if (!activeWorkout) return;
-
- const start = new Date(activeWorkout.startTime).getTime();
- const now = new Date().getTime();
- const diffMins = Math.max(1, Math.round((now - start) / 60000));
-
- const formattedExercises = activeWorkout.exercises.map((ex) => {
- const sets = ex.sets
- .map((s) => ({
- weight: parseDecimalInput(s.weight),
- reps: parseInt(s.reps) || 0,
- setType: s.setType
- }))
- .filter((s) => s.weight > 0 || s.reps > 0);
- return { name: ex.name, sets };
- }).filter((ex) => ex.sets.length > 0);
-
- if (formattedExercises.length === 0) {
- alert('Tidak ada set latihan valid yang disimpan! Pastikan berat & reps bernilai di atas 0.');
- return;
- }
-
- await addWorkout({
- date: today,
- type: activeWorkout.title,
- program: activeWorkout.title,
- category: 'strength',
- minutes: diffMins,
- notes: activeWorkout.notes || 'Latihan kekuatan dicatat.',
- exercises: formattedExercises
- });
-
- setActiveWorkout(null);
- setIsRestTimerActive(false);
- setRestSecondsLeft(0);
- alert('Latihan tersimpan');
- };
-
- const formatRestTime = (secs: number) => {
- const m = Math.floor(secs / 60);
- const s = secs % 60;
- return `${m}:${String(s).padStart(2, '0')}`;
- };
-
- // Exercise history records
- const exerciseRows = state.workouts
- .filter((w) => w.category === 'strength')
- .sort((a, b) => b.date.localeCompare(a.date))
- .flatMap((w) => {
- const ex = w.exercises?.find((e) => e.name === historyExercise);
- if (!ex) return [];
- return ex.sets.map((set, setIdx) => ({
- date: w.date,
- program: w.program,
- setIndex: setIdx + 1,
- weight: set.weight,
- reps: set.reps,
- setType: set.setType || 'N',
- }));
- });
-
- return (
- <div className="space-y-6 max-w-5xl mx-auto">
- {/* Header */}
- <div className="page-header-title">
- <Link href="/health" className="icon-btn" aria-label="Kembali"><Icon name="arrowLeft" size={18} /></Link>
- <div>
- <h1 className="page-title">
- Workout
- </h1>
- <p className="text-zinc-500 text-xs">
- {locale === 'id' ? 'Mulai sesi latihan atau catat aktivitas olahraga.' : 'Start a workout session or log cardio activities.'}
- </p>
- </div>
- </div>
-
- {/* Workout Log (Hevy-style Active Session) */}
- {!activeWorkout ? (
- <Surface className="p-6">
- <div className="border-b border-border pb-3 mb-6">
- <h3 className="text-sm font-medium text-foreground ">
- {t('health_workout_log')}
- </h3>
- <p className="text-xs text-muted-foreground mt-0.5">
- {totalWorkoutMins} {t('health_workout_minutes')} {formatDate(today, { short: true })}
- </p>
- </div>
-
- <div className="space-y-4">
- <Button
- onClick={() => {
- setActiveWorkout({
- title: 'Latihan Mandiri',
- startTime: new Date().toISOString(),
- notes: '',
- exercises: []
- });
- }}
- variant="primary"
- icon="plus"
- className="w-full font-medium"
- >
- Mulai Latihan Kosong
- </Button>
-
- <div className="border-t border-border pt-4 space-y-3">
- <span className="text-xs text-muted-foreground font-semibold block">Mulai Rutinitas Program</span>
- <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
- {strengthPrograms.map((progName) => (
- <button
- key={progName}
- onClick={() => {
- const initialExercises = workoutPrograms[progName].map(name => ({
- name,
- sets: [
- { weight: '0', reps: '0', setType: 'N' as const, isDone: false },
- { weight: '0', reps: '0', setType: 'N' as const, isDone: false },
- { weight: '0', reps: '0', setType: 'N' as const, isDone: false },
- ]
- }));
- setActiveWorkout({
- title: progName,
- startTime: new Date().toISOString(),
- notes: '',
- exercises: initialExercises
- });
- }}
- className="p-3 text-left rounded-xl border border-border bg-muted/20 hover:bg-muted transition-colors hover:border-border-strong text-xs font-medium space-y-1"
- >
- <span className="text-foreground block tracking-tight">{progName}</span>
- <span className="text-xs text-muted-foreground font-medium block">{workoutPrograms[progName].length} Gerakan</span>
- </button>
- ))}
- </div>
- </div>
-
- {/* Quick Cardio Quick Log form */}
- <div className="border-t border-border pt-4">
- <span className="text-xs text-muted-foreground font-semibold block mb-3">Log Cepat Cardio / Aktivitas Lain</span>
- <form onSubmit={handleQuickCardioSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
- <select
- value={quickCardioType}
- onChange={(e) => setQuickCardioType(e.target.value)}
- className="glass-select text-xs py-2 px-3"
- >
- <option value="Lari">Lari</option>
- <option value="Renang">Renang</option>
- <option value="Cardio">Cardio</option>
- <option value="Other">Lainnya</option>
- </select>
- <input
- type="number"
- placeholder="Menit"
- required
- value={quickCardioMins}
- onChange={(e) => setQuickCardioMins(e.target.value)}
- className="glass-input text-xs" aria-label="Menit"
-/>
- <Button type="submit" variant="secondary" icon="plus" size="sm">
- Log Cepat
- </Button>
- </form>
- </div>
- </div>
- </Surface>
- ) : (
- <Surface className="p-6 space-y-4">
- {/* Active Workout Session Header */}
- <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-border pb-4 gap-3">
- <div>
- <div className="flex items-center gap-2">
- <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
- <input
- type="text"
- value={activeWorkout.title}
- onChange={(e) => setActiveWorkout({ ...activeWorkout, title: e.target.value })}
- className="bg-transparent border-none p-0 outline-none text-sm font-semibold text-foreground tracking-tight focus:ring-0 w-44"
- placeholder="Nama Latihan" aria-label="Nama Latihan"
-/>
- </div>
- <p className="text-xs text-muted-foreground font-semibold mt-1 flex items-center gap-1.5">
- <Icon name="calendar" size={10} />
- <span>Durasi: {durationString}</span>
- </p>
- </div>
-
- <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
- <Button
- onClick={() => {
- if (confirm('Apakah Anda yakin ingin membatalkan latihan ini? Semua progres latihan aktif akan hilang.')) {
- setActiveWorkout(null);
- setIsRestTimerActive(false);
- setRestSecondsLeft(0);
- }
- }}
- variant="secondary"
- size="sm"
- className="text-destructive hover:bg-destructive/10 hover:border-destructive/25/30"
- >
- Batal
- </Button>
- <Button
- onClick={handleFinishActiveWorkout}
- variant="primary"
- size="sm"
- icon="check"
- >
- Selesai
- </Button>
- </div>
- </div>
-
- {/* Active Rest Timer Bar */}
- {isRestTimerActive && restSecondsLeft > 0 && (
- <div className="flex items-center justify-between p-2.5 rounded-xl bg-primary/10/10 border border-primary/25/30 text-xs">
- <div className="flex items-center gap-2 font-medium text-teal-700 dark:text-teal-300">
- <Icon name="zap" size={14} className="" />
- <span>Rest Timer: {formatRestTime(restSecondsLeft)}</span>
- </div>
- <div className="flex items-center gap-1.5">
- <button
- onClick={() => setRestSecondsLeft(prev => prev + 15)}
- className="px-2 py-0.5 rounded bg-muted/40 hover:bg-muted text-xs font-medium text-foreground border border-border"
- >
- +15s
- </button>
- <button
- onClick={() => setRestSecondsLeft(prev => Math.max(0, prev - 15))}
- className="px-2 py-0.5 rounded bg-muted/40 hover:bg-muted text-xs font-medium text-foreground border border-border"
- >
- -15s
- </button>
- <button
- onClick={() => {
- setIsRestTimerActive(false);
- setRestSecondsLeft(0);
- }}
- className="px-2 py-0.5 rounded bg-destructive/10/20 border border-destructive/25/30 text-xs font-medium text-rose-700 dark:text-rose-300"
- >
- Lewati
- </button>
- </div>
- </div>
- )}
-
- {/* Active Session Notes */}
- <div className="flex flex-col space-y-1">
- <textarea
- value={activeWorkout.notes}
- onChange={(e) => setActiveWorkout({ ...activeWorkout, notes: e.target.value })}
- placeholder="Catatan latihan umum (kondisi fisik, cuaca, dll)"
- className="glass-input text-xs h-12 resize-none py-1.5 leading-relaxed" aria-label="Catatan latihan umum (kondisi fisik, cuaca, dll)"
-/>
- </div>
-
- {/* Active Exercises List */}
- <div className="space-y-4 max-h-[380px] overflow-y-auto pr-1">
- {activeWorkout.exercises.length > 0 ? (
- activeWorkout.exercises.map((ex, exIdx) => (
- <div key={exIdx} className="p-3.5 bg-muted/20 border border-border rounded-xl space-y-3 relative group">
- <div className="flex justify-between items-center">
- <strong className="text-xs text-foreground font-semibold tracking-tight">{ex.name}</strong>
- <button
- onClick={() => deleteActiveExercise(exIdx)}
- className="text-muted-foreground hover:text-destructive p-1 transition-colors"
- title={locale === 'id' ? 'Hapus Latihan' : 'Delete Exercise'}
- >
- <Icon name="trash" size={12} />
- </button>
- </div>
-
- {/* Sets List Table */}
- <div className="space-y-2">
- <div className="grid grid-cols-5 text-xs font-semibold text-muted-foreground text-center border-b border-border pb-1 select-none">
- <span>SET</span>
- <span>PREVIOUS</span>
- <span>KG</span>
- <span>REPS</span>
- <span>DONE</span>
- </div>
-
- {ex.sets.map((set, setIdx) => (
- <div 
- key={setIdx} 
- className={`grid grid-cols-5 items-center gap-1.5 p-1 rounded-lg border text-center transition-colors ${
- set.isDone 
- ? 'bg-primary/10/10 border-primary/25/30 text-teal-700 dark:text-teal-300 font-medium' 
- : 'bg-muted/20 border-border text-foreground'
- }`}
- >
- {/* Set Type / Number Button */}
- <div>
- <button
- type="button"
- onClick={() => cycleSetType(exIdx, setIdx)}
- className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-semibold mx-auto transition-colors ${
- set.setType === 'W' 
- ? 'bg-amber-500 text-white' 
- : set.setType === 'D' 
- ? 'bg-indigo-500 text-white' 
- : set.setType === 'F' 
- ? 'bg-rose-500 text-white' 
- : 'bg-muted/40 text-muted-foreground hover:bg-muted'
- }`}
- title="Klik untuk mengubah tipe set (Normal, Warmup, Drop, Failure)"
- >
- {set.setType === 'N' ? setIdx + 1 : set.setType}
- </button>
- </div>
-
- {/* Previous performance Column */}
- <div className="text-xs font-medium text-muted-foreground tracking-tight truncate">
- {getPreviousPerformance(ex.name, setIdx)}
- </div>
-
- {/* Weight input */}
- <div>
- <input
- type="text"
- value={set.weight}
- onChange={(e) => updateActiveSetVal(exIdx, setIdx, 'weight', e.target.value)}
- disabled={set.isDone}
- placeholder="0"
- className="bg-transparent border-none p-0 outline-none text-xs font-semibold text-center w-full focus:ring-0 disabled:opacity-50" aria-label="0"
-/>
- </div>
-
- {/* Reps input */}
- <div>
- <input
- type="text"
- value={set.reps}
- onChange={(e) => updateActiveSetVal(exIdx, setIdx, 'reps', e.target.value)}
- disabled={set.isDone}
- placeholder="0"
- className="bg-transparent border-none p-0 outline-none text-xs font-semibold text-center w-full focus:ring-0 disabled:opacity-50" aria-label="0"
-/>
- </div>
-
- {/* Done Checkmark button */}
- <div className="flex justify-center">
- <button
- type="button"
- onClick={() => toggleActiveSetDone(exIdx, setIdx)}
- className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${
- set.isDone 
- ? 'bg-primary border-primary/25 text-primary-foreground ' 
- : 'bg-black/30 border-border text-transparent hover:border-border-strong'
- }`}
- >
- <Icon name="check" size={10} />
- </button>
- </div>
- </div>
- ))}
- </div>
-
- <div className="flex gap-2 justify-end pt-1">
- <button
- type="button"
- onClick={() => deleteActiveSet(exIdx, ex.sets.length - 1)}
- className="text-xs font-semibold text-destructive hover:underline"
- >
- {locale === 'id' ? 'Hapus Set' : 'Delete Set'}
- </button>
- <button
- type="button"
- onClick={() => addActiveSet(exIdx)}
- className="text-xs font-semibold text-primary hover:underline"
- >
- {locale === 'id' ? 'Tambah Set' : 'Add Set'}
- </button>
- </div>
- </div>
- ))
- ) : (
- <p className="text-xs text-muted-foreground py-6 text-center">{locale === 'id' ? 'Belum ada gerakan latihan. Klik tombol di bawah.' : 'No exercises added yet. Click the button below.'}</p>
- )}
- </div>
-
- {/* Add Exercise Trigger Button */}
- <Button
- onClick={() => {
- setIsAddExerciseModalOpen(true);
- setExerciseSearchQuery('');
- }}
- variant="secondary"
- icon="plus"
- className="w-full text-xs font-medium"
- >
- {locale === 'id' ? 'Tambah Gerakan Latihan' : 'Add Exercise'}
- </Button>
- </Surface>
- )}
-
- {/* Workouts History Today */}
- <Surface className="p-6">
- <div className="border-b border-border pb-3 mb-4">
- <h3 className="text-sm font-medium text-foreground ">
- {t('health_workouts_today')}
- </h3>
- <p className="text-xs text-muted-foreground mt-0.5">
- {dailyWorkouts.length} {t('health_logs_saved')}
- </p>
- </div>
-
- <div className="space-y-3 max-h-[350px] overflow-y-auto pr-1">
- {dailyWorkouts.length > 0 ? (
- dailyWorkouts.map((w) => (
- <div 
- key={w.id} 
- className="p-4 rounded-xl bg-muted/20 border border-border flex flex-col gap-2 relative"
- >
- <div className="flex justify-between items-start">
- <div>
- <strong className="text-xs text-foreground block font-medium">{w.program}</strong>
- <span className="text-xs text-muted-foreground font-medium block mt-0.5">
- {w.category === 'strength' ? 'Latihan Kekuatan' : w.activity} • {w.minutes}m
- </span>
- </div>
- <button
- onClick={() => deleteWorkout(w.id)}
- className="icon-btn hover:text-destructive"
- title={t('delete')}
- >
- <Icon name="trash" size={12} />
- </button>
- </div>
-
- {w.notes && (
- <p className="text-xs text-muted-foreground leading-relaxed">
- &ldquo;<Linkify text={w.notes} />&rdquo;
- </p>
- )}
-
- {w.category === 'strength' && w.exercises && w.exercises.length > 0 && (
- <div className="space-y-2 mt-2 pt-2 border-t border-border">
- {w.exercises.map((e, eIdx) => (
- <div key={eIdx} className="text-xs space-y-1">
- <span className="font-semibold text-xs text-teal-700 dark:text-teal-300 block ">{e.name}</span>
- <div className="flex flex-wrap gap-1.5 pl-2">
- {e.sets.map((s, sIdx) => {
- const typeStr = s.setType && s.setType !== 'N' ? s.setType : '';
- return (
- <span 
- key={sIdx} 
- className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-normal bg-muted/30 border border-border px-1.5 py-0.5 rounded text-foreground"
- >
- {typeStr && (
- <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs text-white shrink-0 font-semibold ${
- s.setType === 'W' ? 'bg-amber-500' : s.setType === 'D' ? 'bg-indigo-500' : 'bg-rose-500'
- }`}>
- {typeStr}
- </span>
- )}
- <span>{s.weight}kg x {s.reps}</span>
- </span>
- );
- })}
- </div>
- </div>
- ))}
- </div>
- )}
- </div>
- ))
- ) : (
- <EmptyState />
- )}
- </div>
- </Surface>
-
- {/* Exercise History selector table */}
- <Surface className="p-6">
- <div className="border-b border-border pb-3 mb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
- <div>
- <h3 className="text-sm font-medium text-foreground ">
- {t('health_exercise_history')}
- </h3>
- <p className="text-xs text-muted-foreground mt-0.5">
- {t('health_exercise_select')}
- </p>
- </div>
-
- <select
- value={historyExercise}
- onChange={(e) => setHistoryExercise(e.target.value)}
- className="glass-select text-xs py-1.5"
- >
- {allWorkoutExercises.map((ex) => (
- <option key={ex} value={ex}>
- {ex}
- </option>
- ))}
- </select>
- </div>
-
- <div className="overflow-x-auto">
- {exerciseRows.length > 0 ? (
- <table className="w-full text-left text-xs border-collapse">
- <thead>
- <tr className="border-b border-border text-muted-foreground font-semibold text-xs">
- <th className="py-2.5 px-3">Tanggal</th>
- <th className="py-2.5 px-3">Program</th>
- <th className="py-2.5 px-3">Set</th>
- <th className="py-2.5 px-3">Tipe</th>
- <th className="py-2.5 px-3">{t('health_load')}</th>
- </tr>
- </thead>
- <tbody className="divide-y divide-white/5 font-medium text-foreground">
- {exerciseRows.slice(0, 20).map((row, idx) => (
- <tr key={idx} className="hover:bg-muted/50/[0.005]">
- <td className="py-2 px-3">{formatDate(row.date)}</td>
- <td className="py-2 px-3">{row.program}</td>
- <td className="py-2 px-3">{row.setIndex}</td>
- <td className="py-2 px-3">
- {row.setType === 'N' ? (
- <span className="text-xs font-semibold text-muted-foreground">Normal</span>
- ) : (
- <Badge tone={row.setType === 'W' ? 'amber' : row.setType === 'D' ? 'indigo' : 'rose'} className="text-xs px-1 py-0 shrink-0">
- {row.setType === 'W' ? 'Warmup' : row.setType === 'D' ? 'Drop' : 'Failure'}
- </Badge>
- )}
- </td>
- <td className="py-2 px-3">{row.weight} kg x {row.reps}</td>
- </tr>
- ))}
- </tbody>
- </table>
- ) : (
- <EmptyState />
- )}
- </div>
- </Surface>
-
- {/* Modal Tambah Latihan (Hevy-style gerak search) */}
- <Modal
- isOpen={isAddExerciseModalOpen}
- onClose={() => setIsAddExerciseModalOpen(false)}
- title="Pilih Latihan"
- subtitle="Cari dan tambahkan gerakan ke dalam sesi latihan Anda"
- >
- <div className="space-y-4">
- <input
- type="text"
- className="glass-input text-xs w-full"
- placeholder="Cari gerakan"
- value={exerciseSearchQuery}
- onChange={(e) => setExerciseSearchQuery(e.target.value)} aria-label="Cari gerakan"
-/>
-
- <div className="space-y-1.5 max-h-[250px] overflow-y-auto pr-1">
- {allWorkoutExercises
- .filter(ex => ex.toLowerCase().includes(exerciseSearchQuery.toLowerCase()))
- .map((exName) => (
- <button
- key={exName}
- onClick={() => handleAddExerciseToWorkout(exName)}
- className="w-full p-2.5 text-left rounded-lg border border-border bg-muted/20 hover:bg-muted transition-colors text-xs font-medium text-foreground flex justify-between items-center"
- >
- <span>{exName}</span>
- <Icon name="arrowRight" size={12} className="text-muted-foreground" />
- </button>
- ))}
- {allWorkoutExercises.filter(ex => ex.toLowerCase().includes(exerciseSearchQuery.toLowerCase())).length === 0 && (
- <p className="text-xs text-muted-foreground text-center py-4">Gerakan tidak ditemukan.</p>
- )}
- </div>
- </div>
- </Modal>
- </div>
- );
+      <Sheet open={detail !== null} onClose={() => setDetail(null)} title={detail ? workoutName(detail) : ''} description={detail ? formatDate(detail.date, locale, 'long') : undefined}>
+        {detail && (
+          <div className="space-y-4">
+            {detail.notes && <p className="whitespace-pre-line text-sm text-fg">{detail.notes}</p>}
+            {(byWorkout.get(detail.id) ?? []).length === 0 ? (
+              <p className="text-sm text-fg-muted">{t('hl_no_exercises_saved')}</p>
+            ) : (
+              (byWorkout.get(detail.id) ?? []).map((e, i) => (
+                <section key={i} className="space-y-1">
+                  <h3 className="text-sm font-semibold text-fg">{e.name}</h3>
+                  <ol className="space-y-0.5 text-sm tabular-nums text-fg-muted">
+                    {e.sets.map((s, k) => (
+                      <li key={k}>
+                        {t('hl_set_line', { n: k + 1, weight: n(s.weight), reps: s.reps })}
+                        {s.setType !== 'N' ? ` · ${t(SET_TYPE_LABEL[s.setType])}` : ''}
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              ))
+            )}
+          </div>
+        )}
+      </Sheet>
+      <CardioSheet open={cardio !== undefined} workout={cardio} onClose={() => setCardio(undefined)} />
+      <ProgramSheet open={program !== undefined} program={program ?? null} names={programs.map((p) => p.name)} onClose={() => setProgram(undefined)} />
+    </div>
+  );
 }
