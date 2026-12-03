@@ -63,6 +63,7 @@ supabase/migrations/          SQL, run in numeric order
   - Use the glossary in `docs/DESIGN-SYSTEM.md`.
 - **Styling:**
   - Use tokens only (`bg-surface`, `text-fg-muted`, `text-primary-text`, …).
+  - Lime (`bg-accent`) is a fill only, with `text-accent-fg` on it; never lime text or icons on a light background. Dot-matrix `font-pixel` is for key numbers only.
   - ESLint rejects raw Tailwind colors, `text-[13px]`, `alert`/`confirm`, locale ternaries and `toISOString().slice`.
   - Don't add global CSS classes.
 - **Remembered UI state:** use `usePersistentState(key, initial, allowed)`, stored under `lifeos:ui:<key>`.
