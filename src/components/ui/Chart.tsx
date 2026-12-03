@@ -57,12 +57,12 @@ export function BarChart({ data, label, max, format = String, highlight, target,
       </div>
       <div aria-hidden="true" className="mt-1 flex gap-0.5 sm:gap-1">
         {data.map((d, i) => (
-          <span key={d.key} className={cn('min-w-0 flex-1 truncate text-center text-caption', d.key === highlight ? 'font-semibold text-fg' : 'text-fg-muted')}>
+          <span key={d.key} className={cn('flex min-w-0 flex-1 justify-center whitespace-nowrap text-caption', d.key === highlight ? 'font-semibold text-fg' : 'text-fg-muted')}>
             {i % every === 0 ? d.label : ''}
           </span>
         ))}
       </div>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{label}</caption>
         <tbody>
           {data.map((d) => (
@@ -72,7 +72,7 @@ export function BarChart({ data, label, max, format = String, highlight, target,
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </figure>
   );
 }
@@ -135,7 +135,7 @@ export function LineChart({ data, label, format = String, className }: { data: L
           ) : null,
         )}
       </div>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{label}</caption>
         <tbody>
           {data.map((d) => (
@@ -145,7 +145,7 @@ export function LineChart({ data, label, format = String, className }: { data: L
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </figure>
   );
 }
