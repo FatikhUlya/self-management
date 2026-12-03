@@ -255,3 +255,17 @@ export type Urgency = (typeof URGENCIES)[number];
 export const URGENCY_LABEL: Record<Urgency, TranslationKey> = { high: 'wish_urgency_high', medium: 'wish_urgency_medium', low: 'wish_urgency_low' };
 export const wishStatusOf = (w: WishItem): WishStatus => ((WISH_STATUSES as readonly string[]).includes(w.status ?? '') ? (w.status as WishStatus) : 'planned');
 export const urgencyOf = (w: WishItem): Urgency => ((URGENCIES as readonly string[]).includes(w.urgency ?? '') ? (w.urgency as Urgency) : 'medium');
+
+/** Transactions as CSV (the old ledger's columns), for a spreadsheet. */
+export function transactionsCsv(txs: Transaction[], accounts: Account[], headers: string[]): string {
+  const cell = (v: unknown) => {
+    const s = v == null ? '' : String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const accountName = (t: Transaction) => accounts.find((a) => a.id === accountIdOf(t, accounts))?.name ?? t.account ?? '';
+  const rows = [...txs]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((t) => [t.id, t.date, t.title, t.amount, t.type, t.category, accountName(t), t.notes].map(cell).join(','));
+  // The BOM lets spreadsheet apps read the file as UTF-8.
+  return '\uFEFF' + [headers.map(cell).join(','), ...rows].join('\n');
+}

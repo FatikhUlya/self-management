@@ -24,6 +24,7 @@ export const BACKUP_TABLES = [
   'focus_sessions',
   'sleep_logs',
   'self_rules',
+  'self_profile_items',
   'rule_compliance_logs',
   'reviews',
   'life_records',
@@ -157,32 +158,32 @@ export function rememberBackupTime(): void {
   window.localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());
 }
 
-/** Parses and checks a backup file. Throws an Error with a user-facing (Indonesian) message. */
+/** Parses and checks a backup file. Throws an Error whose message is an i18n key, optionally followed by ':' and a table name. */
 export function parseBackup(text: string): BackupFile {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new Error('File bukan JSON yang valid.');
+    throw new Error('backup_err_json');
   }
   const f = raw as Partial<BackupFile>;
   if (!f || typeof f !== 'object' || f.app !== 'lifeos' || typeof f.schemaVersion !== 'number') {
-    throw new Error('File ini bukan cadangan Life OS.');
+    throw new Error('backup_err_not_lifeos');
   }
   if (f.schemaVersion > BACKUP_SCHEMA_VERSION) {
-    throw new Error('Cadangan ini dibuat oleh versi app yang lebih baru. Perbarui app dulu.');
+    throw new Error('backup_err_newer');
   }
   const tables = f.tables ?? {};
-  if (typeof tables !== 'object' || Array.isArray(tables)) throw new Error('Isi tabel di file rusak.');
+  if (typeof tables !== 'object' || Array.isArray(tables)) throw new Error('backup_err_tables');
   for (const [name, rows] of Object.entries(tables)) {
-    if (!(BACKUP_TABLES as readonly string[]).includes(name)) throw new Error(`Tabel tidak dikenal: ${name}.`);
+    if (!(BACKUP_TABLES as readonly string[]).includes(name)) throw new Error(`backup_err_unknown_table:${name}`);
     if (!Array.isArray(rows) || rows.some((r) => !r || typeof r !== 'object' || typeof (r as Row).id !== 'string')) {
-      throw new Error(`Baris di tabel ${name} rusak.`);
+      throw new Error(`backup_err_rows:${name}`);
     }
   }
   const local = f.local ?? {};
   if (typeof local !== 'object' || Object.values(local).some((v) => typeof v !== 'string')) {
-    throw new Error('Data lokal di file rusak.');
+    throw new Error('backup_err_local');
   }
   return { ...(f as BackupFile), tables: tables as Record<string, Row[]>, local: local as Record<string, string> };
 }
