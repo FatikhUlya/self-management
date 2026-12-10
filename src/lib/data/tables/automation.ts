@@ -124,7 +124,10 @@ export async function recordEvent(e: FinanceEvent, input: ReviewInput, pair: Fin
     await financeEventsStore.update(pair.id, { state: 'recorded', reason: 'transfer_pair', transaction_id: txId, linked_event_id: e.id });
   }
   const pattern = learnPattern(e);
-  if (input.learn && pattern && pattern.length >= 2) {
+  // A pair whose other side was already recorded is a one-off match (same
+  // amount, minutes apart), not something its text predicts: learn nothing.
+  const oneOff = Boolean(pair && pair.state === 'recorded');
+  if (input.learn && !oneOff && pattern && pattern.length >= 2) {
     const existing = financeRulesStore.getSnapshot().items.find((r) => r.pattern.toLowerCase() === pattern);
     // A transfer rule names the other account, seen from this event's side.
     const other = directionOf(e.kind) < 0 ? input.toAccountId : input.accountId;
@@ -136,9 +139,14 @@ export async function recordEvent(e: FinanceEvent, input: ReviewInput, pair: Fin
   }
 }
 
-/** The other side of a possible transfer, either way round. */
+/**
+ * The other side of a possible transfer, either way round. It may already be
+ * recorded as income or spending (a payment to the owner's own shop, migration
+ * 033): confirming turns that transaction into the transfer.
+ */
 export const pairOf = (e: FinanceEvent, events: FinanceEvent[]) =>
-  events.find((x) => x.id !== e.id && (x.id === e.linked_event_id || x.linked_event_id === e.id) && needsReview(x)) ?? null;
+  events.find((x) => x.id !== e.id && (x.id === e.linked_event_id || x.linked_event_id === e.id)
+    && (needsReview(x) || (e.reason === 'possible_transfer' && x.id === e.linked_event_id && x.state === 'recorded'))) ?? null;
 
 export async function ignoreEvent(e: FinanceEvent): Promise<void> {
   await financeEventsStore.update(e.id, { state: 'ignored', reason: 'manual' });
