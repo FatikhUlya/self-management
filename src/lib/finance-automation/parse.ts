@@ -430,12 +430,33 @@ const seabankNotif: ProviderParser = {
   },
 };
 
+// DANA Bisnis "Pembayaran Masuk": a customer (or the owner) paid the shop's QRIS.
+// Recorded on the DANA account (provider dana). A rule "<shop name> → transfer
+// to DANA" turns the owner's own payments into a transfer (migration 033).
+// Fixture: scripts/finance-fixtures/dana-bisnis-notif-payment-in.txt
+const danaBisnisNotif: ProviderParser = {
+  name: 'dana-bisnis-notif@1',
+  provider: 'dana',
+  channel: 'notification',
+  parse(text) {
+    const m = /Pembayaran Masuk\s+Rp\.?\s*([\d.,]*\d)\s+diterima di\s+(.+?)\.?$/i.exec(text);
+    if (!m) return null;
+    const amount = toDecimal(m[1]);
+    const shop = m[2].trim().slice(0, 80);
+    return {
+      kind: 'income', status: 'success', amount, merchant: null, reference: null, account_hint: null,
+      description: `Pembayaran masuk ${shop}`, suggested_category: 'Bisnis',
+      confidence: amount ? 0.9 : 0.5,
+    };
+  },
+};
+
 /**
  * Exact formats, one per provider and channel. Add one only from a real,
  * anonymized sample, with that sample as a fixture in
  * scripts/finance-fixtures/. See docs/finance-automation/PARSERS.md.
  */
-export const PROVIDER_PARSERS: ProviderParser[] = [bcaEmail, btnEmail, jagoEmailSend, jagoEmailDebit, bcaNotif, seabankNotif];
+export const PROVIDER_PARSERS: ProviderParser[] = [bcaEmail, btnEmail, jagoEmailSend, jagoEmailDebit, bcaNotif, seabankNotif, danaBisnisNotif];
 
 /** When the sender is not recognised: who the email says it is from. Trusted less (see parseMessage). */
 function providerFromContent(text: string): Provider | null {

@@ -111,6 +111,8 @@ r = p({ channel: 'notification', app: 'myBCA', title: 'Financial Diary', text: '
 check('mybca notif: merchant kept when named', r.event?.merchant === 'KOPI SENJA' && r.event.amount === '25500.00', JSON.stringify(r.event));
 r = p({ channel: 'notification', app: 'SeaBank', ...notif('seabank-notif-qris.txt') });
 check('seabank qris: spending 2.000 at Archeikh Studio', r.event?.parser === 'seabank-notif@1' && r.event.kind === 'expense' && r.event.amount === '2000.00' && r.event.merchant === 'Archeikh Studio' && r.event.confidence >= 0.8, JSON.stringify(r.event));
+r = p({ channel: 'notification', app: 'DANA Bisnis', ...notif('dana-bisnis-notif-payment-in.txt') });
+check('dana bisnis: income 1.000 on DANA', r.event?.parser === 'dana-bisnis-notif@1' && r.event.provider === 'dana' && r.event.kind === 'income' && r.event.amount === '1000.00' && r.event.suggested_category === 'Bisnis' && /Archeikh Studio/.test(r.event.description) && r.event.confidence >= 0.8, JSON.stringify(r.event));
 r = p({ channel: 'notification', app: 'WhatsApp', title: 'SeaBank', text: 'Pembayaran QRIS untuk X sebesar 2.000 telah berhasil.' });
 check('chat app never parsed, even with bank text', 'skip' in r && r.skip === 'chat_app', JSON.stringify(r));
 
@@ -294,6 +296,41 @@ res = await ingest(tokMail, viaApi({ channel: 'email', id: 'g-jago-1', sender: '
 res = await ingest(tokMail, viaApi({ channel: 'email', id: 'g-jago-2', sender: 'Jago <noreply@jago.com>', text: JAGO_DEBIT, time: String(Date.parse('2026-08-28T05:00:00Z')) }));
 t = await txs();
 check('Jago QRIS and debit card recorded as spending on the Jago account', t.length === 2 && t.every((x) => x.type === 'expense' && x.account_id === acc['Jago Utama']) && t.some((x) => x.amount === '30000.00' && x.category === 'Transportasi') && t.some((x) => x.amount === '4500.00'), JSON.stringify(t));
+
+// Own shop: a bank pays the owner's QRIS, DANA Bisnis says "Pembayaran Masuk" (migration 033)
+const N = (o) => ({ ...o, time: String(Date.parse(o.at)) });
+const myBcaPay = (id, at) => viaApi(N({ channel: 'notification', id, app: 'myBCA', title: 'Financial Diary', text: 'You spent IDR 1,000.00 at Archeikh Studio.', at }));
+const shopIn = (id, at) => viaApi(N({ channel: 'notification', id, app: 'DANA Bisnis', ...notif('dana-bisnis-notif-payment-in.txt'), at }));
+const ownShopRule = () => db.exec(`INSERT INTO finance_rules (user_id, pattern, action, to_account_id) VALUES ('${A}', 'Archeikh Studio', 'transfer', '${acc.DANA}')`);
+await reset(); await ownShopRule();
+await ingest(tokA, myBcaPay('own-1', '2026-12-10T15:00:00Z'));
+await ingest(tokA, shopIn('own-2', '2026-12-10T15:00:20Z'));
+t = await txs();
+check('own shop, bank first: one transfer BCA → DANA', t.length === 1 && t[0].type === 'transfer' && t[0].account_id === acc.BCA && t[0].to_account_id === acc.DANA && t[0].amount === '1000.00', JSON.stringify(t));
+check('own shop: not income, not spending', (await flow()).inc === '0' && (await flow()).exp === '0');
+await reset(); await ownShopRule();
+await ingest(tokA, shopIn('own-3', '2026-12-10T15:00:00Z'));
+await ingest(tokA, myBcaPay('own-4', '2026-12-10T15:00:30Z'));
+t = await txs();
+check('own shop, shop first: its income becomes the transfer', t.length === 1 && t[0].type === 'transfer' && t[0].account_id === acc.BCA && t[0].to_account_id === acc.DANA, JSON.stringify(t));
+check('own shop, shop first: both events on one transaction', (await q(`SELECT count(DISTINCT transaction_id)::int n, count(*)::int c FROM finance_events WHERE state = 'recorded'`))[0].n === 1);
+const myBcaNoName = (id, at) => viaApi(N({ channel: 'notification', id, app: 'myBCA', ...notif('bca-notif-financial-diary.txt'), at }));
+await reset(); await ownShopRule();
+await ingest(tokA, myBcaNoName('pay-1', '2026-12-10T17:00:00Z'));
+res = await ingest(tokA, shopIn('pay-2', '2026-12-10T17:00:15Z'));
+check('myBCA "at Payment", then shop: shop side waits as a possible transfer', res.review === 1 && (await txs()).length === 1 && (await q(`SELECT reason FROM finance_events WHERE source_event_id = 'pay-2'`))[0].reason === 'possible_transfer', JSON.stringify({ res, t: await txs() }));
+await reset(); await ownShopRule();
+await ingest(tokA, shopIn('pay-3', '2026-12-10T17:00:00Z'));
+res = await ingest(tokA, myBcaNoName('pay-4', '2026-12-10T17:00:40Z'));
+check('shop, then myBCA "at Payment": bank side waits as a possible transfer', res.review === 1 && (await txs()).length === 1 && (await q(`SELECT reason FROM finance_events WHERE source_event_id = 'pay-4'`))[0].reason === 'possible_transfer', JSON.stringify({ res, t: await txs() }));
+await reset();
+await ingest(tokA, shopIn('pay-5', '2026-12-10T17:00:00Z'));
+res = await ingest(tokA, myBcaNoName('pay-6', '2026-12-10T17:00:40Z'));
+check('no own-shop rule: plain income and spending, nothing held', res.recorded === 1 && (await txs()).length === 2);
+await reset(); await ownShopRule();
+await ingest(tokA, shopIn('cust-1', '2026-12-10T16:00:00Z'));
+t = await txs();
+check('customer payment to the shop: business income on DANA', t.length === 1 && t[0].type === 'income' && t[0].account_id === acc.DANA && t[0].category === 'Bisnis', JSON.stringify(t));
 
 // Isolation: B's token never touches A's accounts
 res = await ingest(tokB, [ev({ amount: '99000.00' })]);
