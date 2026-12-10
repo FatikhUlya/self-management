@@ -5,6 +5,7 @@
 1. **Terapkan migrasi 032 di Supabase.** Buka Supabase › SQL Editor, tempel isi `supabase/migrations/032_finance_automation.sql`, lalu Run.
    - Migrasi ini hanya menambah tabel dan fungsi. Tidak ada tabel lama yang diubah.
    - Jika ingin cadangan dulu, jalankan pola `028_backup_before_v2.sql` atau ekspor tabel `transactions`.
+   - Lalu jalankan juga `033_finance_rule_transfer_pair.sql`. Isinya hanya `CREATE OR REPLACE` dua fungsi mesin (tanpa perubahan tabel atau data), jadi aman dijalankan ulang dan sekaligus memastikan fungsi di produksi versi terbaru.
 2. **Deploy aplikasi** (merge ke `main` → Vercel). Tidak ada variabel lingkungan baru: route memakai `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` yang sudah ada.
 3. **Cek kesehatan.**
    - `GET https://<domain>/api/finance/ingest` dengan header `Authorization: Bearer <token>` menjawab `{ ok: true, … }`.
@@ -12,6 +13,11 @@
 4. Buka **Keuangan › Otomatis › Sumber**, lalu hubungkan Gmail dan/atau Android. Token ditampilkan sekali di layar itu.
 5. Buka **Keuangan › Otomatis › Akun** dan **tautkan penyedia ke akun**, misalnya DANA → akun "DANA" dan BCA → "BCA".
    - **Pocket myBCA:** jika pocket (misalnya "Dana Darurat") dicatat sebagai akun tersendiri, tambahkan tautan `bca` + penanda `dana darurat` ke akun itu. Top up pocket lalu menjadi transfer. Tanpa tautan itu, top up pocket dianggap perpindahan di dalam akun BCA yang sama dan tidak dicatat.
+   - **DANA Bisnis:** notifikasinya dibaca sebagai penyedia `dana`, jadi cukup tautan `dana` ke akun "DANA".
+   - **Toko sendiri (mis. Archeikh Studio):** buat aturan di **Aturan**: teks `Archeikh Studio` → *transfer* ke akun "DANA". Hasilnya:
+     - bayar QRIS toko sendiri dari bank yang menyebut nama toko (SeaBank, BTN, Jago) → satu transfer bank → DANA, apa pun urutan notifikasinya;
+     - bayar dari myBCA, yang hanya menulis "at Payment" → sisi DANA (atau BCA) masuk **Cek** sebagai "Mungkin transfer"; satu ketukan **Catat** menjadikannya transfer;
+     - pembayaran pelanggan → pemasukan kategori Bisnis di DANA.
    - Untuk beberapa kantong Bank Jago, buat satu tautan per kantong dengan penanda nama kantong. Contoh: `jago` + `kantong belanja` → akun "Jago Belanja".
 
 ## 2. Gmail: Google Apps Script
@@ -83,7 +89,7 @@ Langkah (juga tampil di Keuangan › Otomatis › Sumber › **Notifikasi iPhone
 **Belum diuji [U]:**
 - Nama persis variabel notifikasi dan pilihan "jalankan tanpa bertanya" belum diverifikasi di perangkat. Sumber di atas tidak menyebutkannya.
 - Perilaku saat HP terkunci atau offline belum diverifikasi. Jika pintasan gagal mengirim, notifikasi itu terlewat (tidak ada antrean). Email bank dan rekonsiliasi saldo menjadi jaring pengamannya.
-- Format notifikasi DANA, ShopeePay, SeaBank, dan Jago belum ada contohnya, jadi transaksinya dibaca parser umum dan masuk Cek sampai ada contoh nyata.
+- Contoh notifikasi asli yang sudah ada parsernya: myBCA "Financial Diary", SeaBank "Pembayaran QRIS berhasil", DANA Bisnis "Pembayaran Masuk". DANA (pribadi), ShopeePay, dan Jago belum ada contohnya, jadi transaksinya dibaca parser umum dan masuk Cek sampai ada contoh nyata.
 
 Di iOS sebelum 27, jalur yang tersedia hanya **email bank** (bagian 2).
 

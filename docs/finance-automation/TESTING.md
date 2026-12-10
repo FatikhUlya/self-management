@@ -86,6 +86,8 @@ Suite yang sudah ada tetap lolos:
 - [x] Alamat pengirim Jago (`noreply@jago.com`).
 - [ ] Alamat pengirim SeaBank.
 - [ ] Pintasan iPhone (iOS 27) di perangkat nyata: nama variabel notifikasi, jalan tanpa bertanya, perilaku saat terkunci/offline.
-- [ ] Contoh notifikasi DANA, ShopeePay, SeaBank dan Jago dari iPhone.
+- [x] Contoh notifikasi iPhone: myBCA, SeaBank (QRIS), DANA Bisnis (Pembayaran Masuk).
+- [ ] Contoh notifikasi iPhone: DANA pribadi, ShopeePay, Jago.
+- [ ] Migrasi 033 diterapkan di Supabase produksi.
 - [ ] Contoh email Jago (belum ada parser khusus; email Jago masih dibaca parser umum dan masuk Cek).
 - [ ] Uji pembaca layar manual.
