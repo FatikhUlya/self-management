@@ -44,6 +44,8 @@ const EXPENSE_CATEGORIES = [
 ] as const;
 const INCOME_CATEGORIES = ['Gaji', 'Bisnis', 'Investasi', 'Hadiah', 'Lainnya'] as const;
 const FEE_CATEGORY = 'Biaya Admin';
+/** Balance corrections (automatic recording): they move a balance but are neither income nor spending. */
+export const ADJUSTMENT_CATEGORY = 'Penyesuaian Saldo';
 const CATEGORY_KEY: Record<string, TranslationKey> = {
   'Makanan & Minuman': 'fcat_food',
   Transportasi: 'fcat_transport',
@@ -56,6 +58,7 @@ const CATEGORY_KEY: Record<string, TranslationKey> = {
   'Ibadah & Donasi': 'fcat_giving',
   Investasi: 'fcat_investment',
   'Biaya Admin': 'fcat_fee',
+  'Penyesuaian Saldo': 'fcat_adjustment',
   Lainnya: 'fcat_other',
   Gaji: 'fcat_salary',
   Bisnis: 'fcat_business',
@@ -147,12 +150,12 @@ export function balances(accounts: Account[], txs: Transaction[]): { rows: Accou
   return { rows, total: rows.reduce((s, r) => s + r.balance, 0), unassigned };
 }
 
-/** Income and spending in a date range; transfers between own accounts are neither. */
+/** Income and spending in a date range; transfers between own accounts and balance corrections are neither. */
 export function cashflow(items: Transaction[], from: string, to: string): { income: number; expense: number } {
   let income = 0;
   let expense = 0;
   for (const t of items) {
-    if (t.date < from || t.date > to) continue;
+    if (t.date < from || t.date > to || t.category === ADJUSTMENT_CATEGORY) continue;
     const n = Number(t.amount) || 0;
     if (t.type === 'income') income += n;
     else if (t.type === 'expense') expense += n;
@@ -164,7 +167,7 @@ export function cashflow(items: Transaction[], from: string, to: string): { inco
 export function spendingByCategory(items: Transaction[], from: string, to: string): [string, number][] {
   const map = new Map<string, number>();
   for (const t of items) {
-    if (t.type !== 'expense' || t.date < from || t.date > to) continue;
+    if (t.type !== 'expense' || t.date < from || t.date > to || t.category === ADJUSTMENT_CATEGORY) continue;
     map.set(t.category, (map.get(t.category) ?? 0) + (Number(t.amount) || 0));
   }
   return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
@@ -268,7 +271,7 @@ export function budgetPace(spent: number, limit: number, range: { start: string;
 export function dailySpending(items: Transaction[], from: string, to: string): Map<string, number> {
   const map = new Map<string, number>();
   for (const t of items) {
-    if (t.type !== 'expense' || t.date < from || t.date > to) continue;
+    if (t.type !== 'expense' || t.date < from || t.date > to || t.category === ADJUSTMENT_CATEGORY) continue;
     map.set(t.date, (map.get(t.date) ?? 0) + (Number(t.amount) || 0));
   }
   return map;
