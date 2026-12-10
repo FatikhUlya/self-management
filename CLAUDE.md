@@ -20,6 +20,7 @@ This is a personal life-management app built with Next.js 14 (App Router), TypeS
 | `npm run typecheck` / `npm run lint` | Run one check on its own. |
 | `npm run test:migration` | Runs migrations 001–030 on PGlite and checks that the old data survives. |
 | `npm run test:shortcut` | Tests migration 031 (iPhone Shortcut token and habit functions) on PGlite. |
+| `npm run test:automation` | Tests migration 032 (automatic finance recording) and the parser on PGlite. |
 | `npm run gen:types` | Regenerates `src/lib/supabase/types.ts` from the migrations. |
 
 To see every UI component, open `/dev/ui` (dev only). The sign-in screen is at `/dev/login`.
@@ -31,6 +32,7 @@ src/app/<module>/…            One folder per module: tasks, habits, journal, g
 src/app/f/[token]/            Public feedback form (no sign-in)
 src/app/api/analyze-food/     Gemini food photo analysis (signed in, rate limited)
 src/app/api/shortcut/habits/  iPhone Shortcut: list and check habits with a personal token (migration 031)
+src/app/api/finance/ingest/   Automatic finance recording: bank emails (Apps Script) and Android notifications (migration 032, docs/finance-automation/)
 src/components/ui/            The only base components (see docs/DESIGN-SYSTEM.md)
 src/components/<module>/      Sheets and parts for one module
 src/lib/auth.tsx              Session, sign in/out, users row before any write

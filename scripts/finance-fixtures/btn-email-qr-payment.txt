@@ -1,0 +1,12 @@
+Hai NAMA,
+Anda telah berhasil melakukan transaksi QR Payment dengan detail transaksi :
+Tanggal/Waktu 08/12/2026 - 19:04 WIB
+Pembayaran Ke Archeikh Studio - 0993
+Nominal Rp 396.000,00
+Tips Rp 0,00
+Total Rp 396.000,00
+Rekening Sumber Dana NAMA
+ID Transaksi TRX0000000000000
+Nomor Referensi REF000000001
+Terminal ID -
+Terima kasih telah bertransaksi melalui BTN Mobile.
