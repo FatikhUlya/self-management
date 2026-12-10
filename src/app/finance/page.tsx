@@ -1,12 +1,13 @@
 'use client';
 
+// Ringkasan: what is left to spend first, then where the money went, what is
+// coming due, every day of the month, and the accounts. Everything below the
+// period picker follows the period.
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { StatCard } from '@/components/ui/StatCard';
-import { ProgressBar } from '@/components/ui/ProgressBar';
 import { PeriodNavigator } from '@/components/ui/PeriodNavigator';
 import { List, ListItem } from '@/components/ui/ListItem';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -15,16 +16,23 @@ import { SkeletonList } from '@/components/ui/Skeleton';
 import { FinanceNav } from '@/components/finance/FinanceNav';
 import { MoneyValue } from '@/components/finance/MoneyValue';
 import { TransactionSheet } from '@/components/finance/TransactionSheet';
+import { PaymentSheet } from '@/components/finance/PaymentSheet';
+import { LeftToSpendHero } from '@/components/finance/LeftToSpendHero';
+import { CategoryBreakdown, ChangeNote, type CategoryRow } from '@/components/finance/CategoryBreakdown';
+import { SpendingCalendar } from '@/components/finance/SpendingCalendar';
+import { DueList } from '@/components/finance/DueList';
 import { useAccounts } from '@/components/finance/useAccounts';
+import { usePayInstallment, suggestedInstallment } from '@/components/finance/usePayInstallment';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
-import { formatDate, todayISO } from '@/lib/date';
+import { endOfMonth, formatDate, todayISO } from '@/lib/date';
 import { formatMoney, formatSignedMoney } from '@/lib/format';
 import { getPeriod, type PeriodType } from '@/lib/period';
 import { useTable } from '@/lib/data/store';
 import {
   transactionsStore, accountsStore, assetsStore, debtsStore, budgetsStore, balances, cashflow, spendingByCategory, categoryLabel,
-  budgetPeriodOf, isArchivedAccount, type Transaction,
+  budgetPeriodOf, budgetPeriodFor, budgetPace, previousRange, dailySpending, dueDebts, isArchivedAccount,
+  type Debt, type Transaction,
 } from '@/lib/data/tables/money';
 
 const PERIODS = ['week', 'month', 'quarter', 'year'] as const;
@@ -38,23 +46,54 @@ export default function FinanceOverviewPage() {
   const debts = useTable(debtsStore);
   const budgets = useTable(budgetsStore);
   const accounts = useAccounts();
+  const pay = usePayInstallment();
   const [type, setType] = usePersistentState<OverviewPeriod>('finance:period', 'month', PERIODS);
   const [anchor, setAnchor] = useState(today);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Transaction | null>(null);
+  const [paying, setPaying] = useState<Debt | null>(null);
 
   const range = getPeriod(type, anchor, locale);
+  const prev = previousRange(type, anchor, locale);
   const bal = useMemo(() => balances(accounts.all, txs.items), [accounts.all, txs.items]);
   const assetTotal = assets.items.reduce((s, a) => s + (Number(a.value) || 0), 0);
   const debtTotal = debts.items.reduce((s, d) => s + (Number(d.remaining_amount) || 0), 0);
   const flow = cashflow(txs.items, range.start, range.end);
-  const spending = spendingByCategory(txs.items, range.start, range.end);
-  const monthly = new Map(budgets.items.filter((b) => budgetPeriodOf(b) === 'monthly').map((b) => [b.category, Number(b.limit_amount) || 0]));
+  const prevFlow = cashflow(txs.items, prev.start, prev.end);
+
+  // Budgets that belong to the shown period (monthly for a month …); a quarter has none.
+  const matching = useMemo(() => {
+    const bp = budgetPeriodFor(type);
+    return new Map(budgets.items.filter((b) => bp && budgetPeriodOf(b) === bp).map((b) => [b.category, Number(b.limit_amount) || 0]));
+  }, [budgets.items, type]);
+
+  const { rows, pace } = useMemo(() => {
+    const span = { start: range.start, end: range.end };
+    const now = spendingByCategory(txs.items, range.start, range.end);
+    const before = new Map(spendingByCategory(txs.items, prev.start, prev.end));
+    const r: CategoryRow[] = now.map(([category, amount]) => {
+      const limit = matching.get(category);
+      const p = limit ? budgetPace(amount, limit, span, today) : null;
+      return { category, amount, previous: before.get(category) ?? 0, limit, status: p?.status, elapsed: p?.elapsed };
+    });
+    let total: ReturnType<typeof budgetPace> | null = null;
+    if (matching.size > 0) {
+      const spent = now.filter(([c]) => matching.has(c)).reduce((s, [, a]) => s + a, 0);
+      const limit = Array.from(matching.values()).reduce((s, v) => s + v, 0);
+      total = budgetPace(spent, limit, span, today);
+    }
+    return { rows: r, pace: total };
+  }, [txs.items, range.start, range.end, prev.start, prev.end, matching, today]);
+
+  const daily = useMemo(() => dailySpending(txs.items, range.start, range.end), [txs.items, range.start, range.end]);
+  const due = useMemo(() => dueDebts(debts.items, endOfMonth(today)), [debts.items, today]);
+  const dueTotal = due.reduce((s, d) => s + (suggestedInstallment(d) ?? 0), 0);
   const recent = [...txs.items].sort((a, b) => b.date.localeCompare(a.date) || (b.created_at ?? '').localeCompare(a.created_at ?? '')).slice(0, 5);
   const shownAccounts = bal.rows.filter((r) => !isArchivedAccount(r.account) || r.balance !== 0).sort((a, b) => b.balance - a.balance);
 
   const failed = [txs, accounts.state].find((s) => s.status === 'error');
   const loading = txs.status !== 'ready' || accounts.state.status !== 'ready';
+  const wealthReady = assets.status === 'ready' && debts.status === 'ready';
 
   return (
     <div className="mx-auto max-w-content space-y-5 pb-24">
@@ -74,50 +113,75 @@ export default function FinanceOverviewPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <StatCard href="/finance/accounts" label={t('fin_cash_total')} value={<MoneyValue value={bal.total} />} tone={bal.total < 0 ? 'danger' : 'default'} />
-            <StatCard
-              href="/finance/accounts"
-              label={t('fin_net_worth')}
-              value={assets.status === 'ready' && debts.status === 'ready' ? <MoneyValue value={bal.total + assetTotal - debtTotal} /> : '–'}
-              hint={t('fin_net_worth_hint')}
-            />
-            <StatCard href="/finance/transactions" label={t('fin_income_in', { period: range.short })} value={<MoneyValue value={flow.income} />} tone="success" />
-            <StatCard href="/finance/transactions" label={t('fin_expense_in', { period: range.short })} value={<MoneyValue value={flow.expense} />} hint={t('fin_net_hint', { net: formatSignedMoney(flow.income - flow.expense, locale) })} />
-          </div>
-
           <PeriodNavigator types={[...PERIODS]} type={type} anchor={anchor} onChange={(ty: PeriodType, a) => { setType(ty as OverviewPeriod); setAnchor(a); }} />
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            <Card as="section" className="space-y-3" aria-labelledby="fin-spending">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <LeftToSpendHero
+              className="col-span-2"
+              pace={budgets.status === 'ready' ? pace : null}
+              net={flow.income - flow.expense}
+              periodShort={range.short}
+              budgetHref={budgets.status === 'ready' && budgetPeriodFor(type) ? '/finance/budget' : undefined}
+            />
+
+            <Card href="/finance/transactions" className="flex min-w-0 flex-col">
+              <p className="text-sm text-fg-muted">{t('fin_expense_in', { period: range.short })}</p>
+              <p className="mt-2 font-display text-h1 font-light tabular-nums text-fg"><MoneyValue value={flow.expense} /></p>
+              <p className="mt-1 text-caption text-fg-muted"><ChangeNote current={flow.expense} previous={prevFlow.expense} period={prev.short} /></p>
+              <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 border-t border-border pt-3 text-sm">
+                <span className="text-fg-muted">{t('fin_income')}</span>
+                <span className="font-medium tabular-nums text-success"><MoneyValue value={flow.income} /></span>
+              </p>
+            </Card>
+
+            <Card href="/finance/accounts" className="flex min-w-0 flex-col">
+              <p className="text-sm text-fg-muted">{t('fin_cash_total')}</p>
+              <p className={`mt-2 font-display text-h1 font-light tabular-nums ${bal.total < 0 ? 'text-danger' : 'text-fg'}`}><MoneyValue value={bal.total} /></p>
+              <p className="mt-1 text-caption text-fg-muted">{t('fin_accounts_count', { count: shownAccounts.length })}</p>
+              <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 border-t border-border pt-3 text-sm">
+                <span className="text-fg-muted">{t('fin_net_worth')}</span>
+                <span className="font-medium tabular-nums text-fg">{wealthReady ? <MoneyValue value={bal.total + assetTotal - debtTotal} /> : '–'}</span>
+              </p>
+            </Card>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-5">
+            <Card as="section" className="space-y-4 lg:col-span-3" aria-labelledby="fin-where">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 id="fin-spending" className="text-base font-medium text-fg">{t('fin_spending_by_category')}</h2>
+                <h2 id="fin-where" className="text-title-sm text-fg">{t('fin_where_it_went')}</h2>
                 <Link href="/finance/budget" className="text-sm text-primary-text hover:underline">{t('fin_tab_budget')}</Link>
               </div>
-              {spending.length === 0 ? (
+              {rows.length === 0 ? (
                 <p className="text-sm text-fg-muted">{t('fin_no_spending')}</p>
               ) : (
-                <div className="space-y-3">
-                  {spending.map(([cat, amount]) => {
-                    const limit = type === 'month' ? monthly.get(cat) : undefined;
-                    return (
-                      <ProgressBar
-                        key={cat}
-                        label={categoryLabel(cat, t)}
-                        value={amount}
-                        max={limit || spending[0][1]}
-                        detail={limit ? t('fin_of_budget', { spent: formatMoney(amount, locale), limit: formatMoney(limit, locale) }) : formatMoney(amount, locale)}
-                        tone={limit && amount > limit ? 'danger' : limit && amount > limit * 0.8 ? 'warning' : 'primary'}
-                      />
-                    );
-                  })}
-                </div>
+                <CategoryBreakdown rows={rows} previousLabel={prev.short} />
               )}
             </Card>
 
-            <Card as="section" className="space-y-3" aria-labelledby="fin-accounts">
+            <div className="space-y-5 lg:col-span-2">
+              {due.length > 0 && (
+                <Card as="section" className="space-y-3" aria-labelledby="fin-due">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h2 id="fin-due" className="text-title-sm text-fg">{t('fin_due_title')}</h2>
+                    <span className="text-sm tabular-nums text-fg-muted">{t('fin_due_total', { amount: formatMoney(dueTotal, locale) })}</span>
+                  </div>
+                  <DueList debts={due} today={today} onPay={setPaying} />
+                </Card>
+              )}
+
+              {type === 'month' && (
+                <Card as="section" className="space-y-3" aria-labelledby="fin-daily">
+                  <h2 id="fin-daily" className="text-title-sm text-fg">{t('fin_daily_title')}</h2>
+                  <SpendingCalendar month={range.start} start={range.start} end={range.end} daily={daily} today={today} />
+                </Card>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-5">
+            <Card as="section" className="space-y-3 lg:col-span-2 lg:self-start" aria-labelledby="fin-accounts">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 id="fin-accounts" className="text-base font-medium text-fg">{t('fin_accounts_title')}</h2>
+                <h2 id="fin-accounts" className="text-title-sm text-fg">{t('fin_accounts_title')}</h2>
                 <Link href="/finance/accounts" className="text-sm text-primary-text hover:underline">{t('fin_manage_accounts')}</Link>
               </div>
               {shownAccounts.length === 0 ? (
@@ -133,37 +197,46 @@ export default function FinanceOverviewPage() {
                 </ul>
               )}
             </Card>
-          </div>
 
-          <section className="space-y-2" aria-labelledby="fin-recent">
-            <div className="flex items-baseline justify-between px-1">
-              <h2 id="fin-recent" className="text-base font-medium text-fg">{t('fin_recent')}</h2>
-              <Link href="/finance/transactions" className="text-sm text-primary-text hover:underline">{t('fin_see_all')}</Link>
-            </div>
-            {recent.length === 0 ? (
-              <EmptyState compact icon="receipt" title={t('fin_tx_empty')} action={{ label: t('fin_add_tx'), onClick: () => setAdding(true), icon: 'plus' }} />
-            ) : (
-              <List label={t('fin_recent')}>
-                {recent.map((x) => (
-                  <ListItem
-                    key={x.id}
-                    title={x.title}
-                    meta={`${formatDate(x.date, locale, 'medium')} · ${x.type === 'transfer' ? t('fin_type_transfer') : categoryLabel(x.category, t)}`}
-                    trailing={
-                      <span className={x.type === 'income' ? 'text-sm font-medium tabular-nums text-success' : 'text-sm font-medium tabular-nums text-fg'}>
-                        {x.type === 'transfer' ? formatMoney(Number(x.amount), locale) : formatSignedMoney(x.type === 'income' ? Number(x.amount) : -Number(x.amount), locale)}
-                      </span>
-                    }
-                    onClick={() => setEditing(x)}
-                  />
-                ))}
-              </List>
-            )}
-          </section>
+            <section className="space-y-2 lg:col-span-3" aria-labelledby="fin-recent">
+              <div className="flex items-baseline justify-between px-1">
+                <h2 id="fin-recent" className="text-title-sm text-fg">{t('fin_recent')}</h2>
+                <Link href="/finance/transactions" className="text-sm text-primary-text hover:underline">{t('fin_see_all')}</Link>
+              </div>
+              {recent.length === 0 ? (
+                <EmptyState compact icon="receipt" title={t('fin_tx_empty')} action={{ label: t('fin_add_tx'), onClick: () => setAdding(true), icon: 'plus' }} />
+              ) : (
+                <List label={t('fin_recent')}>
+                  {recent.map((x) => (
+                    <ListItem
+                      key={x.id}
+                      title={x.title}
+                      meta={`${formatDate(x.date, locale, 'dayMonth')} · ${x.type === 'transfer' ? t('fin_type_transfer') : categoryLabel(x.category, t)}`}
+                      trailing={
+                        <span className={x.type === 'income' ? 'text-sm font-medium tabular-nums text-success' : 'text-sm font-medium tabular-nums text-fg'}>
+                          {x.type === 'transfer' ? formatMoney(Number(x.amount), locale) : formatSignedMoney(x.type === 'income' ? Number(x.amount) : -Number(x.amount), locale)}
+                        </span>
+                      }
+                      onClick={() => setEditing(x)}
+                    />
+                  ))}
+                </List>
+              )}
+            </section>
+          </div>
         </>
       )}
 
       <TransactionSheet open={adding || editing !== null} transaction={editing} onClose={() => { setAdding(false); setEditing(null); }} />
+      <PaymentSheet
+        open={paying !== null}
+        onClose={() => setPaying(null)}
+        title={t('fin_pay_installment')}
+        description={paying?.name}
+        amount={paying ? suggestedInstallment(paying) : null}
+        submitLabel={t('fin_pay')}
+        onConfirm={(p) => (paying ? pay(paying, p.amount, p.date, p.accountId) : Promise.resolve(false))}
+      />
     </div>
   );
 }

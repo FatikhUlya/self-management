@@ -9,26 +9,25 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { List, ListItem, ListSection } from '@/components/ui/ListItem';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
-import { useToast } from '@/components/ui/Toast';
 import { FinanceNav } from '@/components/finance/FinanceNav';
 import { MoneyValue } from '@/components/finance/MoneyValue';
 import { AccountSheet } from '@/components/finance/AccountSheet';
 import { AssetSheet, DebtSheet } from '@/components/finance/WealthSheets';
 import { PaymentSheet } from '@/components/finance/PaymentSheet';
 import { useAccounts } from '@/components/finance/useAccounts';
+import { usePayInstallment, suggestedInstallment } from '@/components/finance/usePayInstallment';
 import { useI18n } from '@/lib/i18n/context';
 import { formatDate, todayISO } from '@/lib/date';
 import { formatMoney } from '@/lib/format';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import {
-  transactionsStore, accountsStore, assetsStore, debtsStore, balances, addTransaction, afterInstallment, isArchivedAccount,
+  transactionsStore, accountsStore, assetsStore, debtsStore, balances, isArchivedAccount,
   ASSET_CATEGORY_KEY, type Account, type Asset, type Debt,
 } from '@/lib/data/tables/money';
 
 export default function AccountsPage() {
   const { t, locale } = useI18n();
-  const toast = useToast();
   const today = todayISO();
   const txs = useTable(transactionsStore);
   const assets = useTable(assetsStore);
@@ -47,21 +46,7 @@ export default function AccountsPage() {
   const debtTotal = debts.items.reduce((s, d) => s + (Number(d.remaining_amount) || 0), 0);
   const archived = accounts.all.filter(isArchivedAccount);
 
-  const pay = async (d: Debt, amount: number, date: string, accountId: string | null) => {
-    try {
-      await addTransaction(
-        { type: 'expense', title: t('fin_installment_title', { name: d.name }), amount, date, category: 'Tagihan & Utilitas', accountId, toAccountId: null, notes: '', recurring: null, fee: 0 },
-        accountsStore.getSnapshot().items,
-        '',
-      );
-      await debtsStore.update(d.id, afterInstallment(d, amount));
-      toast.success(t('fin_installment_paid'));
-      return true;
-    } catch {
-      toast.error(t('ui_save_failed'));
-      return false;
-    }
-  };
+  const pay = usePayInstallment();
 
   const accountRow = (a: Account) => {
     const r = balanceOf(a);
@@ -188,7 +173,7 @@ export default function AccountsPage() {
         onClose={() => setPaying(null)}
         title={t('fin_pay_installment')}
         description={paying?.name}
-        amount={paying ? Math.min(Number(paying.monthly_installment) || Number(paying.remaining_amount) || 0, Number(paying.remaining_amount) || 0) || null : null}
+        amount={paying ? suggestedInstallment(paying) : null}
         submitLabel={t('fin_pay')}
         onConfirm={(p) => (paying ? pay(paying, p.amount, p.date, p.accountId) : Promise.resolve(false))}
       />

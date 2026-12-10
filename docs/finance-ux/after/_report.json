@@ -1,0 +1,122 @@
+{
+ "/finance @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/budget @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/accounts @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/savings @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/budget @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/accounts @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/savings @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/budget @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/accounts @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/savings @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/budget @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/accounts @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/savings @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/wishlist @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ }
+}
