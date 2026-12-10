@@ -347,17 +347,65 @@ const btnEmail: ProviderParser = {
   },
 };
 
+// Jago "Kamu baru saja mengirimkan uang" email. Fixture: scripts/finance-fixtures/jago-email-send-qris.txt
+// The sample is a QRIS payment (it names an acquirer and a terminal); without
+// those it is money sent to someone, possibly an own account.
+const JAGO_LABELS = ['Ringkasan transaksi', 'Dari', 'Ke', 'Jumlah', 'Tanggal Transaksi', 'Status Transaksi', 'Nama Acquirer', 'Lokasi Merchant', 'ID Terminal'];
+const jagoEmailSend: ProviderParser = {
+  name: 'jago-email-send@1',
+  provider: 'jago',
+  channel: 'email',
+  parse(text) {
+    if (!/mengirimkan uang/i.test(text) || !/Status Transaksi/i.test(text) || !/Jumlah\s+Rp/i.test(text)) return null;
+    const f = (l: string) => fieldOf(text, l, JAGO_LABELS);
+    const amount = toDecimal((f('Jumlah') ?? '').replace(/^Rp\s*/i, ''));
+    const statusText = f('Status Transaksi') ?? '';
+    const status: EventStatus = /\bgagal\b/i.test(statusText) ? 'failed'
+      : /\b(?:diproses|tertunda|pending)\b/i.test(statusText) ? 'pending'
+        : /\bberhasil\b/i.test(statusText) ? 'success' : 'pending';
+    // "Ke" is the name, then the recipient's account or merchant number on its own line.
+    const tokens = (f('Ke') ?? '').split(' ');
+    while (tokens.length > 1 && /^[\dA-Z*•.-]{8,}$/i.test(tokens[tokens.length - 1]) && (tokens[tokens.length - 1].match(/\d/g)?.length ?? 0) >= 6) tokens.pop();
+    const to = tokens.join(' ').slice(0, 80) || null;
+    const qris = Boolean(f('Nama Acquirer') || f('ID Terminal'));
+    return {
+      kind: qris ? 'expense' : 'transfer_out', status, amount, merchant: to, reference: null,
+      account_hint: lastDigits(f('Dari')),
+      description: qris ? `QRIS ${to ?? ''}`.trim() : `Kirim uang ke ${to ?? ''}`.trim(),
+      confidence: amount && to ? (qris ? 0.95 : 0.9) : 0.5,
+    };
+  },
+};
+
+// Jago debit card email: amount only (no merchant, no pocket). Fixture: scripts/finance-fixtures/jago-email-debit-card.txt
+const jagoEmailDebit: ProviderParser = {
+  name: 'jago-email-debit@1',
+  provider: 'jago',
+  channel: 'email',
+  parse(text) {
+    const m = /melakukan transaksi sebesar\s+Rp\s*([\d.,]+)\s+menggunakan kartu debit Jago/i.exec(text);
+    if (!m) return null;
+    const amount = toDecimal(m[1].replace(/[.,]$/, ''));
+    return {
+      kind: 'expense', status: 'success', amount, merchant: null, reference: null, account_hint: null,
+      description: 'Kartu debit Jago', suggested_category: null,
+      confidence: amount ? 0.85 : 0.5,
+    };
+  },
+};
+
 /**
  * Exact formats, one per provider and channel. Add one only from a real,
  * anonymized sample, with that sample as a fixture in
  * scripts/finance-fixtures/. See docs/finance-automation/PARSERS.md.
  */
-export const PROVIDER_PARSERS: ProviderParser[] = [bcaEmail, btnEmail];
+export const PROVIDER_PARSERS: ProviderParser[] = [bcaEmail, btnEmail, jagoEmailSend, jagoEmailDebit];
 
 /** When the sender is not recognised: who the email says it is from. Trusted less (see parseMessage). */
 function providerFromContent(text: string): Provider | null {
   if (/PT Bank Central Asia Tbk|Halo BCA|\bmyBCA\b/i.test(text)) return PROVIDERS.find((p) => p.key === 'bca') ?? null;
   if (/BTN Mobile|Bank Tabungan Negara/i.test(text)) return PROVIDERS.find((p) => p.key === 'btn') ?? null;
+  if (/bertransaksi dengan Jago|kartu debit Jago|Enaknya pakai Jago/i.test(text)) return PROVIDERS.find((p) => p.key === 'jago') ?? null;
   return null;
 }
 

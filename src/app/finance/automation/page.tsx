@@ -30,7 +30,7 @@ import { transactionsStore, balances, categoryLabel, type Account } from '@/lib/
 import {
   financeEventsStore, financeSourcesStore, financeLinksStore, financeRulesStore, syncLogStore,
   needsReview, directionOf, pairOf, reasonLabel, reportedBalances, adjustBalance, sourceLive, STATE_LABEL,
-  type FinanceEvent, type FinanceLink, type FinanceRule, type FinanceSource, type SourceKind,
+  type FinanceEvent, type FinanceLink, type FinanceRule, type FinanceSource, type SourceKind, sourceKindLabel,
 } from '@/lib/data/tables/automation';
 import { providerLabel } from '@/lib/finance-automation/parse';
 
@@ -212,7 +212,7 @@ export default function AutomationPage() {
   const sourcesTab = (
     <div className="space-y-5">
       {!isDbConnected && <p className="rounded-md bg-surface-2 px-3 py-2 text-sm text-fg-muted">{t('auto_local_mode')}</p>}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Card className="space-y-2">
           <p className="font-medium text-fg">{t('auto_connect_gmail')}</p>
           <p className="text-sm text-fg-muted">{t('auto_gmail_card')}</p>
@@ -222,6 +222,11 @@ export default function AutomationPage() {
           <p className="font-medium text-fg">{t('auto_connect_android')}</p>
           <p className="text-sm text-fg-muted">{t('auto_android_card')}</p>
           <Button size="sm" variant="secondary" icon="bell" disabled={!isDbConnected} onClick={() => setConnect('android')}>{t('auto_connect')}</Button>
+        </Card>
+        <Card className="space-y-2">
+          <p className="font-medium text-fg">{t('auto_connect_ios')}</p>
+          <p className="text-sm text-fg-muted">{t('auto_ios_card')}</p>
+          <Button size="sm" variant="secondary" icon="bell" disabled={!isDbConnected} onClick={() => setConnect('webhook')}>{t('auto_connect')}</Button>
         </Card>
       </div>
       <p className="text-sm text-fg-muted">{t('auto_ios_note')}</p>
@@ -237,7 +242,7 @@ export default function AutomationPage() {
                   key={s.id}
                   title={s.name}
                   meta={[
-                    <span key="k">{s.kind === 'gmail' ? 'Gmail' : 'Android'}</span>,
+                    <span key="k">{sourceKindLabel(s.kind)}</span>,
                     <span key="s">{s.last_seen_at ? t('auto_last_seen', { date: formatTimestamp(s.last_seen_at, locale) }) : t('auto_never_seen')}</span>,
                     broken && s.last_error ? <span key="e" className="text-danger">{s.last_error}</span> : null,
                   ].filter(Boolean)}

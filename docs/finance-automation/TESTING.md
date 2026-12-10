@@ -85,5 +85,7 @@ Suite yang sudah ada tetap lolos:
 - [x] Alamat pengirim email BCA (`bca@bca.co.id`) dan BTN (`balebybtn@btn.co.id`).
 - [x] Alamat pengirim Jago (`noreply@jago.com`).
 - [ ] Alamat pengirim SeaBank.
+- [ ] Pintasan iPhone (iOS 27) di perangkat nyata: nama variabel notifikasi, jalan tanpa bertanya, perilaku saat terkunci/offline.
+- [ ] Contoh notifikasi DANA, ShopeePay, SeaBank dan Jago dari iPhone.
 - [ ] Contoh email Jago (belum ada parser khusus; email Jago masih dibaca parser umum dan masuk Cek).
 - [ ] Uji pembaca layar manual.

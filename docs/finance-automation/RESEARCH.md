@@ -21,7 +21,7 @@ Ditulis 10 Desember 2026. Setiap temuan diberi label:
    - Bisa berjalan tiap 5 menit tanpa server sendiri.
 3. **DANA, ShopeePay, SeaBank, Bank Jago (Android).** Pilihan terbaik adalah **MacroDroid** dengan pemicu Notification Received dan aksi HTTP Request ke webhook aplikasi.
    - Untuk jangka panjang: aplikasi pendamping Android dengan `NotificationListenerService` (desain di [ANDROID-COMPANION.md](ANDROID-COMPANION.md)).
-4. **iPhone tidak bisa membaca notifikasi aplikasi lain.** Di iPhone, jalur yang tersedia hanya email bank **[V: kebijakan iOS; Moni pun hanya mendukung iOS lewat Shortcut mulai iOS 27]**.
+4. **iPhone: lewat Pintasan mulai iOS 27.** Aplikasi biasa tetap tidak bisa membaca notifikasi aplikasi lain, tetapi pemicu Notifikasi di app Pintasan iOS 27 bisa meneruskan notifikasi dari aplikasi yang dipilih **[V: MacStories, Beard.fm; Moni memakai jalur ini]**. Di iOS lama, hanya email bank.
 5. **Format pesan produksi belum tersedia.** Parser khusus per bank belum ditulis karena format pesan aslinya belum ada di tangan.
    - Prompt melarang mengarang format.
    - Sementara itu, parser umum (aturan bahasa Indonesia untuk nominal, arah uang, referensi, saldo) bekerja dengan confidence maksimal 0,6. Semua hasilnya masuk kotak **Cek** dan **tidak pernah dicatat diam-diam**.
@@ -55,7 +55,7 @@ Detail lain per penyedia:
   - Notifikasi sering memotong teks panjang, sehingga merchant bisa hilang **[A]**.
   - Email biasanya lebih lengkap (nomor referensi, saldo) **[A]**.
   - Jika keduanya masuk, sistem menggabungkannya menjadi satu transaksi (lihat deduplikasi di [ARCHITECTURE.md](ARCHITECTURE.md)).
-- **Kompatibilitas iOS.** Hanya lewat email. DANA dan ShopeePay tidak punya jalur otomatis di iPhone **[A]**.
+- **Kompatibilitas iOS.** iOS 27+: pemicu Notifikasi di Pintasan → endpoint yang sama **[V]**; perilaku di perangkat nyata belum diuji **[U]**. iOS lama: hanya email.
 
 ## 3. Perbandingan metode untuk Gmail
 

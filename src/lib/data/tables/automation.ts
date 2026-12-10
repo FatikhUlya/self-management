@@ -20,7 +20,9 @@ export const financeRulesStore = createTableStore('finance_rules', { orderBy: { 
 export const syncLogStore = createTableStore('finance_sync_log', { orderBy: { column: 'created_at', ascending: false } });
 
 export const INGEST_PATH = '/api/finance/ingest';
-export type SourceKind = 'gmail' | 'android';
+/** 'webhook' is any HTTP sender; the app sets it up as an iPhone Shortcuts automation. */
+export type SourceKind = 'gmail' | 'android' | 'webhook';
+export const sourceKindLabel = (kind: string) => (kind === 'gmail' ? 'Gmail' : kind === 'webhook' ? 'iPhone' : 'Android');
 
 /** Events waiting for the owner. */
 export const needsReview = (e: FinanceEvent) => e.state === 'review' || e.state === 'failed';

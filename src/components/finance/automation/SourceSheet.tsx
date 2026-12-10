@@ -1,8 +1,9 @@
 'use client';
 
 // Connect a source: make its token (shown once), then follow the setup for
-// Gmail (an Apps Script in the owner's own Google account) or Android
-// (a MacroDroid macro per app). Needs cloud mode.
+// Gmail (an Apps Script in the owner's own Google account), Android
+// (a MacroDroid macro per app) or iPhone (a Shortcuts automation with the
+// iOS 27 Notification trigger, kind 'webhook'). Needs cloud mode.
 import { useEffect, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +17,9 @@ import { appsScriptSource, APPS_SCRIPT_MANIFEST } from '@/lib/finance-automation
 
 const GMAIL_STEPS: TranslationKey[] = ['auto_gm_1', 'auto_gm_2', 'auto_gm_3', 'auto_gm_4', 'auto_gm_5', 'auto_gm_6', 'auto_gm_7'];
 const ANDROID_STEPS: TranslationKey[] = ['auto_md_1', 'auto_md_2', 'auto_md_3', 'auto_md_4', 'auto_md_5', 'auto_md_6', 'auto_md_7'];
+const IOS_STEPS: TranslationKey[] = ['auto_ios_1', 'auto_ios_2', 'auto_ios_3', 'auto_ios_4', 'auto_ios_5', 'auto_ios_6', 'auto_ios_7'];
+/** What the Shortcut sends; the values come from the Notification trigger and Current Date. */
+const IOS_BODY = JSON.stringify({ app: '<Aplikasi / App>', title: '<Judul / Title>', text: '<Isi / Body>', time: '<Tanggal Saat Ini / Current Date, ISO 8601>' }, null, 2);
 /** Apps whose notifications are worth a macro (one macro each). */
 const ANDROID_APPS = [
   { key: 'dana', label: 'DANA' },
@@ -41,7 +45,7 @@ export function SourceSheet({ kind, onClose }: SourceSheetProps) {
 
   useEffect(() => {
     if (!kind) return;
-    setName(kind === 'gmail' ? 'Gmail' : t('auto_android_default_name'));
+    setName(kind === 'gmail' ? 'Gmail' : kind === 'webhook' ? t('auto_ios_default_name') : t('auto_android_default_name'));
     setToken('');
     setOrigin(window.location.origin);
   }, [kind, t]);
@@ -92,8 +96,8 @@ export function SourceSheet({ kind, onClose }: SourceSheetProps) {
       open={kind !== null}
       onClose={onClose}
       size="lg"
-      title={kind === 'gmail' ? t('auto_connect_gmail') : t('auto_connect_android')}
-      description={kind === 'gmail' ? t('auto_gmail_desc') : t('auto_android_desc')}
+      title={kind === 'gmail' ? t('auto_connect_gmail') : kind === 'webhook' ? t('auto_connect_ios') : t('auto_connect_android')}
+      description={kind === 'gmail' ? t('auto_gmail_desc') : kind === 'webhook' ? t('auto_ios_desc') : t('auto_android_desc')}
       onSubmit={create}
       footer={
         token ? (
@@ -111,7 +115,7 @@ export function SourceSheet({ kind, onClose }: SourceSheetProps) {
           <Field label={t('auto_source_name')} required>
             <Input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <p className="text-sm text-fg-muted">{kind === 'gmail' ? t('auto_gmail_privacy') : t('auto_android_privacy')}</p>
+          <p className="text-sm text-fg-muted">{kind === 'gmail' ? t('auto_gmail_privacy') : kind === 'webhook' ? t('auto_ios_privacy') : t('auto_android_privacy')}</p>
         </div>
       ) : (
         <div className="space-y-5">
@@ -121,6 +125,13 @@ export function SourceSheet({ kind, onClose }: SourceSheetProps) {
               {steps(GMAIL_STEPS)}
               {block(t('auto_gm_code'), appsScriptSource(endpoint, token), 10)}
               {block(t('auto_gm_manifest'), APPS_SCRIPT_MANIFEST, 6)}
+            </>
+          ) : kind === 'webhook' ? (
+            <>
+              {steps(IOS_STEPS)}
+              {block(t('auto_ios_url'), endpoint)}
+              {block(t('auto_md_header'), `Bearer ${token}`)}
+              {block(t('auto_ios_body'), IOS_BODY, 6)}
             </>
           ) : (
             <>

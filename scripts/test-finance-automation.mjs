@@ -87,6 +87,23 @@ r = p({ channel: 'email', id: 'm3d', sender: 'bca@bca.co.id', text: BCA_MAIL });
 check('bare verified address is trusted', r.event?.confidence >= 0.8, JSON.stringify(r.event));
 r = p({ channel: 'email', id: 'm4', sender: 'BCA <bca@bca.co.id>', text: BCA_MAIL.replace('Top Up Pocket Successful', 'Transfer Successful').replace('Pocket Transaction', 'Transfer to BCA Account') });
 check('bca: unseen transaction type is read but reviewed', r.event?.parser === 'bca-email@1' && r.event.confidence < 0.8 && r.event.amount === '5000.00', JSON.stringify(r.event));
+const JAGO_SEND = fixture('jago-email-send-qris.txt');
+const JAGO_DEBIT = fixture('jago-email-debit-card.txt');
+r = p({ channel: 'email', id: 'j1', sender: 'Jago <noreply@jago.com>', title: 'Transaksi', text: JAGO_SEND });
+check('jago qris: parser jago-email-send@1', r.event?.parser === 'jago-email-send@1', JSON.stringify(r));
+check('jago qris: spending 30.000 at SPBU 4450223', r.event?.kind === 'expense' && r.event.amount === '30000.00' && r.event.merchant === 'SPBU 4450223' && r.event.status === 'success', JSON.stringify(r.event));
+check('jago qris: account from the last digits of Dari', r.event?.account_hint === '7890', r.event?.account_hint);
+check('jago qris: fuel is transport', r.event?.suggested_category === 'Transportasi', r.event?.suggested_category);
+check('jago qris: recorded without a look', r.event?.confidence >= 0.8 && !r.pair);
+check('jago: excerpt drops the greeting name', !/NAMA/.test(r.event?.excerpt ?? 'NAMA'));
+r = p({ channel: 'email', id: 'j2', sender: 'Jago <noreply@jago.com>', text: JAGO_SEND.replace(/Nama Acquirer BNI\n|Lokasi Merchant KOTA\n|ID Terminal 05000005\n?/g, '').replace('SPBU 4450223', 'TEMAN') });
+check('jago send without acquirer: money sent, may be an own transfer', r.event?.kind === 'transfer_out' && r.event.merchant === 'TEMAN', JSON.stringify(r.event));
+r = p({ channel: 'email', id: 'j3', sender: 'Jago <noreply@jago.com>', text: JAGO_SEND.replace('Berhasil', 'Gagal') });
+check('jago send failed', r.event?.status === 'failed');
+r = p({ channel: 'email', id: 'j4', sender: 'Jago <noreply@jago.com>', title: 'Transaksi Kartu Debit', text: JAGO_DEBIT });
+check('jago debit: spending 4.500', r.event?.parser === 'jago-email-debit@1' && r.event.kind === 'expense' && r.event.amount === '4500.00' && r.event.confidence >= 0.8, JSON.stringify(r.event));
+r = p({ channel: 'email', id: 'j5', sender: 'Jago <promo@jago.com>', text: JAGO_DEBIT });
+check('jago from another address: reviewed', r.event?.provider === 'jago' && r.event.confidence <= 0.7, JSON.stringify(r.event));
 
 // ── Engine (migration 032) ───────────────────────────────────────────
 console.log('— engine');
@@ -262,6 +279,12 @@ await reset();
 res = await ingest(tokMail, viaApi({ channel: 'email', id: 'g-btn-1', sender: 'BTN <balebybtn@btn.co.id>', title: 'Notifikasi Transaksi', text: BTN_MAIL, time: String(Date.parse('2026-12-08T12:04:00Z')) }));
 t = await txs();
 check('BTN QR payment recorded as spending', res.recorded === 1 && t.length === 1 && t[0].type === 'expense' && t[0].amount === '396000.00' && t[0].account_id === acc.BTN && t[0].title === 'Archeikh Studio', JSON.stringify(t));
+
+await reset();
+res = await ingest(tokMail, viaApi({ channel: 'email', id: 'g-jago-1', sender: 'Jago <noreply@jago.com>', text: JAGO_SEND, time: String(Date.parse('2026-08-28T03:19:00Z')) }));
+res = await ingest(tokMail, viaApi({ channel: 'email', id: 'g-jago-2', sender: 'Jago <noreply@jago.com>', text: JAGO_DEBIT, time: String(Date.parse('2026-08-28T05:00:00Z')) }));
+t = await txs();
+check('Jago QRIS and debit card recorded as spending on the Jago account', t.length === 2 && t.every((x) => x.type === 'expense' && x.account_id === acc['Jago Utama']) && t.some((x) => x.amount === '30000.00' && x.category === 'Transportasi') && t.some((x) => x.amount === '4500.00'), JSON.stringify(t));
 
 // Isolation: B's token never touches A's accounts
 res = await ingest(tokB, [ev({ amount: '99000.00' })]);
