@@ -314,6 +314,278 @@ export interface Database {
           { foreignKeyName: 'feedback_responses_request_id_fkey'; columns: ['request_id']; isOneToOne: false; referencedRelation: 'feedback_requests'; referencedColumns: ['id'] },
         ];
       };
+      finance_account_links: {
+        Row: {
+          id: string;
+          user_id: string;
+          account_id: string;
+          provider: string;
+          hint: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          account_id: string;
+          provider: string;
+          hint?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          account_id?: string;
+          provider?: string;
+          hint?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: 'finance_account_links_account_id_fkey'; columns: ['account_id']; isOneToOne: false; referencedRelation: 'financial_accounts'; referencedColumns: ['id'] },
+          { foreignKeyName: 'finance_account_links_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
+        ];
+      };
+      finance_events: {
+        Row: {
+          id: string;
+          user_id: string;
+          source_id: string | null;
+          channel: string;
+          source_event_id: string;
+          provider: string;
+          parser: string | null;
+          kind: string;
+          status: string;
+          amount: number | null;
+          fee: number;
+          currency: string;
+          occurred_at: string;
+          local_date: string;
+          merchant: string | null;
+          description: string | null;
+          reference: string | null;
+          account_hint: string | null;
+          reported_balance: number | null;
+          suggested_category: string | null;
+          confidence: number;
+          state: string;
+          reason: string | null;
+          account_id: string | null;
+          transaction_id: string | null;
+          linked_event_id: string | null;
+          excerpt: string | null;
+          pair_deadline: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          source_id?: string | null;
+          channel: string;
+          source_event_id: string;
+          provider?: string;
+          parser?: string | null;
+          kind?: string;
+          status?: string;
+          amount?: number | null;
+          fee?: number;
+          currency?: string;
+          occurred_at: string;
+          local_date: string;
+          merchant?: string | null;
+          description?: string | null;
+          reference?: string | null;
+          account_hint?: string | null;
+          reported_balance?: number | null;
+          suggested_category?: string | null;
+          confidence?: number;
+          state: string;
+          reason?: string | null;
+          account_id?: string | null;
+          transaction_id?: string | null;
+          linked_event_id?: string | null;
+          excerpt?: string | null;
+          pair_deadline?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          source_id?: string | null;
+          channel?: string;
+          source_event_id?: string;
+          provider?: string;
+          parser?: string | null;
+          kind?: string;
+          status?: string;
+          amount?: number | null;
+          fee?: number;
+          currency?: string;
+          occurred_at?: string;
+          local_date?: string;
+          merchant?: string | null;
+          description?: string | null;
+          reference?: string | null;
+          account_hint?: string | null;
+          reported_balance?: number | null;
+          suggested_category?: string | null;
+          confidence?: number;
+          state?: string;
+          reason?: string | null;
+          account_id?: string | null;
+          transaction_id?: string | null;
+          linked_event_id?: string | null;
+          excerpt?: string | null;
+          pair_deadline?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: 'finance_events_account_id_fkey'; columns: ['account_id']; isOneToOne: false; referencedRelation: 'financial_accounts'; referencedColumns: ['id'] },
+          { foreignKeyName: 'finance_events_linked_event_id_fkey'; columns: ['linked_event_id']; isOneToOne: false; referencedRelation: 'finance_events'; referencedColumns: ['id'] },
+          { foreignKeyName: 'finance_events_source_id_fkey'; columns: ['source_id']; isOneToOne: false; referencedRelation: 'finance_sources'; referencedColumns: ['id'] },
+          { foreignKeyName: 'finance_events_transaction_id_fkey'; columns: ['transaction_id']; isOneToOne: false; referencedRelation: 'transactions'; referencedColumns: ['id'] },
+          { foreignKeyName: 'finance_events_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
+        ];
+      };
+      finance_rules: {
+        Row: {
+          id: string;
+          user_id: string;
+          pattern: string;
+          provider: string | null;
+          action: string;
+          category: string | null;
+          to_account_id: string | null;
+          origin: string;
+          hits: number;
+          last_hit_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          pattern: string;
+          provider?: string | null;
+          action: string;
+          category?: string | null;
+          to_account_id?: string | null;
+          origin?: string;
+          hits?: number;
+          last_hit_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          pattern?: string;
+          provider?: string | null;
+          action?: string;
+          category?: string | null;
+          to_account_id?: string | null;
+          origin?: string;
+          hits?: number;
+          last_hit_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: 'finance_rules_to_account_id_fkey'; columns: ['to_account_id']; isOneToOne: false; referencedRelation: 'financial_accounts'; referencedColumns: ['id'] },
+          { foreignKeyName: 'finance_rules_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
+        ];
+      };
+      finance_sources: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: string;
+          name: string;
+          token_hash: string;
+          last_seen_at: string | null;
+          last_error: string | null;
+          last_error_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          kind: string;
+          name: string;
+          token_hash: string;
+          last_seen_at?: string | null;
+          last_error?: string | null;
+          last_error_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          kind?: string;
+          name?: string;
+          token_hash?: string;
+          last_seen_at?: string | null;
+          last_error?: string | null;
+          last_error_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: 'finance_sources_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
+        ];
+      };
+      finance_sync_log: {
+        Row: {
+          id: string;
+          user_id: string;
+          source_id: string | null;
+          received: number;
+          recorded: number;
+          review: number;
+          duplicate: number;
+          ignored: number;
+          failed: number;
+          skipped: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          source_id?: string | null;
+          received?: number;
+          recorded?: number;
+          review?: number;
+          duplicate?: number;
+          ignored?: number;
+          failed?: number;
+          skipped?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          source_id?: string | null;
+          received?: number;
+          recorded?: number;
+          review?: number;
+          duplicate?: number;
+          ignored?: number;
+          failed?: number;
+          skipped?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: 'finance_sync_log_source_id_fkey'; columns: ['source_id']; isOneToOne: false; referencedRelation: 'finance_sources'; referencedColumns: ['id'] },
+          { foreignKeyName: 'finance_sync_log_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
+        ];
+      };
       financial_accounts: {
         Row: {
           id: string;
