@@ -83,5 +83,7 @@ Suite yang sudah ada tetap lolos:
 - [x] Format email myBCA Top Up Pocket dan BTN Mobile QR Payment (parser khusus sudah ada).
 - [ ] Jenis transaksi lain di BCA/BTN (transfer, terima dana, top up e-wallet, debit), serta notifikasi DANA, ShopeePay, SeaBank, Jago. Selama belum ada contohnya, transaksi ini masuk Cek.
 - [x] Alamat pengirim email BCA (`bca@bca.co.id`) dan BTN (`balebybtn@btn.co.id`).
-- [ ] Alamat pengirim SeaBank dan Jago.
+- [x] Alamat pengirim Jago (`noreply@jago.com`).
+- [ ] Alamat pengirim SeaBank.
+- [ ] Contoh email Jago (belum ada parser khusus; email Jago masih dibaca parser umum dan masuk Cek).
 - [ ] Uji pembaca layar manual.

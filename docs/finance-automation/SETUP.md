@@ -24,7 +24,7 @@ Langkah yang sama juga tampil di aplikasi, lengkap dengan kode yang sudah berisi
    - menyalakan layanan lanjutan Gmail;
    - membatasi scope ke `gmail.readonly`, `script.external_request`, dan `script.scriptapp`.
 4. Cocokkan `SENDERS` dengan alamat pengirim email transaksi yang benar-benar diterima.
-   - Bawaannya `bca@bca.co.id` dan `balebybtn@btn.co.id` (sudah dicocokkan dengan email asli pemilik), serta domain `seabank.co.id` dan `jago.com` (belum diverifikasi).
+   - Bawaannya `bca@bca.co.id`, `balebybtn@btn.co.id` dan `noreply@jago.com` (sudah dicocokkan dengan email asli pemilik), serta domain `seabank.co.id` (belum diverifikasi).
    - Email BCA/BTN dari alamat lain tetap dibaca jika ditambahkan ke `SENDERS`, tetapi selalu masuk Cek sampai alamatnya ditambahkan ke `VERIFIED_SENDERS` di [parse.ts](../../src/lib/finance-automation/parse.ts).
    - Buka satu email transaksi di Gmail dan lihat alamat "Dari".
 5. Pilih fungsi **install**, lalu **Jalankan**, dan izinkan aksesnya.
