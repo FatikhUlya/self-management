@@ -11,6 +11,7 @@
     "check": "npm run lint && npm run typecheck && npm run build",
     "test:migration": "node scripts/test-migration.mjs",
     "test:shortcut": "node scripts/test-shortcut.mjs",
+    "test:automation": "node --no-warnings scripts/test-finance-automation.mjs",
     "gen:types": "node scripts/gen-types.mjs"
   },
   "dependencies": {

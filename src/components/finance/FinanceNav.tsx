@@ -14,6 +14,7 @@ export function FinanceNav() {
         { href: '/finance/transactions', label: t('fin_tab_transactions') },
         { href: '/finance/budget', label: t('fin_tab_budget') },
         { href: '/finance/accounts', label: t('fin_tab_accounts') },
+        { href: '/finance/automation', label: t('fin_tab_automation') },
         { href: '/finance/savings', label: t('fin_tab_savings') },
         { href: '/finance/wishlist', label: t('fin_tab_wishlist') },
       ]}

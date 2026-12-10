@@ -1,0 +1,15 @@
+Hi NAMA,
+You just made an autodebet transaction through myBCA.
+Here are the details of your transaction :
+Status : Top Up Pocket Successful
+Transaction Date : 10 Dec 2026 03:06:53
+Transaction Type : Pocket Transaction
+Source of Fund : 0000000123
+Beneficiary Pocket : Dana Darurat
+Beneficiary Pocket Account No. : 0000-000-0000-0000
+Amount : IDR 5,000.00
+Reference No. : 00000000000000000000000000000001
+Please save this email as your transaction reference.
+If you do not recognize this transaction, immediately contact Halo BCA at 1500888.
+Best Regards,
+PT Bank Central Asia Tbk

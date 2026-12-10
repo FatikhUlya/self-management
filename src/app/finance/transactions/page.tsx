@@ -17,6 +17,7 @@ import { FinanceNav } from '@/components/finance/FinanceNav';
 import { MoneyValue } from '@/components/finance/MoneyValue';
 import { TransactionSheet } from '@/components/finance/TransactionSheet';
 import { useAccounts } from '@/components/finance/useAccounts';
+import { financeEventsStore } from '@/lib/data/tables/automation';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
 import { formatDate, todayISO } from '@/lib/date';
@@ -38,6 +39,9 @@ export default function TransactionsPage() {
   const { t, locale } = useI18n();
   const today = todayISO();
   const txs = useTable(transactionsStore);
+  // Rows written by automatic recording. Only a badge: if the table is not there yet (migration 032), nothing changes.
+  const events = useTable(financeEventsStore);
+  const autoTx = useMemo(() => new Set(events.items.filter((e) => e.transaction_id && e.channel !== 'manual').map((e) => e.transaction_id)), [events.items]);
   const actions = useTableActions(transactionsStore);
   const accounts = useAccounts();
   const [typeFilter, setTypeFilter] = usePersistentState<TypeFilter>('finance:tx:type', 'all', TYPE_FILTERS);
@@ -161,6 +165,7 @@ export default function TransactionsPage() {
                                 : <span key="a">{categoryLabel(x.category, t)} · {accountName(from)}</span>,
                               x.is_recurring && x.recurring_interval ? <Badge key="r">{t(RECURRING_LABEL[x.recurring_interval as RecurringInterval] ?? 'fin_recurring')}</Badge> : null,
                               beforeOpening(x.date, acc) ? <Badge key="o" tone="warning">{t('fin_pre_opening')}</Badge> : null,
+                              autoTx.has(x.id) ? <Badge key="auto">{t('fin_auto_badge')}</Badge> : null,
                             ].filter(Boolean)}
                             trailing={
                               <span className={x.type === 'income' ? 'text-sm font-medium tabular-nums text-success' : 'text-sm font-medium tabular-nums text-fg'}>
