@@ -14,7 +14,7 @@ Parsing dilakukan **deterministik**: regex dan aturan di [parse.ts](../../src/li
      | `bca-email@1` | Email myBCA berbahasa Inggris (`Status :`, `Transaction Type :`, `Amount : IDR …`, `Reference No. :`) | **Top Up Pocket**: dua event, keluar dari rekening utama (4 digit terakhir *Source of Fund*) dan masuk ke pocket (nama *Beneficiary Pocket*). Mesin menjadikannya satu transfer, atau mengabaikan keduanya bila pocket berada di akun yang sama. Jenis transaksi lain dengan tata letak yang sama dibaca dengan confidence 0,7, jadi masuk Cek sampai ada contohnya. |
      | `btn-email@1` | Email BTN Mobile "QR Payment" (`Pembayaran Ke`, `Nominal`, `Total`, `Nomor Referensi`) | Pengeluaran sebesar *Total*, merchant tanpa akhiran ` - 0993`, referensi. |
 
-   - Jika alamat pengirim tidak dikenali dan hanya isi email yang menyebut banknya, confidence dibatasi 0,7 (masuk Cek). Ini untuk berjaga-jaga terhadap email palsu.
+   - Email hanya dicatat otomatis jika alamat pengirimnya ada di `VERIFIED_SENDERS` (BCA: `bca@bca.co.id`, BTN: `balebybtn@btn.co.id`). Nama tampilan saja ("BCA <alamat lain>"), alamat lain dari bank yang sama, atau email yang hanya menyebut banknya di isi: confidence dibatasi 0,7 dan masuk Cek. Ini untuk berjaga-jaga terhadap email palsu.
    - Catatan kaki keamanan bank ("jangan berikan PIN/OTP") tidak membuat email transaksi yang formatnya dikenali dibuang. Kalimat seperti itu dihapus dari potongan teks yang disimpan. Salam pembuka yang memuat nama juga dihapus.
 2. **Parser umum** (`generic@1`) untuk semua pesan lain. Ia membaca:
    - nominal (`Rp`, `IDR`, titik/koma ribuan);
