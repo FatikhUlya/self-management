@@ -1,0 +1,12 @@
+Halo NAMA,
+Terima kasih sudah bertransaksi dengan Jago! Kamu baru saja mengirimkan uang, berikut rinciannya:
+Ringkasan transaksi
+Dari 101234567890
+Ke SPBU 4450223
+936000091234567890
+Jumlah Rp 30.000
+Tanggal Transaksi 28 August 2026, 10:19 WIB
+Status Transaksi Berhasil
+Nama Acquirer BNI
+Lokasi Merchant KOTA
+ID Terminal 05000005
