@@ -2,8 +2,8 @@
 // assets, debts and the wishlist. Savings live in lifeGoals.ts (savingsStore).
 import { z } from 'zod';
 import { createTableStore, type Item, type NewItem } from '../store';
-import { addMonths } from '@/lib/date';
-import { getPeriod } from '@/lib/period';
+import { addMonths, diffDays } from '@/lib/date';
+import { getPeriod, shiftPeriod, type PeriodType } from '@/lib/period';
 import type { TranslationKey } from '@/lib/i18n/id';
 
 export type Transaction = Item<'transactions'>;
@@ -220,10 +220,68 @@ export type BudgetPeriod = (typeof BUDGET_PERIODS)[number];
 export const BUDGET_PERIOD_LABEL: Record<BudgetPeriod, TranslationKey> = { weekly: 'fin_weekly', monthly: 'fin_monthly', yearly: 'fin_yearly' };
 export const budgetPeriodOf = (b: Budget): BudgetPeriod => ((BUDGET_PERIODS as readonly string[]).includes(b.period ?? '') ? (b.period as BudgetPeriod) : 'monthly');
 const BUDGET_RANGE: Record<BudgetPeriod, 'week' | 'month' | 'year'> = { weekly: 'week', monthly: 'month', yearly: 'year' };
+/** Budget period that matches a view period (a quarter has none). */
+export const budgetPeriodFor = (type: PeriodType): BudgetPeriod | null =>
+  type === 'week' ? 'weekly' : type === 'month' ? 'monthly' : type === 'year' ? 'yearly' : null;
 /** The week, month or year of `date` a budget applies to. */
 export const budgetRange = (b: Budget, date: string) => getPeriod(BUDGET_RANGE[budgetPeriodOf(b)], date);
 
+/** Same-type period just before `range` (for "vs last month"). */
+export function previousRange(type: PeriodType, anchor: string, locale: 'id' | 'en' = 'id') {
+  return getPeriod(type, shiftPeriod(type, anchor, -1), locale);
+}
+
+export type PaceStatus = 'on_track' | 'fast' | 'over';
+export interface BudgetPace {
+  spent: number;
+  limit: number;
+  /** limit − spent; negative when over. */
+  left: number;
+  /** Whether `today` falls inside the range. */
+  current: boolean;
+  /** Days left including today (current range only). */
+  daysLeft: number;
+  /** What is left spread over the days left; null when nothing is left or the range is not current. */
+  perDay: number | null;
+  /** Share of the range that has passed, 0–1. */
+  elapsed: number;
+  status: PaceStatus;
+}
+
+/**
+ * Spending against a limit and the time that has passed. "Fast" means more
+ * than the even share of the limit for the days so far (with 10% slack), so
+ * half the budget gone on day 5 reads differently from half gone on day 25.
+ */
+export function budgetPace(spent: number, limit: number, range: { start: string; end: string }, today: string): BudgetPace {
+  const total = diffDays(range.start, range.end) + 1;
+  const current = today >= range.start && today <= range.end;
+  const elapsedDays = today < range.start ? 0 : today > range.end ? total : diffDays(range.start, today) + 1;
+  const elapsed = total > 0 ? elapsedDays / total : 1;
+  const left = limit - spent;
+  const daysLeft = current ? diffDays(today, range.end) + 1 : 0;
+  const status: PaceStatus = spent > limit ? 'over' : current && spent > limit * elapsed * 1.1 ? 'fast' : 'on_track';
+  return { spent, limit, left, current, daysLeft, perDay: current && left > 0 ? left / daysLeft : null, elapsed, status };
+}
+
+/** Spending per day in a range (expenses only), keyed by ISO date. */
+export function dailySpending(items: Transaction[], from: string, to: string): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const t of items) {
+    if (t.type !== 'expense' || t.date < from || t.date > to) continue;
+    map.set(t.date, (map.get(t.date) ?? 0) + (Number(t.amount) || 0));
+  }
+  return map;
+}
+
 // ── Debts ───────────────────────────────────────────────────
+/** Debts still owed with a due date on or before `until`, earliest (past due) first. */
+export function dueDebts(debts: Debt[], until: string): Debt[] {
+  return debts
+    .filter((d) => (Number(d.remaining_amount) || 0) > 0 && d.next_due_date && d.next_due_date <= until)
+    .sort((a, b) => (a.next_due_date ?? '').localeCompare(b.next_due_date ?? ''));
+}
+
 /** After an installment: what is left, and the next due date a month later. */
 export function afterInstallment(d: Debt, paid: number): Pick<Debt, 'remaining_amount' | 'next_due_date'> {
   return {
