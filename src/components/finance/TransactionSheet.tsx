@@ -24,6 +24,7 @@ import {
   type Transaction, type TxType, type RecurringInterval,
 } from '@/lib/data/tables/money';
 import { useAccounts } from './useAccounts';
+import { CategoryPicker } from './CategoryPicker';
 
 interface TransactionSheetProps {
   open: boolean;
@@ -85,11 +86,18 @@ export function TransactionSheet({ open, onClose, transaction }: TransactionShee
   const noAccounts = accounts.state.status === 'ready' && accounts.all.length === 0;
   const account = accounts.all.find((a) => a.id === accountId);
   const toAccount = accounts.all.find((a) => a.id === toAccountId);
-  const used = Array.from(new Set(txs.items.map((x) => x.category)));
+  // Old custom categories of this type only (Gaji is not offered for spending).
+  const used = Array.from(new Set(txs.items.filter((x) => x.type === type).map((x) => x.category)));
   const cats = categoriesFor(type, used);
   // An old category (even "Transfer" on an unpaired half) stays as it was.
   if (category && !cats.includes(category)) cats.push(category);
-  const catOptions = cats.map((c) => ({ value: c, label: categoryLabel(c, t) }));
+  // Most used for this type first; ties keep the list's own order.
+  const uses = new Map<string, number>();
+  for (const x of txs.items) if (x.type === type) uses.set(x.category, (uses.get(x.category) ?? 0) + 1);
+  const catOptions = cats
+    .map((c, i) => ({ c, i, n: uses.get(c) ?? 0 }))
+    .sort((x, y) => y.n - x.n || x.i - y.i)
+    .map(({ c }) => ({ value: c, label: categoryLabel(c, t) }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,9 +171,7 @@ export function TransactionSheet({ open, onClose, transaction }: TransactionShee
           <MoneyInput value={amount} onValueChange={setAmount} autoFocus={!transaction} />
         </Field>
         {type !== 'transfer' && (
-          <Field label={t('fin_category')}>
-            <Select value={category} onChange={(e) => setCategory(e.target.value)} options={catOptions} />
-          </Field>
+          <CategoryPicker label={t('fin_category')} value={category} onChange={setCategory} options={catOptions} />
         )}
         {noAccounts ? (
           <Field label={t('fin_new_account')} hint={t('fin_new_account_hint')} required error={errors.account}>
