@@ -1,0 +1,22 @@
+{
+ "/finance @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ }
+}

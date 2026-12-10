@@ -1,0 +1,132 @@
+[
+ {
+  "name": "mobile hero left 1.975.000",
+  "ok": true,
+  "detail": "\"Sisa anggaran Des\\n\\nTerlalu cepat\\n\\nRp 1.975.000\\nRp 1.975.000\\n\\ndari Rp 3.400.000\\n\\n42%\\n\\nTerpakai Rp 1.425.000 · ± Rp 89.773\""
+ },
+ {
+  "name": "mobile hero per day",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "mobile hero pace fast",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "mobile chip selects category",
+  "ok": true,
+  "detail": "Transportasi"
+ },
+ {
+  "name": "mobile hero updates after add",
+  "ok": true,
+  "detail": "\"Sisa anggaran Des\\n\\nTerlalu cepat\\n\\nRp 1.925.000\\nRp 1.925.000\\n\""
+ },
+ {
+  "name": "mobile transaction stored",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "mobile installment paid",
+  "ok": true,
+  "detail": "{\"id\":\"00000000-0000-4000-8000-000000000500\",\"user_id\":\"local\",\"name\":\"Cicilan laptop\",\"total_amount\":12000000,\"remaining_amount\":6000000,\"monthly_installment\":1000000,\"next_due_date\":\"2027-01-15\",\"created_at\":\"2026-11-01T00:00:00Z\",\"updated_at\":\"2026-12-10T11:06:39.905Z\"}"
+ },
+ {
+  "name": "mobile due list cleared",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "mobile filters collapsed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "mobile type filter",
+  "ok": true,
+  "detail": "8 rows"
+ },
+ {
+  "name": "mobile filter count",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "mobile filter cleared",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "mobile no page errors",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "desktop hero left 1.975.000",
+  "ok": true,
+  "detail": "\"Sisa anggaran Des\\n\\nTerlalu cepat\\n\\nRp 1.975.000\\nRp 1.975.000\\n\\ndari Rp 3.400.000\\n\\n42%\\n\\nTerpakai Rp 1.425.000 · ± Rp 89.773\""
+ },
+ {
+  "name": "desktop hero per day",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "desktop hero pace fast",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "desktop chip selects category",
+  "ok": true,
+  "detail": "Transportasi"
+ },
+ {
+  "name": "desktop hero updates after add",
+  "ok": true,
+  "detail": "\"Sisa anggaran Des\\n\\nTerlalu cepat\\n\\nRp 1.925.000\\nRp 1.925.000\\n\""
+ },
+ {
+  "name": "desktop transaction stored",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "desktop installment paid",
+  "ok": true,
+  "detail": "{\"id\":\"00000000-0000-4000-8000-000000000500\",\"user_id\":\"local\",\"name\":\"Cicilan laptop\",\"total_amount\":12000000,\"remaining_amount\":6000000,\"monthly_installment\":1000000,\"next_due_date\":\"2027-01-15\",\"created_at\":\"2026-11-01T00:00:00Z\",\"updated_at\":\"2026-12-10T11:07:16.556Z\"}"
+ },
+ {
+  "name": "desktop due list cleared",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "desktop filters collapsed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "desktop type filter",
+  "ok": true,
+  "detail": "8 rows"
+ },
+ {
+  "name": "desktop filter count",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "desktop filter cleared",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "desktop no page errors",
+  "ok": true,
+  "detail": ""
+ }
+]
