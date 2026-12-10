@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
-import { StatCard } from '@/components/ui/StatCard';
+import { Card } from '@/components/ui/Card';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { PeriodNavigator } from '@/components/ui/PeriodNavigator';
 import { List, ListItem, ListSection } from '@/components/ui/ListItem';
@@ -48,6 +48,7 @@ export default function TransactionsPage() {
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [adding, setAdding] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
   // /finance/transactions?new=1 (old "Catat transaksi" page) opens the form.
   useEffect(() => {
@@ -79,7 +80,8 @@ export default function TransactionsPage() {
 
   const signed = (x: Transaction) => (x.type === 'income' ? Number(x.amount) : x.type === 'expense' ? -Number(x.amount) : 0);
   const amountText = (x: Transaction) => (x.type === 'transfer' ? formatMoney(Number(x.amount), locale) : formatSignedMoney(signed(x), locale));
-  const filtered = typeFilter !== 'all' || account || category || query.trim();
+  const activeFilters = [typeFilter !== 'all', account, category].filter(Boolean).length;
+  const filtered = activeFilters > 0 || query.trim();
 
   return (
     <div className="mx-auto max-w-content space-y-5 pb-24">
@@ -93,19 +95,44 @@ export default function TransactionsPage() {
         <SkeletonList rows={6} label={t('ui_loading')} />
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-3">
-            <StatCard label={t('fin_income')} value={<MoneyValue value={flow.income} />} tone="success" />
-            <StatCard label={t('fin_expense')} value={<MoneyValue value={flow.expense} />} />
-            <StatCard label={t('fin_net')} value={<MoneyValue signed value={flow.income - flow.expense} />} tone={flow.income - flow.expense < 0 ? 'danger' : 'default'} />
-          </div>
+          <Card as="section" padding="sm" className="grid grid-cols-3 divide-x divide-border" aria-label={t('fin_cashflow')}>
+            {[
+              { label: t('fin_income'), node: <MoneyValue value={flow.income} />, tone: 'text-success' },
+              { label: t('fin_expense'), node: <MoneyValue value={flow.expense} />, tone: 'text-fg' },
+              { label: t('fin_net'), node: <MoneyValue signed value={flow.income - flow.expense} />, tone: flow.income - flow.expense < 0 ? 'text-danger' : 'text-fg' },
+            ].map((x) => (
+              <div key={x.label} className="min-w-0 px-2 text-center sm:px-4">
+                <p className="truncate text-caption text-fg-muted">{x.label}</p>
+                <p className={`mt-1 whitespace-nowrap font-display text-title font-light tabular-nums ${x.tone}`}>{x.node}</p>
+              </div>
+            ))}
+          </Card>
 
           <div className="space-y-3">
-            <SegmentedControl label={t('fin_type')} value={typeFilter} onChange={setTypeFilter} options={TYPE_FILTERS.map((f) => ({ value: f, label: f === 'all' ? t('ui_all') : t(TX_TYPE_LABEL[f]) }))} />
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Select aria-label={t('fin_account')} value={account} onChange={(e) => setAccount(e.target.value)} options={[{ value: '', label: t('fin_all_accounts') }, ...accounts.all.map((a) => ({ value: a.id, label: a.name }))]} />
-              <Select aria-label={t('fin_category')} value={category} onChange={(e) => setCategory(e.target.value)} options={[{ value: '', label: t('fin_all_categories') }, ...categories.map((c) => ({ value: c, label: categoryLabel(c, t) }))]} />
-              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('ui_search')} aria-label={t('fin_search')} />
+            <div className="flex gap-2">
+              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('ui_search')} aria-label={t('fin_search')} className="flex-1" />
+              <Button
+                variant={activeFilters > 0 ? 'primary' : 'secondary'}
+                icon="filter"
+                aria-expanded={showFilters}
+                aria-controls="tx-filters"
+                onClick={() => setShowFilters((v) => !v)}
+              >
+                {activeFilters > 0 ? t('fin_filter_count', { count: activeFilters }) : t('fin_filter')}
+              </Button>
             </div>
+            {showFilters && (
+              <div id="tx-filters" className="space-y-3 rounded-xl bg-surface p-3 shadow-sm">
+                <SegmentedControl label={t('fin_type')} value={typeFilter} onChange={setTypeFilter} options={TYPE_FILTERS.map((f) => ({ value: f, label: f === 'all' ? t('ui_all') : t(TX_TYPE_LABEL[f]) }))} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Select aria-label={t('fin_account')} value={account} onChange={(e) => setAccount(e.target.value)} options={[{ value: '', label: t('fin_all_accounts') }, ...accounts.all.map((a) => ({ value: a.id, label: a.name }))]} />
+                  <Select aria-label={t('fin_category')} value={category} onChange={(e) => setCategory(e.target.value)} options={[{ value: '', label: t('fin_all_categories') }, ...categories.map((c) => ({ value: c, label: categoryLabel(c, t) }))]} />
+                </div>
+                {activeFilters > 0 && (
+                  <Button size="sm" variant="ghost" icon="x" onClick={() => { setTypeFilter('all'); setAccount(''); setCategory(''); }}>{t('fin_filter_clear')}</Button>
+                )}
+              </div>
+            )}
           </div>
 
           {shown.length === 0 ? (
