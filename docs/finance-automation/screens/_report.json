@@ -1,0 +1,142 @@
+{
+ "/finance/automation#0 @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#1 @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#2 @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#3 @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#4 @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @mobile/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#0 @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#1 @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#2 @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#3 @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#4 @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @mobile/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#0 @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#1 @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#2 @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#3 @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#4 @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @desktop/light": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#0 @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#1 @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#2 @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#3 @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/automation#4 @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ },
+ "/finance/transactions @desktop/dark": {
+  "overflowX": 0,
+  "axe": [],
+  "errors": []
+ }
+}

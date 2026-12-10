@@ -1,0 +1,97 @@
+[
+ {
+  "name": "review sheet shows excerpt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "payment recorded once as expense",
+  "ok": true,
+  "detail": "{\"created_at\":\"2026-12-10T11:58:11.725Z\",\"updated_at\":\"2026-12-10T11:58:11.725Z\",\"id\":\"0dcd2b91-c449-4b58-99d3-627d9d42a4d1\",\"type\":\"expense\",\"title\":\"Indomaret\",\"amount\":48500,\"date\":\"2026-12-10\",\"category\":\"Belanja & Kebutuhan\",\"account\":\"GoPay\",\"account_id\":\"00000000-0000-4000-8000-000000000003\",\"to_account_id\":null,\"notes\":null,\"is_recurring\":false,\"recurring_interval\":null}"
+ },
+ {
+  "name": "event marked recorded and linked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "rule learned for indomaret",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "pair note shown",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "one transfer BCA → GoPay",
+  "ok": true,
+  "detail": "[{\"created_at\":\"2026-12-10T11:58:13.031Z\",\"updated_at\":\"2026-12-10T11:58:13.031Z\",\"id\":\"d29f4613-1f92-415b-a1ed-3868fdd60e23\",\"type\":\"transfer\",\"title\":\"Transfer ke GoPay\",\"amount\":100000,\"date\":\"2026-12-09\",\"category\":\"Transfer\",\"account\":\"BCA\",\"account_id\":\"00000000-0000-4000-8000-000000000001\",\"to_account_id\":\"00000000-0000-4000-8000-000000000003\",\"notes\":null,\"is_recurring\":false,\"recurring_interval\":null}]"
+ },
+ {
+  "name": "no income/expense of 100.000 written",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "both sides recorded on the same transaction",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "jago pocket linked to Tunai",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "discrepancy shown",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "adjustment written on report date",
+  "ok": true,
+  "detail": "{\"created_at\":\"2026-12-10T11:58:45.544Z\",\"updated_at\":\"2026-12-10T11:58:45.544Z\",\"id\":\"37d01b84-4e72-4fa3-8c89-048541264892\",\"type\":\"income\",\"title\":\"Penyesuaian saldo sesuai laporan bank\",\"amount\":142000,\"date\":\"2026-12-03\",\"category\":\"Penyesuaian Saldo\",\"account\":\"GoPay\",\"account_id\":\"00000000-0000-4000-8000-000000000003\",\"to_account_id\":null,\"notes\":\"Penyesuaian saldo sesuai laporan bank\",\"is_recurring\":false,\"recurring_interval\":null}"
+ },
+ {
+  "name": "audit event for adjustment",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "discrepancy gone after adjust",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "user rule saved lowercased",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "ignored event kept, not recorded",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "inbox empty state",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Otomatis badge on recorded rows",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "overview has no inbox row when inbox is empty",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "no page errors",
+  "ok": true,
+  "detail": ""
+ }
+]
