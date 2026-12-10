@@ -96,7 +96,7 @@ check('jago qris: account from the last digits of Dari', r.event?.account_hint =
 check('jago qris: fuel is transport', r.event?.suggested_category === 'Transportasi', r.event?.suggested_category);
 check('jago qris: recorded without a look', r.event?.confidence >= 0.8 && !r.pair);
 check('jago: excerpt drops the greeting name', !/NAMA/.test(r.event?.excerpt ?? 'NAMA'));
-r = p({ channel: 'email', id: 'j2', sender: 'Jago <noreply@jago.com>', text: JAGO_SEND.replace(/Nama Acquirer BNI\n|Lokasi Merchant KOTA\n|ID Terminal 05000005\n?/g, '').replace('SPBU 4450223', 'TEMAN') });
+r = p({ channel: 'email', id: 'j2', sender: 'Jago <noreply@jago.com>', text: JAGO_SEND.replace(/Nama Acquirer BNI\r?\n|Lokasi Merchant KOTA\r?\n|ID Terminal 05000005(?:\r?\n)?/g, '').replace('SPBU 4450223', 'TEMAN') });
 check('jago send without acquirer: money sent, may be an own transfer', r.event?.kind === 'transfer_out' && r.event.merchant === 'TEMAN', JSON.stringify(r.event));
 r = p({ channel: 'email', id: 'j3', sender: 'Jago <noreply@jago.com>', text: JAGO_SEND.replace('Berhasil', 'Gagal') });
 check('jago send failed', r.event?.status === 'failed');
@@ -104,6 +104,15 @@ r = p({ channel: 'email', id: 'j4', sender: 'Jago <noreply@jago.com>', title: 'T
 check('jago debit: spending 4.500', r.event?.parser === 'jago-email-debit@1' && r.event.kind === 'expense' && r.event.amount === '4500.00' && r.event.confidence >= 0.8, JSON.stringify(r.event));
 r = p({ channel: 'email', id: 'j5', sender: 'Jago <promo@jago.com>', text: JAGO_DEBIT });
 check('jago from another address: reviewed', r.event?.provider === 'jago' && r.event.confidence <= 0.7, JSON.stringify(r.event));
+const notif = (name) => { const [title, ...rest] = fixture(name).trim().split(/\r?\n/); return { title, text: rest.join('\n') }; };
+r = p({ channel: 'notification', app: 'myBCA', ...notif('bca-notif-financial-diary.txt') });
+check('mybca notif: spending 1.000, no fake merchant', r.event?.parser === 'bca-notif@1' && r.event.provider === 'bca' && r.event.kind === 'expense' && r.event.amount === '1000.00' && r.event.merchant === null && r.event.confidence >= 0.8, JSON.stringify(r.event));
+r = p({ channel: 'notification', app: 'myBCA', title: 'Financial Diary', text: 'You spent IDR 25,500.00 at KOPI SENJA.' });
+check('mybca notif: merchant kept when named', r.event?.merchant === 'KOPI SENJA' && r.event.amount === '25500.00', JSON.stringify(r.event));
+r = p({ channel: 'notification', app: 'SeaBank', ...notif('seabank-notif-qris.txt') });
+check('seabank qris: spending 2.000 at Archeikh Studio', r.event?.parser === 'seabank-notif@1' && r.event.kind === 'expense' && r.event.amount === '2000.00' && r.event.merchant === 'Archeikh Studio' && r.event.confidence >= 0.8, JSON.stringify(r.event));
+r = p({ channel: 'notification', app: 'WhatsApp', title: 'SeaBank', text: 'Pembayaran QRIS untuk X sebesar 2.000 telah berhasil.' });
+check('chat app never parsed, even with bank text', 'skip' in r && r.skip === 'chat_app', JSON.stringify(r));
 
 // ── Engine (migration 032) ───────────────────────────────────────────
 console.log('— engine');

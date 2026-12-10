@@ -394,12 +394,48 @@ const jagoEmailDebit: ProviderParser = {
   },
 };
 
+// myBCA "Financial Diary" notification. Fixture: scripts/finance-fixtures/bca-notif-financial-diary.txt
+// "Payment" is what myBCA shows when it has no merchant name: kept out.
+const bcaNotif: ProviderParser = {
+  name: 'bca-notif@1',
+  provider: 'bca',
+  channel: 'notification',
+  parse(text) {
+    const m = /You spent IDR\s*([\d.,]*\d)\s+at\s+(.+?)\.?$/i.exec(text);
+    if (!m) return null;
+    const amount = toDecimal(m[1]);
+    const merchant = /^(?:payment|pembayaran)$/i.test(m[2].trim()) ? null : m[2].trim().slice(0, 80);
+    return {
+      kind: 'expense', status: 'success', amount, merchant, reference: null, account_hint: null,
+      description: merchant ? null : 'Pembayaran myBCA',
+      confidence: amount ? (merchant ? 0.9 : 0.85) : 0.5,
+    };
+  },
+};
+
+// SeaBank QRIS payment notification. Fixture: scripts/finance-fixtures/seabank-notif-qris.txt
+const seabankNotif: ProviderParser = {
+  name: 'seabank-notif@1',
+  provider: 'seabank',
+  channel: 'notification',
+  parse(text) {
+    const m = /Pembayaran QRIS untuk\s+(.+?)\s+sebesar\s+(?:Rp\.?\s*)?([\d.,]*\d)\s+telah berhasil/i.exec(text);
+    if (!m) return null;
+    const amount = toDecimal(m[2]);
+    const merchant = m[1].trim().slice(0, 80);
+    return {
+      kind: 'expense', status: 'success', amount, merchant, reference: null, account_hint: null,
+      description: `QRIS ${merchant}`, confidence: amount ? 0.95 : 0.5,
+    };
+  },
+};
+
 /**
  * Exact formats, one per provider and channel. Add one only from a real,
  * anonymized sample, with that sample as a fixture in
  * scripts/finance-fixtures/. See docs/finance-automation/PARSERS.md.
  */
-export const PROVIDER_PARSERS: ProviderParser[] = [bcaEmail, btnEmail, jagoEmailSend, jagoEmailDebit];
+export const PROVIDER_PARSERS: ProviderParser[] = [bcaEmail, btnEmail, jagoEmailSend, jagoEmailDebit, bcaNotif, seabankNotif];
 
 /** When the sender is not recognised: who the email says it is from. Trusted less (see parseMessage). */
 function providerFromContent(text: string): Provider | null {
