@@ -35,7 +35,7 @@ Kolom "Moni" diambil dari halaman `moni.id/catat-otomatis/<bank>` **[V]**. Moni 
 |---|---|---|---|---|---|---|
 | **BCA** | Tidak (portal bisnis) **[V]** | Ada; Moni membaca pengirim "BCA Debit", "Kartu Kredit BCA", "myBCA" **[V]** | Ada (myBCA) **[V via Moni]** | Ada (Moni membaca otomatis) **[V]** | Gmail → Apps Script | MacroDroid (myBCA) |
 | **BTN** | Tidak ditemukan **[U]** (btn.co.id tidak bisa dibaca saat riset) | Ada, dari `balebybtn@btn.co.id` (BTN Mobile) **[V: email asli pemilik]** | Belum diketahui **[U]** | Belum diketahui **[U]** | Gmail → Apps Script | MacroDroid jika aplikasinya bernotifikasi |
-| **Bank Jago** | Tidak **[A]** | Ada; Moni membaca pengirim "Jago" **[V]** | Ada **[V via Moni]** | Ada (Moni membaca otomatis) **[V]** | MacroDroid | Gmail |
+| **Bank Jago** | Tidak **[A]** | Ada, dari `noreply@jago.com` **[V: email asli pemilik]** | Ada **[V via Moni]** | Ada (Moni membaca otomatis) **[V]** | MacroDroid | Gmail |
 | **SeaBank** | Tidak **[A]** | Ada; Moni membaca pengirim "SeaBank" **[V]** | Ada **[V via Moni]** | Ada; di Moni dibaca dengan AI **[V]** | MacroDroid | Gmail |
 | **DANA** | Tidak (DANA punya API merchant, bukan untuk pengguna) **[A]** | Moni tidak mendukung email DANA **[V]** | Ada; satu-satunya jalur di Moni **[V]** | Tidak ada di Moni **[V]** | MacroDroid | Riwayat transaksi di aplikasi (manual) |
 | **ShopeePay** | Tidak **[A]** | Email yang dibaca Moni adalah laporan CSV "ShopeePay Merchant", bukan dompet pribadi **[V]** | Ada **[V via Moni]** | Tidak ada di Moni **[V]** | MacroDroid | Riwayat di aplikasi Shopee (manual) |

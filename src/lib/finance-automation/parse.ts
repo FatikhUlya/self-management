@@ -95,6 +95,7 @@ export const providerLabel = (key: string) => PROVIDERS.find((p) => p.key === ke
 export const VERIFIED_SENDERS: Record<string, string[]> = {
   bca: ['bca@bca.co.id'],
   btn: ['balebybtn@btn.co.id'],
+  jago: ['noreply@jago.com'],
 };
 
 /** The address in a From header: "BCA <bca@bca.co.id>" → "bca@bca.co.id". */
