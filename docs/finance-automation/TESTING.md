@@ -82,5 +82,6 @@ Suite yang sudah ada tetap lolos:
 - [ ] MacroDroid di HP pemilik: nama Magic Text, `text/plain`, perilaku saat offline.
 - [x] Format email myBCA Top Up Pocket dan BTN Mobile QR Payment (parser khusus sudah ada).
 - [ ] Jenis transaksi lain di BCA/BTN (transfer, terima dana, top up e-wallet, debit), serta notifikasi DANA, ShopeePay, SeaBank, Jago. Selama belum ada contohnya, transaksi ini masuk Cek.
-- [ ] Alamat pengirim email bank yang sebenarnya.
+- [x] Alamat pengirim email BCA (`bca@bca.co.id`) dan BTN (`balebybtn@btn.co.id`).
+- [ ] Alamat pengirim SeaBank dan Jago.
 - [ ] Uji pembaca layar manual.

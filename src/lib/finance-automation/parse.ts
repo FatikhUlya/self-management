@@ -87,6 +87,22 @@ export const PROVIDERS: Provider[] = [
 ];
 export const providerLabel = (key: string) => PROVIDERS.find((p) => p.key === key)?.label ?? key;
 
+/**
+ * Sender addresses checked against the owner's real transaction emails.
+ * A provider parser trusts an email fully only when it comes from one of these;
+ * a display name or another address of the same bank is kept for review.
+ */
+export const VERIFIED_SENDERS: Record<string, string[]> = {
+  bca: ['bca@bca.co.id'],
+  btn: ['balebybtn@btn.co.id'],
+};
+
+/** The address in a From header: "BCA <bca@bca.co.id>" → "bca@bca.co.id". */
+export function senderAddress(from: string | undefined): string {
+  const m = (from ?? '').match(/<([^<>\s]+@[^<>\s]+)>/) ?? (from ?? '').match(/([^\s<>"]+@[^\s<>"]+)/);
+  return (m?.[1] ?? '').toLowerCase();
+}
+
 export function detectProvider(raw: Pick<RawMessage, 'channel' | 'sender' | 'app'>): Provider | null {
   const field = raw.channel === 'email' ? raw.sender : raw.app;
   if (!field) return null;
@@ -382,8 +398,10 @@ export function parseMessage(raw: RawMessage, opts: { now?: Date; timeZone?: str
     const r = p.parse(full, raw);
     if (!r) continue;
     const kind = r.kind ?? 'unknown';
-    // Sender not recognised (only the text says which bank): never recorded without a look.
-    const confidence = Math.min(byHeader ? 1 : 0.7, r.confidence ?? 0.9);
+    // Only a verified sender address is trusted; anything else (a look-alike
+    // display name, another address, or only the text naming the bank) is reviewed.
+    const verified = raw.channel !== 'email' || (VERIFIED_SENDERS[p.provider] ?? []).includes(senderAddress(raw.sender));
+    const confidence = Math.min(byHeader && verified ? 1 : 0.7, r.confidence ?? 0.9);
     const event = {
       ...base,
       parser: p.name,

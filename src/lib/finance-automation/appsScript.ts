@@ -17,8 +17,11 @@ export const APPS_SCRIPT_MANIFEST = `{
   ]
 }`;
 
-/** Default sender filter. The owner checks it against the real transaction emails they get. */
-export const DEFAULT_SENDERS = ['bca.co.id', 'btn.co.id', 'seabank.co.id', 'jago.com'];
+/**
+ * Default sender filter. BCA and BTN are the owner's verified addresses;
+ * SeaBank and Jago are domains only until a real email is seen.
+ */
+export const DEFAULT_SENDERS = ['bca@bca.co.id', 'balebybtn@btn.co.id', 'seabank.co.id', 'jago.com'];
 
 export function appsScriptSource(endpoint: string, token: string, senders: string[] = DEFAULT_SENDERS): string {
   return `// Life OS · Keuangan otomatis: email transaksi bank → Life OS.

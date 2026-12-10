@@ -63,23 +63,29 @@ check('future time ignored', p({ channel: 'notification', app: 'DANA', text: 'Pe
 const fixture = (name) => fs.readFileSync(new URL(`./finance-fixtures/${name}`, import.meta.url), 'utf8');
 const BCA_MAIL = fixture('bca-email-pocket-topup.txt');
 const BTN_MAIL = fixture('btn-email-qr-payment.txt');
-r = p({ channel: 'email', id: 'm1', sender: 'BCA <noreply@bca.co.id>', title: 'Top Up Pocket', text: BCA_MAIL });
+r = p({ channel: 'email', id: 'm1', sender: 'BCA <bca@bca.co.id>', title: 'Top Up Pocket', text: BCA_MAIL });
 check('bca pocket: parser bca-email@1', r.event?.parser === 'bca-email@1', JSON.stringify(r));
 check('bca pocket: out of the main account', r.event?.kind === 'transfer_out' && r.event.amount === '5000.00' && r.event.account_hint === '0123' && r.event.status === 'success', JSON.stringify(r.event));
 check('bca pocket: reference kept', r.event?.reference === '00000000000000000000000000000001');
 check('bca pocket: other side is the pocket', r.pair?.kind === 'transfer_in' && r.pair.account_hint === 'dana darurat' && r.pair.amount === '5000.00' && r.pair.reference === r.event.reference, JSON.stringify(r.pair));
 check('bca pocket: confident enough to record', r.event?.confidence >= 0.8);
 check('excerpt drops the greeting name', !/NAMA/.test(r.event?.excerpt ?? 'NAMA'), r.event?.excerpt);
-r = p({ channel: 'email', id: 'm1b', sender: 'BCA <noreply@bca.co.id>', title: 'Top Up Pocket', text: BCA_MAIL + '\nBCA never asks for your PIN, password or OTP.' });
+r = p({ channel: 'email', id: 'm1b', sender: 'BCA <bca@bca.co.id>', title: 'Top Up Pocket', text: BCA_MAIL + '\nBCA never asks for your PIN, password or OTP.' });
 check('security footer does not drop a bank email', r.event?.parser === 'bca-email@1' && !/PIN/.test(r.event.excerpt), JSON.stringify(r).slice(0, 200));
-r = p({ channel: 'email', id: 'm2', sender: 'BTN <notifikasi@btn.co.id>', title: 'Notifikasi Transaksi', text: BTN_MAIL });
+r = p({ channel: 'email', id: 'm2', sender: 'BTN <balebybtn@btn.co.id>', title: 'Notifikasi Transaksi', text: BTN_MAIL });
 check('btn qr: parser btn-email@1', r.event?.parser === 'btn-email@1', JSON.stringify(r));
 check('btn qr: expense 396.000 to Archeikh Studio', r.event?.kind === 'expense' && r.event.amount === '396000.00' && r.event.merchant === 'Archeikh Studio' && r.event.status === 'success', JSON.stringify(r.event));
 check('btn qr: reference', r.event?.reference === 'REF000000001', r.event?.reference);
 check('btn qr: recorded without a look', r.event?.confidence >= 0.8 && !r.pair);
 r = p({ channel: 'email', id: 'm3', sender: 'Someone <x@example.com>', text: BTN_MAIL });
 check('unknown sender with bank text: never auto', r.event?.provider === 'btn' && r.event.confidence <= 0.7, JSON.stringify(r.event));
-r = p({ channel: 'email', id: 'm4', sender: 'BCA <noreply@bca.co.id>', text: BCA_MAIL.replace('Top Up Pocket Successful', 'Transfer Successful').replace('Pocket Transaction', 'Transfer to BCA Account') });
+r = p({ channel: 'email', id: 'm3b', sender: 'BTN <x@example.com>', text: BTN_MAIL });
+check('look-alike display name: never auto', r.event?.provider === 'btn' && r.event.confidence <= 0.7, JSON.stringify(r.event));
+r = p({ channel: 'email', id: 'm3c', sender: 'BCA <promo@bca.co.id>', text: BCA_MAIL });
+check('other address of the bank: reviewed', r.event?.parser === 'bca-email@1' && r.event.confidence <= 0.7, JSON.stringify(r.event));
+r = p({ channel: 'email', id: 'm3d', sender: 'bca@bca.co.id', text: BCA_MAIL });
+check('bare verified address is trusted', r.event?.confidence >= 0.8, JSON.stringify(r.event));
+r = p({ channel: 'email', id: 'm4', sender: 'BCA <bca@bca.co.id>', text: BCA_MAIL.replace('Top Up Pocket Successful', 'Transfer Successful').replace('Pocket Transaction', 'Transfer to BCA Account') });
 check('bca: unseen transaction type is read but reviewed', r.event?.parser === 'bca-email@1' && r.event.confidence < 0.8 && r.event.amount === '5000.00', JSON.stringify(r.event));
 
 // ── Engine (migration 032) ───────────────────────────────────────────
@@ -227,7 +233,7 @@ const viaApi = (raw) => {
   const out = parseMessage(raw, { now: new Date('2026-12-10T03:10:00Z'), timeZone: 'Asia/Jakarta' });
   return [{ ...out.event, source_event_id: raw.id }, ...(out.pair ? [{ ...out.pair, source_event_id: `${raw.id}:pair` }] : [])];
 };
-const bcaRaw = { channel: 'email', id: 'g-bca-1', sender: 'BCA <noreply@bca.co.id>', title: 'Top Up Pocket', text: BCA_MAIL, time: String(Date.parse('2026-12-09T20:06:53Z')) };
+const bcaRaw = { channel: 'email', id: 'g-bca-1', sender: 'BCA <bca@bca.co.id>', title: 'Top Up Pocket', text: BCA_MAIL, time: String(Date.parse('2026-12-09T20:06:53Z')) };
 await reset();
 await db.query(`INSERT INTO financial_accounts (id, user_id, name, opening_balance) VALUES ('00000000-0000-4000-c000-000000000009', $1, 'BCA Dana Darurat', 0)`, [A]);
 await db.exec(`INSERT INTO finance_account_links (user_id, account_id, provider, hint) VALUES ('${A}', '00000000-0000-4000-c000-000000000009', 'bca', 'dana darurat')`);
@@ -253,7 +259,7 @@ check('after the wait: a possible transfer to confirm, not spending', (await txs
 await db.exec(`UPDATE finance_account_links SET hint = '' WHERE provider = 'bca' AND hint = '0123'`);
 
 await reset();
-res = await ingest(tokMail, viaApi({ channel: 'email', id: 'g-btn-1', sender: 'BTN <notifikasi@btn.co.id>', title: 'Notifikasi Transaksi', text: BTN_MAIL, time: String(Date.parse('2026-12-08T12:04:00Z')) }));
+res = await ingest(tokMail, viaApi({ channel: 'email', id: 'g-btn-1', sender: 'BTN <balebybtn@btn.co.id>', title: 'Notifikasi Transaksi', text: BTN_MAIL, time: String(Date.parse('2026-12-08T12:04:00Z')) }));
 t = await txs();
 check('BTN QR payment recorded as spending', res.recorded === 1 && t.length === 1 && t[0].type === 'expense' && t[0].amount === '396000.00' && t[0].account_id === acc.BTN && t[0].title === 'Archeikh Studio', JSON.stringify(t));
 
