@@ -61,9 +61,31 @@ Keterbatasan MVP:
 - MacroDroid tidak mengantre ulang saat offline **[A]**. Jika HP tidak ada internet ketika notifikasi muncul, transaksi itu bisa terlewat. Email (jika bank mengirimnya) dan rekonsiliasi saldo menjadi jaring pengamannya.
 - Versi gratis membatasi jumlah makro **[U]**.
 
-## 4. iPhone
+## 4. iPhone (Pintasan, iOS 27+)
 
-iOS tidak mengizinkan aplikasi membaca notifikasi aplikasi lain. Jalur yang tersedia di iPhone hanya **email bank** (bagian 2), dan skripnya berjalan di Google, bukan di HP. DANA dan ShopeePay tidak punya jalur otomatis di iPhone.
+Aplikasi biasa di iOS tetap tidak bisa membaca notifikasi aplikasi lain. Mulai iOS 27, app **Pintasan** (Shortcuts) punya pemicu otomatisasi **Notifikasi**: pintasan berjalan saat notifikasi dari aplikasi yang dipilih masuk, dan bisa memakai judul, subjudul, dan isi notifikasi itu **[V: [MacStories](https://www.macstories.net/stories/ios-and-ipados-27-review/13/), [Beard.fm](https://wiki.beard.fm/how-tos/how-to-create-automations-that-trigger-from-app-notification)]**. Moni memakai jalur yang sama ("Catat ke Moni", iOS 27) **[V: [Moni DANA](https://moni.id/catat-otomatis/dana)]**.
+
+Langkah (juga tampil di Keuangan › Otomatis › Sumber › **Notifikasi iPhone**, lengkap dengan token):
+
+1. Buat sumber **Notifikasi iPhone** di aplikasi. Token tampil sekali. Sumber ini disimpan dengan `kind = 'webhook'`.
+2. Di app Pintasan, buat pintasan baru, lalu tambahkan pemicu **Notifikasi** ("Saat saya menerima notifikasi"). Pilih aplikasinya: DANA, Shopee, SeaBank, Jago, dan seterusnya. Hanya aplikasi yang dipilih yang dikirim.
+3. Tambahkan aksi **Dapatkan Isi URL** (Get Contents of URL):
+   - URL: `https://<domain-app>/api/finance/ingest`
+   - Metode: `POST`
+   - Header: `Authorization: Bearer lfa_…`
+   - Isi permintaan: JSON
+     ```json
+     { "app": "<Aplikasi>", "title": "<Judul>", "text": "<Isi>", "time": "<Tanggal Saat Ini, ISO 8601>" }
+     ```
+     Kolom diisi dari variabel notifikasi pemicu. `time` membuat dua transaksi kembar (nominal dan teks sama) tetap tercatat dua kali.
+4. Jika ada pilihan menjalankan tanpa bertanya, nyalakan.
+
+**Belum diuji [U]:**
+- Nama persis variabel notifikasi dan pilihan "jalankan tanpa bertanya" belum diverifikasi di perangkat. Sumber di atas tidak menyebutkannya.
+- Perilaku saat HP terkunci atau offline belum diverifikasi. Jika pintasan gagal mengirim, notifikasi itu terlewat (tidak ada antrean). Email bank dan rekonsiliasi saldo menjadi jaring pengamannya.
+- Format notifikasi DANA, ShopeePay, SeaBank, dan Jago belum ada contohnya, jadi transaksinya dibaca parser umum dan masuk Cek sampai ada contoh nyata.
+
+Di iOS sebelum 27, jalur yang tersedia hanya **email bank** (bagian 2).
 
 ## 5. API
 

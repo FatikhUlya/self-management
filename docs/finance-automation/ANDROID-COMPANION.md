@@ -39,4 +39,4 @@ Server tidak perlu diubah. Satu-satunya tambahan yang mungkin diperlukan adalah 
 
 ## iOS
 
-Tidak bisa. iOS tidak menyediakan API untuk membaca notifikasi aplikasi lain. Jalur iOS adalah email bank (Apps Script).
+Aplikasi pendamping seperti ini tidak bisa dibuat di iOS, karena iOS tidak menyediakan API bagi aplikasi untuk membaca notifikasi aplikasi lain. Mulai iOS 27, app Pintasan punya pemicu Notifikasi yang bisa mengirim notifikasi dari aplikasi yang dipilih ke endpoint yang sama (lihat [SETUP.md](SETUP.md) bagian 4). Di iOS lama, jalurnya email bank (Apps Script).
