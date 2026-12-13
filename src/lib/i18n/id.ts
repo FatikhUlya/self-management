@@ -1918,6 +1918,18 @@ export const id = {
   auto_reason_manual: 'Dicek manual',
   auto_reason_same_account: 'Pindah ke kantong di akun yang sama',
   auto_reason_adjustment: 'Penyesuaian saldo',
+  privacy_title: 'Kebijakan Privasi',
+  privacy_updated: 'Diperbarui 13 Desember 2026',
+  privacy_about_title: 'Tentang Life OS',
+  privacy_about_body: 'Life OS adalah aplikasi pribadi untuk mengelola tugas, kebiasaan, jurnal, keuangan dan kesehatan. Aplikasi ini dibuat dan dipakai oleh satu pemilik.',
+  privacy_google_title: 'Data Google Calendar',
+  privacy_google_body: 'Jika Google Calendar disambungkan, Life OS meminta izin calendar.events. Izin ini dipakai untuk menampilkan acara Google di kalender Life OS, serta membuat, mengubah dan menghapus acara yang dibuat oleh Life OS sendiri. Acara lain tidak diubah. Acara Google tidak disalin ke database Life OS.',
+  privacy_storage_title: 'Penyimpanan',
+  privacy_storage_body: 'Token akses Google hanya disimpan di browser yang dipakai dan berlaku sekitar satu jam. Data Life OS lainnya disimpan di database milik pemilik aplikasi atau di browser itu sendiri.',
+  privacy_sharing_title: 'Berbagi data',
+  privacy_sharing_body: 'Data dari Google tidak dijual, tidak dibagikan kepada pihak lain, tidak dipakai untuk iklan dan tidak dipakai untuk melatih model AI. Penggunaan data dari Google API mengikuti Google API Services User Data Policy, termasuk ketentuan Limited Use.',
+  privacy_revoke_title: 'Mencabut akses',
+  privacy_revoke_body: 'Akses bisa dicabut kapan saja lewat Pengaturan → Google Calendar → Putuskan, atau di myaccount.google.com/permissions.',
 } as const;
 
 export type TranslationKey = keyof typeof id;

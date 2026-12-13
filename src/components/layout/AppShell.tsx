@@ -29,8 +29,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('visibilitychange', onShow);
   }, []);
 
-  // Public pages (feedback form) render without the app frame.
-  if (pathname?.startsWith('/f/')) {
+  // Public pages (feedback form, privacy policy) render without the app frame.
+  if (pathname?.startsWith('/f/') || pathname === '/privacy') {
     return <div className="min-h-dvh w-full overflow-x-hidden">{children}</div>;
   }
 

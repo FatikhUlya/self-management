@@ -129,7 +129,7 @@ function SetupError({ onRetry }: { onRetry: () => void }) {
 function AuthGate({ children }: { children: ReactNode }) {
  const { loading, isDbConnected, user, signIn, signUp, setupError, retrySetup } = useAuth();
  const pathname = usePathname();
- const isPublicRoute = pathname?.startsWith('/f/');
+ const isPublicRoute = pathname?.startsWith('/f/') || pathname === '/privacy';
  const userId: string | undefined = user?.id;
 
  // Tells the data stores whose data to load, and from where.
