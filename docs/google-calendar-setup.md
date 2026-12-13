@@ -13,7 +13,16 @@ API key tidak lagi dipakai (`NEXT_PUBLIC_GOOGLE_API_KEY` boleh dihapus).
 - User type: **External** (atau Internal jika memakai Workspace).
 - Scope: cukup `https://www.googleapis.com/auth/calendar.events`.
   Scope `calendar.readonly` atau `calendar` penuh tidak diperlukan.
-- Selama app berstatus *Testing*, tambahkan akun Google sendiri di **Test users**.
+- Branding: home page `https://fatikhlife-os.vercel.app`, privacy policy
+  `https://fatikhlife-os.vercel.app/privacy`, authorized domain `fatikhlife-os.vercel.app`.
+- Publishing status: **In production**. Dalam status *Testing* izin Google kedaluwarsa
+  tiap 7 hari, jadi perpanjangan token diam-diam gagal dan harus menyambung ulang.
+- Verifikasi Google tidak diperlukan untuk pemakaian pribadi (di bawah 100 pengguna).
+  Saat pertama menyambung muncul "Google hasn't verified this app": pilih
+  **Advanced → Go to fatikhlife-os.vercel.app (unsafe)**, lalu centang izin kalender.
+
+Project yang dipakai: **Life OS** di Google Cloud (khusus Life OS, terpisah dari
+project Gemini), OAuth client **Life OS Web**.
 
 ## 3. OAuth Client ID
 
