@@ -30,12 +30,20 @@ project Gemini), OAuth client **Life OS Web**.
 2. **Authorized JavaScript origins**:
    - `http://localhost:3000` (development)
    - `https://fatikhlife-os.vercel.app` (production)
-3. Redirect URI tidak perlu: Life OS memakai Google Identity Services (popup token).
-4. Salin Client ID ke `.env.local` dan ke Environment Variables di Vercel:
+3. Redirect URI tidak perlu: Life OS memakai popup Google Identity Services
+   (mode *code*, `redirect_uri = postmessage`).
+4. Isi `.env.local` dan Environment Variables di Vercel:
 
 ```env
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+# Tersambung di semua perangkat (migrasi 034). Tanpa dua baris ini Life OS
+# memakai token per browser seperti dulu.
+GOOGLE_CLIENT_SECRET=...           # client Life OS Web → Add secret
+GOOGLE_TOKEN_KEY=...               # 32 byte acak, base64: openssl rand -base64 32
 ```
+
+5. Terapkan `supabase/migrations/034_google_connections.sql` di Supabase › SQL Editor
+   **sebelum** mengisi `GOOGLE_CLIENT_SECRET` di Vercel.
 
 ## 4. Cara kerja
 
@@ -46,12 +54,17 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
 | Kirim ke Google | Opsional per item: sakelar **Tampilkan di Google Calendar** di acara dan tugas yang punya tanggal + jam mulai. Event Google diberi tanda `extendedProperties.private.lifeosId`. |
 | Ubah / hapus | Mengubah item mengubah event Google-nya; mematikan sakelar atau menghapus item menghapus event itu. Life OS hanya mengubah/menghapus event yang bertanda `lifeosId`-nya sendiri. |
 | Gagal memuat | Muncul pesan "Google Calendar tidak bisa dimuat" + **Coba lagi**. Data lokal tidak pernah dihapus karena kegagalan ini. |
-| Token habis | Diperbarui diam-diam. Jika gagal, status menjadi "Perlu disambungkan ulang". |
+| Tersambung di semua perangkat | Saat menyambung, server menukar kode popup menjadi *refresh token*, mengenkripsinya (AES-256-GCM, kunci `GOOGLE_TOKEN_KEY`) dan menyimpannya di `google_connections`. Perangkat mana pun yang sudah masuk Life OS meminta token 1 jam ke `/api/google/token` tanpa popup. |
+| Token habis | Diambil lagi dari server tanpa popup. Status "Perlu disambungkan ulang" hanya muncul jika akses dicabut di Google. |
+| Menyambung pertama kali setelah versi lama | Google tidak memberi refresh token jika izin lama masih ada. Server mencabut izin lama itu dan meminta klik **Sambungkan** sekali lagi. |
+| Izin kalender tidak dicentang | Ditolak dengan pesan "Izin kalender belum dicentang". |
+| Mode lokal / tanpa `GOOGLE_CLIENT_SECRET` | Token per browser seperti dulu. |
 | Offline | Perubahan diantrekan (`lifeos:gcal:pending`) dan dikirim saat tersambung lagi. |
 | Acara seharian / beberapa hari | Didukung dua arah (tanggal akhir Google bersifat eksklusif, sudah ditangani). |
 | Salinan lama | Acara yang dulu diimpor dari Google (`google_origin = 'google'`) disembunyikan selama aslinya tampil dari Google. |
 
-Kode: `src/lib/google/calendar.ts` (API), `src/lib/google/sync.ts` (antrean kirim),
+Kode: `src/lib/google/calendar.ts` (API), `src/app/api/google/{connect,token}` dan
+`src/lib/server/google.ts` (server, `npm run test:google`), `src/lib/google/sync.ts` (antrean kirim),
 `src/lib/google/useGoogle.ts` (hook), `src/components/google/GoogleConnect.tsx` (UI).
 
 ## 5. Uji manual
