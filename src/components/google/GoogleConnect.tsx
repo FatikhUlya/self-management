@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/ui/Toast';
 import { useT } from '@/lib/i18n/context';
-import { connectGoogle, disconnectGoogle } from '@/lib/google/calendar';
+import { connectGoogle, disconnectGoogle, GoogleConnectError } from '@/lib/google/calendar';
 import { useGoogleStatus, usePendingGoogle } from '@/lib/google/useGoogle';
 import { cn } from '@/lib/utils';
 
@@ -20,8 +20,9 @@ export function useConnectGoogle() {
     try {
       await connectGoogle();
       toast.success(t('gcal_connected_toast'));
-    } catch {
-      toast.error(t('gcal_connect_failed'));
+    } catch (e) {
+      const problem = e instanceof GoogleConnectError ? e.problem : 'other';
+      toast.error(t(problem === 'again' ? 'gcal_connect_again' : problem === 'scope' ? 'gcal_scope_missing' : 'gcal_connect_failed'));
     } finally {
       setBusy(false);
     }

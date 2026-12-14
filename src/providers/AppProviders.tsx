@@ -3,6 +3,7 @@
 import { ReactNode, useEffect } from 'react';
 import { setDataSession } from '@/lib/data/session';
 import { startGoogleSync } from '@/lib/google/sync';
+import { checkGoogleConnection } from '@/lib/google/calendar';
 import { startGoalTaskSync } from '@/lib/data/tables/lifeGoals';
 import { runLocalMigrations } from '@/lib/data/localMigration';
 import { usePreferenceSync } from '@/lib/data/tables/account';
@@ -142,6 +143,10 @@ function AuthGate({ children }: { children: ReactNode }) {
  // Items with "Show in Google Calendar" follow their changes to Google.
  const ready = !loading && (!isDbConnected || Boolean(userId));
  useEffect(() => (ready ? startGoogleSync() : undefined), [ready]);
+ // Google Calendar connected on another device shows here without a click.
+ useEffect(() => {
+ if (ready && isDbConnected) void checkGoogleConnection();
+ }, [ready, isDbConnected]);
  useEffect(() => (ready ? startGoalTaskSync() : undefined), [ready]);
  // Theme and language follow the account across devices.
  usePreferenceSync(ready && isDbConnected);
