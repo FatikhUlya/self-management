@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-type AuthResult = { ok: true; userId: string } | { ok: false; response: NextResponse };
+type AuthResult = { ok: true; userId: string; jwt: string } | { ok: false; response: NextResponse };
 
 /**
  * Verifies the Supabase access token sent as `Authorization: Bearer <jwt>`.
@@ -30,7 +30,7 @@ export async function requireUser(request: NextRequest): Promise<AuthResult> {
     return { ok: false, response: NextResponse.json({ error: 'Terlalu banyak permintaan. Coba lagi sebentar lagi.' }, { status: 429 }) };
   }
 
-  return { ok: true, userId: data.user.id };
+  return { ok: true, userId: data.user.id, jwt };
 }
 
 // Best-effort per-instance limiter (serverless instances don't share memory).
