@@ -21,6 +21,7 @@ This is a personal life-management app built with Next.js 14 (App Router), TypeS
 | `npm run test:migration` | Runs migrations 001–030 on PGlite and checks that the old data survives. |
 | `npm run test:shortcut` | Tests migration 031 (iPhone Shortcut token and habit functions) on PGlite. |
 | `npm run test:automation` | Tests migration 032 (automatic finance recording) and the parser on PGlite. |
+| `npm run test:google` | Tests migration 034 (Google Calendar connection kept on the server) on PGlite. |
 | `npm run gen:types` | Regenerates `src/lib/supabase/types.ts` from the migrations. |
 
 To see every UI component, open `/dev/ui` (dev only). The sign-in screen is at `/dev/login`.

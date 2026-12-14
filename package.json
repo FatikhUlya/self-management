@@ -12,6 +12,7 @@
     "test:migration": "node scripts/test-migration.mjs",
     "test:shortcut": "node scripts/test-shortcut.mjs",
     "test:automation": "node --no-warnings scripts/test-finance-automation.mjs",
+    "test:google": "node scripts/test-google-connections.mjs",
     "gen:types": "node scripts/gen-types.mjs"
   },
   "dependencies": {

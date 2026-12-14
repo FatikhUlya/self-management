@@ -299,6 +299,8 @@ export const id = {
   cal_empty_day_hint: 'Acara dan tugas bertanggal hari ini muncul di sini.',
   gcal_connected_toast: 'Google Calendar tersambung',
   gcal_connect_failed: 'Tidak bisa menyambungkan Google Calendar',
+  gcal_connect_again: 'Izin lama sudah dibersihkan. Klik Sambungkan sekali lagi.',
+  gcal_scope_missing: 'Izin kalender belum dicentang. Sambungkan lagi dan centang izinnya.',
   gcal_status_connected: 'Tersambung',
   gcal_status_expired: 'Perlu disambungkan ulang',
   gcal_status_unconfigured: 'Belum diatur',

@@ -5,9 +5,14 @@
 //  * A failed read throws; nothing local is ever removed because of it.
 //  * Life OS only changes or deletes events it created, which carry
 //    extendedProperties.private.lifeosId.
-//  * Scope is calendar.events only. The token is renewed without a prompt
-//    when possible; otherwise the user is asked to reconnect.
+//  * Scope is calendar.events only.
+//  * Signed in (Supabase): the refresh token is kept, encrypted, on the server
+//    (migration 034). Every device gets a fresh access token from
+//    /api/google/token without a popup, so the connection follows the account.
+//  * Local mode, or a deployment without GOOGLE_CLIENT_SECRET: the old
+//    per-browser token, renewed without a prompt when the browser allows it.
 import { addDays, toISODate } from '@/lib/date';
+import { authJsonHeaders, isSupabaseConfigured } from '@/lib/supabase/client';
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 const SCOPE = 'https://www.googleapis.com/auth/calendar.events';
@@ -67,6 +72,40 @@ function init() {
   token = readToken();
   const wasConnected = window.localStorage.getItem(CONNECTED_KEY) === 'true';
   status = token && token.expiresAt > Date.now() + 60_000 ? 'connected' : wasConnected ? 'expired' : 'disconnected';
+  // On the server the connection may already exist (made on another device),
+  // or may still be valid when this browser's copy ran out.
+  if (serverMode() && status !== 'connected') status = wasConnected ? 'connected' : 'disconnected';
+}
+
+// ── Server-kept connection (signed-in mode) ─────────────────
+
+/** Turns false for the session when the deployment has no server secret. */
+let serverAvailable = true;
+const serverMode = () => isSupabaseConfigured() && serverAvailable;
+
+type ServerToken = { connected: true; access_token: string; expires_in: number } | { connected: false; reason: 'none' | 'revoked' };
+
+async function serverToken(): Promise<ServerToken | 'unavailable'> {
+  let res: Response;
+  try {
+    res = await fetch('/api/google/token', { method: 'POST', headers: await authJsonHeaders(), signal: AbortSignal.timeout(20_000) });
+  } catch (e) {
+    throw new GoogleError('network', e instanceof Error ? e.message : 'Network error');
+  }
+  if (res.status === 501) return 'unavailable';
+  if (!res.ok) throw new GoogleError(res.status === 401 ? 'auth' : 'http', `Token ${res.status}`, res.status);
+  return (await res.json()) as ServerToken;
+}
+
+/**
+ * Asks the server whether this account is connected. Called once the user is
+ * signed in, so a connection made on another device shows here at once.
+ */
+export async function checkGoogleConnection(): Promise<void> {
+  init();
+  if (status === 'unconfigured' || !serverMode()) return;
+  if (token && token.expiresAt > Date.now() + 60_000) return;
+  await accessToken().catch(() => undefined);
 }
 
 export function getGoogleStatus(): GoogleStatus {
@@ -102,6 +141,13 @@ interface GisWindow {
           callback: (r: TokenResponse) => void;
           error_callback?: (e: { type?: string; message?: string }) => void;
         }): GisTokenClient;
+        initCodeClient(config: {
+          client_id: string;
+          scope: string;
+          ux_mode: 'popup';
+          callback: (r: { code?: string; error?: string }) => void;
+          error_callback?: (e: { type?: string; message?: string }) => void;
+        }): { requestCode(): void };
         revoke(token: string, done?: () => void): void;
       };
     };
@@ -156,9 +202,57 @@ function storeToken(t: Token) {
   setStatus('connected');
 }
 
-/** Connect (or reconnect). Call from a click: it may open Google's window. */
+/** Opens Google's window and returns the one-time code for the server. */
+function requestCode(): Promise<string> {
+  return loadGis().then(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        const oauth2 = (window as unknown as GisWindow).google!.accounts!.oauth2!;
+        const timer = window.setTimeout(() => reject(new GoogleError('timeout', 'Google sign-in did not answer')), 120_000);
+        const client = oauth2.initCodeClient({
+          client_id: CLIENT_ID,
+          scope: SCOPE,
+          ux_mode: 'popup',
+          callback: (r) => {
+            window.clearTimeout(timer);
+            if (r.error || !r.code) return reject(new GoogleError('auth', r.error ?? 'No code'));
+            resolve(r.code);
+          },
+          error_callback: (e) => {
+            window.clearTimeout(timer);
+            reject(new GoogleError('auth', e.type ?? e.message ?? 'Sign-in closed'));
+          },
+        });
+        client.requestCode();
+      }),
+  );
+}
+
+/** Why a connect attempt failed, for the message shown. */
+export type ConnectProblem = 'again' | 'scope' | 'other';
+export class GoogleConnectError extends Error {
+  constructor(readonly problem: ConnectProblem) {
+    super(problem);
+    this.name = 'GoogleConnectError';
+  }
+}
+
+/** Connect (or reconnect). Call from a click: it opens Google's window. */
 export async function connectGoogle(): Promise<void> {
   init();
+  if (serverMode()) {
+    const code = await requestCode();
+    const res = await fetch('/api/google/connect', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ code }) });
+    if (res.status !== 501) {
+      const body = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number; error?: string };
+      if (body.error === 'no_refresh_token') throw new GoogleConnectError('again');
+      if (body.error === 'scope_missing') throw new GoogleConnectError('scope');
+      if (!res.ok || !body.access_token) throw new GoogleConnectError('other');
+      storeToken({ value: body.access_token, expiresAt: Date.now() + Number(body.expires_in ?? 3600) * 1000 });
+      return;
+    }
+    serverAvailable = false;
+  }
   const first = window.localStorage.getItem(CONNECTED_KEY) !== 'true';
   storeToken(await requestToken(first ? 'consent' : ''));
 }
@@ -171,6 +265,7 @@ export function disconnectGoogle(): void {
   window.localStorage.removeItem(TOKEN_KEY);
   window.localStorage.removeItem(CONNECTED_KEY);
   setStatus(isGoogleCalendarConfigured() ? 'disconnected' : 'unconfigured');
+  if (serverMode()) void authJsonHeaders().then((headers) => fetch('/api/google/connect', { method: 'DELETE', headers })).catch(() => undefined);
   if (current) void loadGis().then(() => (window as unknown as GisWindow).google?.accounts?.oauth2?.revoke(current)).catch(() => undefined);
 }
 
@@ -180,6 +275,35 @@ async function accessToken(): Promise<string> {
   init();
   if (status === 'unconfigured') throw new GoogleError('unconfigured', 'Google Calendar is not set up');
   if (token && token.expiresAt > Date.now() + 60_000) return token.value;
+  if (serverMode()) {
+    if (renewing) return renewing;
+    const attempt: Promise<string> = serverToken()
+      .then((r) => {
+        if (r === 'unavailable') {
+          // No server secret in this deployment: use the per-browser token.
+          serverAvailable = false;
+          if (renewing === attempt) renewing = null;
+          return accessToken();
+        }
+        if (!r.connected) {
+          token = null;
+          window.localStorage.removeItem(TOKEN_KEY);
+          if (r.reason === 'revoked') setStatus('expired');
+          else {
+            window.localStorage.removeItem(CONNECTED_KEY);
+            setStatus('disconnected');
+          }
+          throw new GoogleError(r.reason === 'revoked' ? 'expired' : 'disconnected', 'Not connected');
+        }
+        storeToken({ value: r.access_token, expiresAt: Date.now() + Number(r.expires_in) * 1000 });
+        return r.access_token;
+      })
+      .finally(() => {
+        if (renewing === attempt) renewing = null;
+      });
+    renewing = attempt;
+    return attempt;
+  }
   if (status === 'disconnected') throw new GoogleError('disconnected', 'Not connected');
   renewing ??= requestToken('')
     .then((t) => {

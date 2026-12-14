@@ -301,6 +301,8 @@ export const en: Record<TranslationKey, string> = {
   cal_empty_day_hint: 'Events and tasks dated this day show up here.',
   gcal_connected_toast: 'Google Calendar connected',
   gcal_connect_failed: "Couldn't connect Google Calendar",
+  gcal_connect_again: 'The old permission was cleared. Select Connect once more.',
+  gcal_scope_missing: 'Calendar permission was not ticked. Connect again and tick it.',
   gcal_status_connected: 'Connected',
   gcal_status_expired: 'Needs reconnecting',
   gcal_status_unconfigured: 'Not set up',
