@@ -96,6 +96,9 @@ const config: Config = {
     // coarse: touch screens, where targets must be at least 44px
     plugin(({ addVariant }) => {
       addVariant("coarse", "@media (pointer: coarse)");
+      // short, tiny: low laptop windows, where the sidebar packs closer (never on touch)
+      addVariant("short", "@media (max-height: 800px) and (pointer: fine)");
+      addVariant("tiny", "@media (max-height: 680px) and (pointer: fine)");
     }),
   ],
 };
