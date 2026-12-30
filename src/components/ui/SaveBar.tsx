@@ -47,7 +47,7 @@ function Bar({ saving }: { saving: boolean }) {
   return (
     <div
       ref={ref}
-      className="sticky bottom-[calc(var(--bottom-nav-h)+12px+env(safe-area-inset-bottom))] z-10 flex items-center justify-end gap-3 rounded-lg border border-border bg-surface/95 p-3 shadow-md md:bottom-4"
+      className="sticky bottom-[calc(var(--bottom-nav-h)+12px+env(safe-area-inset-bottom))] z-10 flex items-center justify-end gap-3 rounded-lg border border-border bg-surface p-3 shadow-md md:bottom-4"
     >
       <span role="status" className="mr-auto text-sm text-fg-muted">{t('jr_unsaved')}</span>
       <Button type="submit" variant="primary" loading={saving}>{t('ui_save')}</Button>

@@ -327,7 +327,7 @@ export default function HomePage() {
               </p>
               {budget && (
                 <ProgressBar
-                  label={`${budgetTitle(budget, t)} · ${month.short}`}
+                  label={budgetTitle(budget, t)}
                   value={Math.min(budget.spent, budget.limit)}
                   max={budget.limit}
                   detail={t('home_budget_used', { pct: budget.pct })}
