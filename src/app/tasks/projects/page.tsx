@@ -80,7 +80,7 @@ export default function ProjectsPage() {
       {status === 'error' ? (
         <ErrorState description={error?.message} onRetry={() => void projectsStore.reload()} />
       ) : status !== 'ready' ? (
-        <div className="grid gap-4 md:grid-cols-2" aria-busy="true" aria-label={t('ui_loading')}>
+        <div className="grid gap-4 md:grid-cols-2" role="status" aria-busy="true" aria-label={t('ui_loading')}>
           {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32 rounded-lg" />)}
         </div>
       ) : shown.length === 0 ? (
