@@ -30,7 +30,7 @@ export function DateNavigator({ value, onChange, className }: DateNavigatorProps
         <span
           aria-hidden="true"
           className={cn(
-            'inline-flex h-10 items-center rounded-md px-3 text-sm font-medium tabular-nums',
+            'inline-flex h-10 items-center rounded-md px-3 text-sm font-medium tabular-nums coarse:min-h-11',
             isToday ? 'text-fg' : 'bg-warning-soft text-warning',
           )}
         >
