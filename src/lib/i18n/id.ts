@@ -440,7 +440,6 @@ export const id = {
   jr_day_note: 'Catatan evaluasi',
   jr_legacy: 'Data lama (arsip check-in dan evaluasi)',
   jr_unsaved: 'Ada perubahan belum disimpan · draf tersimpan otomatis',
-  jr_saved_state: 'Tersimpan',
   jr_saved: 'Jurnal tersimpan',
   jr_prompt_1: 'Momen kecil apa hari ini yang membuat tersenyum atau merasa tenang?',
   jr_prompt_2: 'Jika satu jam hari ini bisa diulang, apa yang akan dilakukan berbeda?',

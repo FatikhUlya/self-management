@@ -8,11 +8,13 @@ import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
 import { NumberInput } from '@/components/ui/NumberInput';
 import { PeriodNavigator } from '@/components/ui/PeriodNavigator';
+import { SaveBar, saveBarForm } from '@/components/ui/SaveBar';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { ReviewsNav } from '@/components/reviews/ReviewsNav';
 import { ReviewStats } from '@/components/reviews/ReviewStats';
+import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/context';
 import { useDraft, readDraft } from '@/lib/hooks/useDraft';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
@@ -128,7 +130,7 @@ export default function ReviewPeriodPage() {
             <ReviewStats range={range} today={today} />
           )}
 
-          <form onSubmit={submit} className="space-y-5" aria-label={t('rv_form_label', { period: range.label })}>
+          <form onSubmit={submit} className={cn('space-y-5', saveBarForm)} aria-label={t('rv_form_label', { period: range.label })}>
             {restored && (
               <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-fg">
                 <span className="flex-1">{t('ui_draft_restored')}</span>
@@ -173,14 +175,7 @@ export default function ReviewPeriodPage() {
               </details>
             )}
 
-            <div className="sticky bottom-20 z-10 flex items-center justify-end gap-3 rounded-lg border border-border bg-surface/95 p-3 pr-20 shadow-md lg:bottom-4 lg:pr-3">
-              <span className="mr-auto text-sm text-fg-muted" aria-live="polite">
-                {dirty ? t('jr_unsaved') : review ? t('jr_saved_state') : ''}
-              </span>
-              <Button type="submit" variant="primary" loading={saving} disabled={!dirty}>
-                {t('ui_save')}
-              </Button>
-            </div>
+            <SaveBar dirty={dirty} saving={saving} />
           </form>
         </>
       )}

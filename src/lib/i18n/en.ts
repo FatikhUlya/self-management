@@ -442,7 +442,6 @@ export const en: Record<TranslationKey, string> = {
   jr_day_note: 'Review notes',
   jr_legacy: 'Old data (check-in and review archive)',
   jr_unsaved: 'Unsaved changes · draft kept automatically',
-  jr_saved_state: 'Saved',
   jr_saved: 'Journal saved',
   jr_prompt_1: 'What small moment today made you smile or feel calm?',
   jr_prompt_2: 'If you could redo one hour of today, what would you do differently?',

@@ -152,6 +152,7 @@ Setiap jenis komponen hanya punya satu versi.
 | `Toast` (`useToast`) | Umpan balik simpan, hapus, atau gagal | Panel gelap dengan aksi lime. `undoable()` untuk hapus dengan Urungkan selama 6 detik. Jangan pakai `alert()` atau `confirm()`. |
 | `EmptyState`, `Skeleton`, `ErrorState` | Kosong, memuat, gagal | Setiap halaman yang memuat data wajib punya ketiganya. |
 | `Badge` | Status | Nada `neutral`, `primary`, `accent`, `success`, `warning`, `danger`. Bentuk pil. |
+| `SaveBar` | Simpan di form panjang (Jurnal, Evaluasi) | Hanya tampil saat ada perubahan; tombol + disembunyikan selama bar tampil. Pasang `saveBarForm` di `<form>`. |
 | `ProgressBar`, `Chart` | Progres, grafik | |
 | `DateNavigator`, `PeriodNavigator` | Pindah hari atau periode | |
 | `Icon` | Lihat [Ikon](#ikon) | |
