@@ -16,6 +16,7 @@ import { SkeletonList } from '@/components/ui/Skeleton';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { TaskSheet } from '@/components/tasks/TaskSheet';
 import { QuickTaskInput } from '@/components/tasks/QuickTaskInput';
+import { ProjectNextStep } from '@/components/tasks/ProjectNextStep';
 import { ProjectSheet } from '@/components/tasks/ProjectSheet';
 import { MilestoneSheet } from '@/components/tasks/MilestoneSheet';
 import { useDeleteProject } from '@/components/tasks/useDeleteProject';
@@ -133,6 +134,9 @@ export default function ProjectDetailPage() {
           detail={counted.length ? t('proj_tasks_done', { done: doneCount, total: counted.length }) : t('proj_no_tasks')}
           tone={counted.length && doneCount === counted.length ? 'success' : 'primary'}
         />
+        {tasksState.status === 'ready' && (
+          <ProjectNextStep project={project} total={counted.length} done={doneCount} onAddTask={() => setTaskSheet({ open: true, task: null })} className="mt-4" />
+        )}
       </Card>
 
       <ListSection
@@ -181,7 +185,7 @@ export default function ProjectDetailPage() {
           {tasksState.status !== 'ready' ? (
             <SkeletonList rows={3} label={t('ui_loading')} />
           ) : open.length === 0 ? (
-            <EmptyState compact icon="checkSquare" title={t('proj_no_open_tasks')} />
+            <EmptyState compact icon="checkSquare" title={t(counted.length ? 'proj_no_open_tasks' : 'proj_no_tasks')} />
           ) : (
             <List label={t('mod_tasks')}>
               {open.map((task) => (
