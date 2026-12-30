@@ -34,7 +34,7 @@ import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn,
 import { eventsStore, eventOn } from '@/lib/data/tables/events';
 import { journalsStore, journalOn, hasWriting, journalText, checksOf, saveJournal, WATER_GOAL } from '@/lib/data/tables/journals';
 import { principlesStore, principleLogsStore, isActivePrinciple } from '@/lib/data/tables/principles';
-import { transactionsStore, budgetsStore, debtsStore, cashflow, budgetPeriodOf } from '@/lib/data/tables/money';
+import { transactionsStore, budgetsStore, debtsStore, cashflow, budgetSummary, budgetTitle } from '@/lib/data/tables/money';
 import { mealsStore, totals } from '@/lib/data/tables/health';
 import { lifeGoalsStore, goalTargetsStore, toggleTarget, statusOf, periodStart, type GoalTarget } from '@/lib/data/tables/lifeGoals';
 import { decisionsStore, isDueForReview } from '@/lib/data/tables/self';
@@ -128,11 +128,11 @@ export default function HomePage() {
   const activePrinciples = principles.filter(isActivePrinciple);
   const kept = principleLogs.filter((l) => l.date === date && l.status === 'followed' && activePrinciples.some((p) => p.id === l.rule_id)).length;
 
-  // ── Money: this day, and this month against the monthly budgets
+  // ── Money: this day, all of this month, and the monthly budgets with their own categories
   const dayFlow = cashflow(txs.items, date, date);
   const month = getPeriod('month', date, locale);
   const monthSpent = cashflow(txs.items, month.start, month.end).expense;
-  const monthLimit = budgets.filter((b) => budgetPeriodOf(b) === 'monthly').reduce((s, b) => s + (Number(b.limit_amount) || 0), 0);
+  const budget = budgetSummary(budgets, txs.items, 'monthly', month);
 
   // ── Health
   const eaten = totals(meals.items.filter((m) => m.date === date));
@@ -157,8 +157,8 @@ export default function HomePage() {
   const soon = addDays(today, 3);
   const alerts = isToday
     ? [
-        ...(monthLimit > 0 && monthSpent >= monthLimit * 0.9
-          ? [{ id: 'budget', icon: 'wallet', href: '/finance/budget', text: monthSpent >= monthLimit ? t('home_alert_budget_over') : t('home_alert_budget_near', { pct: Math.round((monthSpent / monthLimit) * 100) }), tone: monthSpent >= monthLimit ? 'danger' : 'warning' }]
+        ...(budget && budget.spent >= budget.limit * 0.9
+          ? [{ id: 'budget', icon: 'wallet', href: '/finance/budget', text: t(budget.spent > budget.limit ? 'home_alert_budget_over' : 'home_alert_budget_near', { budget: budgetTitle(budget, t), pct: budget.pct }), tone: budget.spent > budget.limit ? 'danger' : 'warning' }]
           : []),
         ...debts
           .filter((d) => d.next_due_date && d.next_due_date >= today && d.next_due_date <= soon && Number(d.remaining_amount) > 0)
@@ -326,13 +326,17 @@ export default function HomePage() {
                   <dd className="text-base font-medium text-fg"><MoneyValue value={dayFlow.income} /></dd>
                 </div>
               </dl>
-              {monthLimit > 0 && (
+              <p className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="text-fg-muted">{t('fin_all_spending', { period: month.short })}</span>
+                <span className="font-medium text-fg"><MoneyValue value={monthSpent} /></span>
+              </p>
+              {budget && (
                 <ProgressBar
-                  label={t('home_budget_month', { month: month.short })}
-                  value={Math.min(monthSpent, monthLimit)}
-                  max={monthLimit}
-                  detail={t('home_budget_used', { pct: Math.round((monthSpent / monthLimit) * 100) })}
-                  tone={monthSpent > monthLimit ? 'danger' : monthSpent > monthLimit * 0.8 ? 'warning' : 'primary'}
+                  label={`${budgetTitle(budget, t)} · ${month.short}`}
+                  value={Math.min(budget.spent, budget.limit)}
+                  max={budget.limit}
+                  detail={t('home_budget_used', { pct: budget.pct })}
+                  tone={budget.spent > budget.limit ? 'danger' : budget.spent > budget.limit * 0.8 ? 'warning' : 'primary'}
                 />
               )}
             </div>

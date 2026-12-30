@@ -16,6 +16,8 @@ const TICKS = 36;
 const PACE_LABEL: Record<PaceStatus, TranslationKey> = { on_track: 'fin_pace_on_track', fast: 'fin_pace_fast', over: 'fin_pace_over' };
 
 export interface LeftToSpendHeroProps {
+  /** Which budget this is (budgetTitle). */
+  title?: string;
   /** Budgets of the shown period added up; null when there is none. */
   pace: BudgetPace | null;
   /** Income minus spending in the shown period (used without a budget). */
@@ -27,7 +29,7 @@ export interface LeftToSpendHeroProps {
   className?: string;
 }
 
-export function LeftToSpendHero({ pace, net, periodShort, budgetHref, className }: LeftToSpendHeroProps) {
+export function LeftToSpendHero({ title, pace, net, periodShort, budgetHref, className }: LeftToSpendHeroProps) {
   const { t, locale } = useI18n();
   const money = (n: number) => formatMoney(n, locale);
 
@@ -65,10 +67,10 @@ export function LeftToSpendHero({ pace, net, periodShort, budgetHref, className 
   const status = pace.current ? t(PACE_LABEL[pace.status]) : pace.status === 'over' ? t('fin_pace_over') : t('fin_pace_ended');
 
   return (
-    <section aria-label={t('fin_budget_month_left')} className={shell}>
+    <section aria-label={title ?? t('fin_budget_month_left')} className={shell}>
       {glass}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium">{t('fin_budget_month_left')} {periodShort}</p>
+        <p className="text-sm font-medium">{title ?? t('fin_budget_month_left')} · {periodShort}</p>
         <span className={cn('rounded-full bg-surface px-2.5 py-0.5 text-caption font-medium', pace.status === 'over' ? 'text-danger' : 'text-fg')}>
           {status}
         </span>
@@ -76,7 +78,7 @@ export function LeftToSpendHero({ pace, net, periodShort, budgetHref, className 
       <p className="mt-3 font-display text-figure tabular-nums md:text-display">
         <AnimatedNumber value={pace.left} format={money} />
       </p>
-      <p className="mt-1 text-sm">{t('fin_hero_of', { limit: money(pace.limit) })}</p>
+      <p className="mt-1 text-sm">{t(pace.left >= 0 ? 'fin_hero_left_of' : 'fin_hero_of', { limit: money(pace.limit) })}</p>
 
       <div className="mt-5 flex items-center gap-3">
         <div aria-hidden="true" className="flex h-6 flex-1 items-end justify-between">
