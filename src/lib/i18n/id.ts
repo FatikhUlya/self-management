@@ -1266,6 +1266,7 @@ export const id = {
   cr_d_visit: 'Tanggal kunjungan',
   cr_deadline: 'Tenggat',
   cr_deadline_on: 'Tenggat {date}',
+  cr_late: 'Lewat tenggat',
   cr_edit_app: 'Edit lamaran',
   cr_edit_milestone: 'Edit milestone',
   cr_edit_note: 'Edit catatan kerja',

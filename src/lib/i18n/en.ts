@@ -1268,6 +1268,7 @@ export const en: Record<TranslationKey, string> = {
   cr_d_visit: 'Visit date',
   cr_deadline: 'Deadline',
   cr_deadline_on: 'Due {date}',
+  cr_late: 'Overdue',
   cr_edit_app: 'Edit application',
   cr_edit_milestone: 'Edit milestone',
   cr_edit_note: 'Edit work note',

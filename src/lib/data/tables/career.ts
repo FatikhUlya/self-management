@@ -40,6 +40,9 @@ export const STAGE_TONE: Record<Stage, 'neutral' | 'primary' | 'success' | 'warn
 export const stageOf = (a: Application): Stage => ((STAGES as readonly string[]).includes(a.status ?? '') ? (a.status as Stage) : 'wishlist');
 export const isActive = (s: Stage) => s === 'applied' || s === 'screening' || s === 'interview';
 
+/** The deadline passed and it was never sent. Once sent, a deadline can no longer be missed. */
+export const isLate = (a: Application, today: string) => Boolean(a.deadline && a.deadline < today && stageOf(a) === 'wishlist');
+
 /** Stored as the old app wrote them. */
 export const PRIORITIES = ['High', 'Medium', 'Low'] as const;
 export type Priority = (typeof PRIORITIES)[number];
