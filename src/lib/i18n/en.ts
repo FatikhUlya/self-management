@@ -129,6 +129,7 @@ export const en: Record<TranslationKey, string> = {
   task_add: 'Add task',
   task_edit: 'Edit task',
   task_deleted: '"{title}" deleted',
+  task_done_toast: '"{title}" done',
   task_title: 'Title',
   task_title_placeholder: 'e.g. Send the monthly report',
   task_due: 'Date',

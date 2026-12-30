@@ -4,7 +4,6 @@
 // task, habit or goal target and adding a glass of water work in place.
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -17,6 +16,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { HomeCard } from '@/components/home/HomeCard';
 import { HomeHero } from '@/components/home/HomeHero';
+import { TaskSheet } from '@/components/tasks/TaskSheet';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { useHabitActions } from '@/components/habits/useHabitActions';
 import { useTargets } from '@/components/health/NutritionSummary';
@@ -28,7 +28,7 @@ import { getPeriod } from '@/lib/period';
 import { formatNumber } from '@/lib/format';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
-import { tasksStore, isOpen as isOpenTask, compareTasks, finishedOn } from '@/lib/data/tables/tasks';
+import { tasksStore, isOpen as isOpenTask, compareTasks, finishedOn, type Task } from '@/lib/data/tables/tasks';
 import { projectsStore } from '@/lib/data/tables/projects';
 import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn, compareHabits, dayProgress, weekTargetMet } from '@/lib/data/tables/habits';
 import { eventsStore, eventOn } from '@/lib/data/tables/events';
@@ -66,11 +66,11 @@ function greetingKey(): TranslationKey {
 
 export default function HomePage() {
   const { t, locale } = useI18n();
-  const router = useRouter();
   const toast = useToast();
   const today = todayISO();
   const [date, setDate] = useState(today);
   const isToday = date === today;
+  const [taskSheet, setTaskSheet] = useState<{ open: boolean; task: Task | null }>({ open: false, task: null });
   const [allAlerts, setAllAlerts] = useState(false);
   // Set after mount: the hour on the server is not the reader's hour.
   const [greeting, setGreeting] = useState<TranslationKey | null>(null);
@@ -231,7 +231,7 @@ export default function HomePage() {
                     today={today}
                     showDate={task.due !== date}
                     projectName={projects.find((p) => p.id === task.project_id)?.name}
-                    onOpen={() => router.push('/tasks')}
+                    onOpen={(x) => setTaskSheet({ open: true, task: x })}
                   />
                 ))}
               </List>
@@ -381,6 +381,8 @@ export default function HomePage() {
           )}
         </HomeCard>
       </div>
+
+      <TaskSheet open={taskSheet.open} task={taskSheet.task} onClose={() => setTaskSheet((s) => ({ ...s, open: false }))} />
     </div>
   );
 }

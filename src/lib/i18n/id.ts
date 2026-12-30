@@ -127,6 +127,7 @@ export const id = {
   task_add: 'Tambah tugas',
   task_edit: 'Edit tugas',
   task_deleted: '"{title}" dihapus',
+  task_done_toast: '"{title}" selesai',
   task_title: 'Judul',
   task_title_placeholder: 'Contoh: Kirim laporan bulanan',
   task_due: 'Tanggal',

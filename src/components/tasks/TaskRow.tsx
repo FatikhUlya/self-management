@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { useI18n } from '@/lib/i18n/context';
 import { formatDate, formatTime } from '@/lib/date';
+import { useTaskToggle } from './useTaskToggle';
 import type { TableActions } from '@/lib/data/useTableActions';
 import { type Task, TASK_PRIORITY_LABEL, type TaskPriority } from '@/lib/data/tables/tasks';
 
@@ -26,11 +27,7 @@ export function TaskRow({ task, actions, onOpen, projectName, showDate, today }:
   const cancelled = task.status === 'cancelled';
   const overdue = !done && !cancelled && Boolean(task.due) && task.due! < today;
 
-  const toggle = (checked: boolean) => {
-    void actions.update(task.id, checked
-      ? { status: 'done', completed_at: new Date().toISOString() }
-      : { status: 'todo', completed_at: null });
-  };
+  const toggle = useTaskToggle(actions);
 
   const meta = [
     projectName ? <span key="p" className="inline-flex items-center gap-1"><Icon name="folder" size={14} />{projectName}</span> : null,
@@ -56,7 +53,7 @@ export function TaskRow({ task, actions, onOpen, projectName, showDate, today }:
       leading={
         <Checkbox
           checked={done}
-          onCheckedChange={toggle}
+          onCheckedChange={(checked) => void toggle(task, checked)}
           disabled={cancelled}
           aria-label={done ? t('task_mark_open', { title: task.title }) : t('task_mark_done', { title: task.title })}
           size="lg"
