@@ -28,7 +28,7 @@ import { getPeriod } from '@/lib/period';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
-import { tasksStore, isOpen as isOpenTask, compareTasks } from '@/lib/data/tables/tasks';
+import { tasksStore, isOpen as isOpenTask, compareTasks, finishedOn } from '@/lib/data/tables/tasks';
 import { projectsStore } from '@/lib/data/tables/projects';
 import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn, compareHabits, dayProgress, weekTargetMet } from '@/lib/data/tables/habits';
 import { eventsStore, eventOn } from '@/lib/data/tables/events';
@@ -99,7 +99,7 @@ export default function HomePage() {
     () => tasks.items.filter((x) => isOpenTask(x) && x.due && (x.due === date || (isToday && x.due < date))).sort(compareTasks),
     [tasks.items, date, isToday],
   );
-  const doneOnDay = tasks.items.filter((x) => x.status === 'done' && x.due === date).length;
+  const doneOnDay = tasks.items.filter((x) => finishedOn(x) === date).length;
 
   // ── Habits
   const index = useMemo(() => indexLogs(logs), [logs]);

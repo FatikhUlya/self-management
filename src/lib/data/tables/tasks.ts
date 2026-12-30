@@ -1,6 +1,7 @@
 // Tasks: status, priority, grouping for the list views.
 import { z } from 'zod';
 import { createTableStore, type Item } from '../store';
+import { toISODate } from '@/lib/date';
 import type { TranslationKey } from '@/lib/i18n/id';
 
 export type Task = Item<'tasks'>;
@@ -72,6 +73,15 @@ export const tasksStore = createTableStore('tasks', {
 
 export function isOpen(t: Task): boolean {
   return t.status !== 'done' && t.status !== 'cancelled';
+}
+
+/**
+ * The local day a task was finished, null when it is not done. Tasks from the
+ * old app can lack completed_at; those count on their due date.
+ */
+export function finishedOn(t: Pick<Task, 'status' | 'completed_at' | 'due'>): string | null {
+  if (t.status !== 'done') return null;
+  return t.completed_at ? toISODate(new Date(t.completed_at)) : t.due;
 }
 
 const PRIORITY_RANK: Record<string, number> = { High: 0, Medium: 1, Low: 2 };
