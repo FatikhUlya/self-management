@@ -19,7 +19,7 @@ import { usePersistentState } from '@/lib/hooks/usePersistentState';
 import { addDays, todayISO } from '@/lib/date';
 import { useTable } from '@/lib/data/store';
 import {
-  habitsStore, habitLogsStore, compareHabits, dayScore, indexLogs, isArchived, satisfiedOn, streakOf,
+  habitsStore, habitLogsStore, compareHabits, dayProgress, dayScore, indexLogs, isArchived, streakOf,
   type Habit,
 } from '@/lib/data/tables/habits';
 import { PROJECT_AREA_LABEL } from '@/lib/data/tables/projects';
@@ -41,7 +41,7 @@ export default function HabitsTodayPage() {
   const activeArea = area && areas.includes(area) ? area : '';
   const shown = activeArea ? active.filter((h) => h.area === activeArea) : active;
 
-  const done = active.filter((h) => satisfiedOn(h, index, date)).length;
+  const { done, total } = dayProgress(active, index, date);
   const week = Array.from({ length: 7 }, (_, i) => dayScore(active, index, addDays(date, -i))).filter((s): s is number => s !== null);
   const weekAvg = week.length ? Math.round(week.reduce((a, b) => a + b, 0) / week.length) : null;
   const bestStreak = active.reduce<{ name: string; count: number; unit: 'day' | 'week' } | null>((best, h) => {
@@ -101,8 +101,8 @@ export default function HabitsTodayPage() {
           <div className="grid grid-cols-3 gap-3">
             <StatCard
               label={date === today ? t('hab_stat_today') : t('hab_stat_day')}
-              value={`${done}/${active.length}`}
-              tone={done === active.length ? 'success' : 'default'}
+              value={`${done}/${total}`}
+              tone={total > 0 && done === total ? 'success' : 'default'}
             />
             <StatCard label={t('hab_stat_7d')} value={weekAvg === null ? '–' : `${weekAvg}%`} />
             <StatCard

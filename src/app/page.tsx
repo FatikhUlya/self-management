@@ -30,7 +30,7 @@ import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import { tasksStore, isOpen as isOpenTask, compareTasks } from '@/lib/data/tables/tasks';
 import { projectsStore } from '@/lib/data/tables/projects';
-import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn, compareHabits } from '@/lib/data/tables/habits';
+import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn, compareHabits, dayProgress, weekTargetMet } from '@/lib/data/tables/habits';
 import { eventsStore, eventOn } from '@/lib/data/tables/events';
 import { journalsStore, journalOn, hasWriting, journalText, checksOf, saveJournal, WATER_GOAL } from '@/lib/data/tables/journals';
 import { principlesStore, principleLogsStore, isActivePrinciple } from '@/lib/data/tables/principles';
@@ -104,7 +104,7 @@ export default function HomePage() {
   // ── Habits
   const index = useMemo(() => indexLogs(logs), [logs]);
   const dayHabits = habits.items.filter((h) => !isArchived(h) && activeOn(h, index, date)).sort(compareHabits);
-  const habitsDone = dayHabits.filter((h) => isDoneOn(index, h.id, date)).length;
+  const habitsDone = dayProgress(dayHabits, index, date).done;
   const countsReady = tasks.status === 'ready' && habits.status === 'ready';
   const waiting = dayTasks.length + dayHabits.length - habitsDone;
 
@@ -263,7 +263,12 @@ export default function HomePage() {
             <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
               {dayHabits.map((h) => (
                 <li key={h.id} className="min-h-11 py-1">
-                  <Checkbox checked={isDoneOn(index, h.id, date)} onCheckedChange={() => void habitActions.toggle(h, date)} label={h.name} />
+                  <Checkbox
+                    checked={isDoneOn(index, h.id, date)}
+                    onCheckedChange={() => void habitActions.toggle(h, date)}
+                    label={h.name}
+                    description={weekTargetMet(h, index, date) ? t('hab_week_met') : undefined}
+                  />
                 </li>
               ))}
             </ul>

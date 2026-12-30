@@ -344,6 +344,7 @@ export const en: Record<TranslationKey, string> = {
   hab_delete_title: 'Delete "{name}"?',
   hab_delete_desc: 'This habit and its {count} check-offs will be deleted. To keep the history, archive it instead.',
   hab_week_progress: '{done}/{target} this week',
+  hab_week_met: 'This week\'s target is met',
   hab_streak_days: '{count}-day streak',
   hab_streak_weeks: '{count}-week streak',
   hab_mark_done: 'Mark "{name}" done',

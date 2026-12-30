@@ -342,6 +342,7 @@ export const id = {
   hab_delete_title: 'Hapus "{name}"?',
   hab_delete_desc: 'Habit ini dan {count} catatan centangnya akan dihapus. Untuk menyimpan riwayat, pilih Arsipkan.',
   hab_week_progress: '{done}/{target} minggu ini',
+  hab_week_met: 'Target minggu ini tercapai',
   hab_streak_days: '{count} hari beruntun',
   hab_streak_weeks: '{count} minggu beruntun',
   hab_mark_done: 'Tandai "{name}" selesai',

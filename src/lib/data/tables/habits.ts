@@ -74,12 +74,21 @@ export function satisfiedOn(h: Habit, index: LogIndex, date: string): boolean {
   return frequencyOf(h) === 'weekly' && weekCount(index, h.id, date) >= targetOf(h);
 }
 
+/** Not checked on that day, but the weekly target is already met: nothing is waiting. */
+export function weekTargetMet(h: Habit, index: LogIndex, date: string): boolean {
+  return !isDoneOn(index, h.id, date) && satisfiedOn(h, index, date);
+}
+
+/** How many of the habits that count on a day are satisfied. Every page that shows "3/5 habits" uses this. */
+export function dayProgress(habits: Habit[], index: LogIndex, date: string): { done: number; total: number } {
+  const counted = habits.filter((h) => activeOn(h, index, date));
+  return { done: counted.filter((h) => satisfiedOn(h, index, date)).length, total: counted.length };
+}
+
 /** Share of the day's habits that are satisfied, 0–100; null when no habit counted that day. */
 export function dayScore(habits: Habit[], index: LogIndex, date: string): number | null {
-  const counted = habits.filter((h) => activeOn(h, index, date));
-  if (!counted.length) return null;
-  const done = counted.filter((h) => satisfiedOn(h, index, date)).length;
-  return Math.round((done / counted.length) * 100);
+  const { done, total } = dayProgress(habits, index, date);
+  return total ? Math.round((done / total) * 100) : null;
 }
 
 /**

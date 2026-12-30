@@ -10,7 +10,7 @@ import { useI18n } from '@/lib/i18n/context';
 import { addDays, formatDate } from '@/lib/date';
 import { PROJECT_AREA_LABEL } from '@/lib/data/tables/projects';
 import {
-  frequencyOf, isDoneOn, satisfiedOn, streakOf, targetOf, weekCount,
+  frequencyOf, isDoneOn, satisfiedOn, streakOf, targetOf, weekCount, weekTargetMet,
   type Habit, type LogIndex,
 } from '@/lib/data/tables/habits';
 
@@ -38,6 +38,7 @@ export function HabitRow({ habit, index, date, today, onToggle, onOpen, onArchiv
     weekly ? (
       <span key="w" className={cn(satisfiedOn(habit, index, date) && 'text-success')}>
         {t('hab_week_progress', { done: weekCount(index, habit.id, date), target: targetOf(habit) })}
+        {weekTargetMet(habit, index, date) && ` · ${t('hab_week_met')}`}
       </span>
     ) : (
       <span key="d">{t('hab_freq_daily')}</span>
