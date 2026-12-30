@@ -106,6 +106,7 @@ export function BackupPanel() {
     <Card className="space-y-4">
       <CardHeader title={t('st_backup')} />
       <p className="text-sm text-fg-muted">{t('st_backup_desc')}</p>
+      <p className="text-sm text-fg-muted">{t('st_backup_excluded')}</p>
       <p className={age !== null && age < REMIND_DAYS ? 'text-sm text-fg-muted' : 'text-sm text-warning'}>
         {lastBackup
           ? t('st_backup_last', { when: formatTimestamp(lastBackup, locale), days: age ?? 0 })
@@ -142,6 +143,7 @@ export function BackupPanel() {
       {summary && (
         <div className="space-y-2 text-sm text-fg-muted">
           <p>{t('st_restored', { rows: Object.values(summary.restored).reduce((a, b) => a + b, 0), keys: summary.localKeys })}</p>
+          {summary.skipped.length > 0 && <p>{t('st_restore_skipped')}</p>}
           {Object.entries(summary.failed).map(([table, message]) => (
             <p key={table} className="text-danger">{table}: {message}</p>
           ))}
