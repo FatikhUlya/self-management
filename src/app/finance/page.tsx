@@ -22,7 +22,7 @@ import { CategoryBreakdown, ChangeNote, type CategoryRow } from '@/components/fi
 import { SpendingCalendar } from '@/components/finance/SpendingCalendar';
 import { DueList } from '@/components/finance/DueList';
 import { useAccounts } from '@/components/finance/useAccounts';
-import { usePayInstallment, suggestedInstallment } from '@/components/finance/usePayInstallment';
+import { usePayInstallment } from '@/components/finance/usePayInstallment';
 import { Icon } from '@/components/ui/Icon';
 import { financeEventsStore, needsReview } from '@/lib/data/tables/automation';
 import { useI18n } from '@/lib/i18n/context';
@@ -34,7 +34,7 @@ import { useTable } from '@/lib/data/store';
 import {
   transactionsStore, accountsStore, assetsStore, debtsStore, budgetsStore, balances, cashflow, spendingByCategory, categoryLabel,
   budgetPeriodOf, budgetPeriodFor, budgetPace, budgetSummary, budgetTitle, previousRange, dailySpending, dueDebts, isArchivedAccount,
-  type Debt, type Transaction,
+  type Debt, type Transaction, suggestedInstallment,
 } from '@/lib/data/tables/money';
 
 const PERIODS = ['week', 'month', 'quarter', 'year'] as const;

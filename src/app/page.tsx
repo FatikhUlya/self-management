@@ -23,9 +23,9 @@ import { useTargets } from '@/components/health/NutritionSummary';
 import { MoneyValue } from '@/components/finance/MoneyValue';
 import { cn } from '@/lib/utils';
 import { useI18n, useT } from '@/lib/i18n/context';
-import { addDays, formatDate, formatTime, todayISO } from '@/lib/date';
+import { formatDate, formatTime, todayISO } from '@/lib/date';
 import { getPeriod } from '@/lib/period';
-import { formatMoney, formatNumber } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import { tasksStore, isOpen as isOpenTask, compareTasks, finishedOn } from '@/lib/data/tables/tasks';
@@ -37,14 +37,16 @@ import { principlesStore, principleLogsStore, isActivePrinciple } from '@/lib/da
 import { transactionsStore, budgetsStore, debtsStore, cashflow, budgetSummary, budgetTitle } from '@/lib/data/tables/money';
 import { mealsStore, totals } from '@/lib/data/tables/health';
 import { lifeGoalsStore, goalTargetsStore, toggleTarget, statusOf, periodStart, type GoalTarget } from '@/lib/data/tables/lifeGoals';
-import { decisionsStore, isDueForReview } from '@/lib/data/tables/self';
-import { applicationsStore, stageOf } from '@/lib/data/tables/career';
+import { decisionsStore } from '@/lib/data/tables/self';
+import { applicationsStore } from '@/lib/data/tables/career';
+import { attentionItems } from '@/lib/attention';
 import { useGoogleEvents } from '@/lib/google/useGoogle';
 import { googleEventTimes, lifeosIdOf } from '@/lib/google/calendar';
 import type { Json } from '@/lib/supabase/types';
 import type { TranslationKey } from '@/lib/i18n/id';
 
 const SHOWN = 5;
+const ALERTS_SHOWN = 3;
 
 /** A card whose data could not be loaded: say so, offer a retry. */
 function CardFailed({ onRetry }: { onRetry: () => void }) {
@@ -69,6 +71,7 @@ export default function HomePage() {
   const today = todayISO();
   const [date, setDate] = useState(today);
   const isToday = date === today;
+  const [allAlerts, setAllAlerts] = useState(false);
   // Set after mount: the hour on the server is not the reader's hour.
   const [greeting, setGreeting] = useState<TranslationKey | null>(null);
   useEffect(() => setGreeting(greetingKey()), []);
@@ -154,26 +157,8 @@ export default function HomePage() {
     .sort((a, b) => Number(a.done) - Number(b.done) || (a.period_type === 'day' ? -1 : 1));
 
   // ── Needs attention (today only)
-  const soon = addDays(today, 3);
-  const alerts = isToday
-    ? [
-        ...(budget && budget.spent >= budget.limit * 0.9
-          ? [{ id: 'budget', icon: 'wallet', href: '/finance/budget', text: t(budget.spent > budget.limit ? 'home_alert_budget_over' : 'home_alert_budget_near', { budget: budgetTitle(budget, t), pct: budget.pct }), tone: budget.spent > budget.limit ? 'danger' : 'warning' }]
-          : []),
-        ...debts
-          .filter((d) => d.next_due_date && d.next_due_date >= today && d.next_due_date <= soon && Number(d.remaining_amount) > 0)
-          .map((d) => ({ id: `debt-${d.id}`, icon: 'receipt', href: '/finance/accounts', text: t('home_alert_debt', { name: d.name, date: formatDate(d.next_due_date!, locale, 'dayMonth'), amount: formatMoney(Number(d.monthly_installment) || 0, locale) }), tone: 'warning' })),
-        ...goals
-          .filter((g) => statusOf(g) === 'active' && g.target_date && g.target_date >= today && g.target_date <= addDays(today, 7))
-          .map((g) => ({ id: `goal-${g.id}`, icon: 'target', href: `/goals/${g.id}`, text: t('home_alert_goal', { name: g.title, date: formatDate(g.target_date!, locale, 'dayMonth') }), tone: 'warning' })),
-        ...applications
-          .filter((a) => a.deadline && a.deadline >= today && a.deadline <= soon && stageOf(a) === 'wishlist')
-          .map((a) => ({ id: `app-${a.id}`, icon: 'briefcase', href: '/work', text: t('home_alert_application', { name: `${a.role} · ${a.company}`, date: formatDate(a.deadline!, locale, 'dayMonth') }), tone: 'warning' })),
-        ...(decisions.some((d) => isDueForReview(d, today))
-          ? [{ id: 'decisions', icon: 'compass', href: '/self/decisions', text: t('home_alert_decisions', { count: decisions.filter((d) => isDueForReview(d, today)).length }), tone: 'neutral' }]
-          : []),
-      ]
-    : [];
+  const alerts = isToday ? attentionItems({ today, locale, budget, debts, goals, applications, decisions }, t) : [];
+  const shownAlerts = allAlerts ? alerts : alerts.slice(0, ALERTS_SHOWN);
 
   const n = (v: number) => formatNumber(Math.round(v), locale);
   const loadingTasks = tasks.status !== 'ready';
@@ -201,7 +186,7 @@ export default function HomePage() {
 
       {alerts.length > 0 && (
         <section aria-label={t('home_attention')} className="space-y-2">
-          {alerts.map((a) => (
+          {shownAlerts.map((a) => (
             <Link
               key={a.id}
               href={a.href}
@@ -219,6 +204,11 @@ export default function HomePage() {
               <Icon name="chevronRight" size={16} className="text-fg-muted" />
             </Link>
           ))}
+          {alerts.length > ALERTS_SHOWN && (
+            <Button variant="ghost" size="sm" iconRight={allAlerts ? 'chevronUp' : 'chevronDown'} aria-expanded={allAlerts} onClick={() => setAllAlerts((v) => !v)}>
+              {allAlerts ? t('home_attention_less') : t('home_attention_all', { count: alerts.length })}
+            </Button>
+          )}
         </section>
       )}
 

@@ -25,7 +25,3 @@ export function usePayInstallment() {
     }
   };
 }
-
-/** The amount a payment starts with: the installment, never more than what is left. */
-export const suggestedInstallment = (d: Debt): number | null =>
-  Math.min(Number(d.monthly_installment) || Number(d.remaining_amount) || 0, Number(d.remaining_amount) || 0) || null;

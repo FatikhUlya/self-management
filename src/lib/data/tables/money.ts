@@ -316,6 +316,10 @@ export function dueDebts(debts: Debt[], until: string): Debt[] {
     .sort((a, b) => (a.next_due_date ?? '').localeCompare(b.next_due_date ?? ''));
 }
 
+/** The amount a payment starts with: the installment, never more than what is left. */
+export const suggestedInstallment = (d: Debt): number | null =>
+  Math.min(Number(d.monthly_installment) || Number(d.remaining_amount) || 0, Number(d.remaining_amount) || 0) || null;
+
 /** After an installment: what is left, and the next due date a month later. */
 export function afterInstallment(d: Debt, paid: number): Pick<Debt, 'remaining_amount' | 'next_due_date'> {
   return {

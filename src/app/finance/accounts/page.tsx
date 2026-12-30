@@ -15,7 +15,7 @@ import { AccountSheet } from '@/components/finance/AccountSheet';
 import { AssetSheet, DebtSheet } from '@/components/finance/WealthSheets';
 import { PaymentSheet } from '@/components/finance/PaymentSheet';
 import { useAccounts } from '@/components/finance/useAccounts';
-import { usePayInstallment, suggestedInstallment } from '@/components/finance/usePayInstallment';
+import { usePayInstallment } from '@/components/finance/usePayInstallment';
 import { useI18n } from '@/lib/i18n/context';
 import { formatDate, todayISO } from '@/lib/date';
 import { formatMoney } from '@/lib/format';
@@ -23,7 +23,7 @@ import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import {
   transactionsStore, accountsStore, assetsStore, debtsStore, balances, isArchivedAccount,
-  ASSET_CATEGORY_KEY, type Account, type Asset, type Debt,
+  ASSET_CATEGORY_KEY, type Account, type Asset, type Debt, suggestedInstallment,
 } from '@/lib/data/tables/money';
 
 export default function AccountsPage() {
