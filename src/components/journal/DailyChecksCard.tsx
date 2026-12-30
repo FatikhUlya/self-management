@@ -64,7 +64,7 @@ export function DailyChecksCard({ date, className, waterOnly = false }: { date: 
           </h3>
           <span className="text-sm tabular-nums text-fg-muted">{prayed}/5</span>
         </div>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-1.5">
           {PRAYERS.map((p) => (
             <button
               key={p}
