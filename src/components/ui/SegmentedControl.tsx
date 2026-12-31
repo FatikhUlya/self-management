@@ -54,7 +54,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              'relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 h-8 text-sm font-medium coarse:min-h-10',
+              'relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 h-8 text-sm font-medium coarse:min-h-11',
               'transition-colors duration-fast',
               fullWidth && 'flex-1',
               active ? 'text-primary-fg' : 'text-fg-muted hover:text-fg',

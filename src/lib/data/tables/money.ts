@@ -229,6 +229,37 @@ export const budgetPeriodFor = (type: PeriodType): BudgetPeriod | null =>
 /** The week, month or year of `date` a budget applies to. */
 export const budgetRange = (b: Budget, date: string) => getPeriod(BUDGET_RANGE[budgetPeriodOf(b)], date);
 
+export interface BudgetSummary {
+  /** The categories that have a budget, as stored. */
+  categories: string[];
+  limit: number;
+  /** Spending in those categories only. */
+  spent: number;
+  /** Share of the limit used, in whole percent. */
+  pct: number;
+}
+
+/**
+ * The budgets of one kind (weekly, monthly, yearly) added up, against the
+ * spending in their own categories. Spending in a category without a budget
+ * is never part of it. Every page that shows "the budget" uses this. Null
+ * when there is no such budget.
+ */
+export function budgetSummary(budgets: Budget[], txs: Transaction[], period: BudgetPeriod | null, range: { start: string; end: string }): BudgetSummary | null {
+  const limits = new Map(budgets.filter((b) => budgetPeriodOf(b) === period).map((b) => [b.category, Number(b.limit_amount) || 0]));
+  const limit = Array.from(limits.values()).reduce((s, v) => s + v, 0);
+  if (limit <= 0) return null;
+  const spent = spendingByCategory(txs, range.start, range.end).filter(([c]) => limits.has(c)).reduce((s, [, a]) => s + a, 0);
+  return { categories: Array.from(limits.keys()), limit, spent, pct: Math.round((spent / limit) * 100) };
+}
+
+/** What the budget covers: "Anggaran Makanan & minuman", or "Anggaran 3 kategori". */
+export function budgetTitle(s: BudgetSummary, t: (k: TranslationKey, vars?: Record<string, string | number>) => string): string {
+  return s.categories.length === 1
+    ? t('fin_budget_of', { category: categoryLabel(s.categories[0], t) })
+    : t('fin_budget_of_many', { count: s.categories.length });
+}
+
 /** Same-type period just before `range` (for "vs last month"). */
 export function previousRange(type: PeriodType, anchor: string, locale: 'id' | 'en' = 'id') {
   return getPeriod(type, shiftPeriod(type, anchor, -1), locale);
@@ -284,6 +315,10 @@ export function dueDebts(debts: Debt[], until: string): Debt[] {
     .filter((d) => (Number(d.remaining_amount) || 0) > 0 && d.next_due_date && d.next_due_date <= until)
     .sort((a, b) => (a.next_due_date ?? '').localeCompare(b.next_due_date ?? ''));
 }
+
+/** The amount a payment starts with: the installment, never more than what is left. */
+export const suggestedInstallment = (d: Debt): number | null =>
+  Math.min(Number(d.monthly_installment) || Number(d.remaining_amount) || 0, Number(d.remaining_amount) || 0) || null;
 
 /** After an installment: what is left, and the next due date a month later. */
 export function afterInstallment(d: Debt, paid: number): Pick<Debt, 'remaining_amount' | 'next_due_date'> {

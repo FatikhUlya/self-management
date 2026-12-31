@@ -8,7 +8,7 @@ import { useI18n } from '@/lib/i18n/context';
 import { diffDays, formatDate } from '@/lib/date';
 import { formatMoney } from '@/lib/format';
 import type { Debt } from '@/lib/data/tables/money';
-import { suggestedInstallment } from './usePayInstallment';
+import { suggestedInstallment } from '@/lib/data/tables/money';
 
 export function DueList({ debts, today, onPay }: { debts: Debt[]; today: string; onPay: (d: Debt) => void }) {
   const { t, locale } = useI18n();

@@ -1,13 +1,14 @@
 // Full backup and restore of the signed-in user's data.
 //
-// Backup: every table the user can read (RLS limits rows to their own),
+// Backup: every table with the user's data (RLS limits rows to their own),
 // fetched in pages, plus the app's localStorage keys (auth tokens excluded).
 // Restore: merge by id (upsert). Nothing is ever deleted by a restore.
+// scripts/test-backup.mjs fails when a new table is in neither list below.
 
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 
 /** Tables in foreign-key order: parents before children, so a restore can upsert in this order. */
-const BACKUP_TABLES = [
+export const BACKUP_TABLES = [
   'users',
   'goals',
   'objectives',
@@ -54,9 +55,26 @@ const BACKUP_TABLES = [
   'feedback_response_domains',
   'growth_goals',
   'growth_goal_milestones',
+  'finance_sources',
+  'finance_account_links',
+  'finance_rules',
+  'finance_events',
+  'finance_sync_log',
 ] as const;
 
-export const BACKUP_SCHEMA_VERSION = 1;
+/** Left out on purpose; Settings says so. Sign-in tokens, and the read-only archive of the v2 migration. */
+export const NOT_IN_BACKUP = ['google_connections', 'shortcut_tokens', 'app_migrations', 'legacy_id_map', 'legacy_rows'] as const;
+
+/** Tables read column by column, because one column must never leave the database (finance_sources.token_hash). */
+const BACKUP_COLUMNS: Record<string, string> = {
+  finance_sources: 'id,user_id,kind,name,last_seen_at,last_error,last_error_at,created_at,updated_at',
+};
+
+/** Written only by the database's own functions (migration 032): a file can hold them, a restore cannot add them. */
+const READ_ONLY_TABLES: readonly string[] = ['finance_sources', 'finance_sync_log'];
+
+/** 2: automatic finance recording added. Files of version 1 can still be restored. */
+export const BACKUP_SCHEMA_VERSION = 2;
 
 type Row = Record<string, unknown> & { id?: unknown };
 
@@ -94,7 +112,7 @@ async function fetchAll(table: string, userId: string): Promise<Row[]> {
   const rows: Row[] = [];
   for (let from = 0; ; from += PAGE) {
     // Tables are dynamic here; the typed client only knows the generated subset.
-    let query = (supabase as any).from(table).select('*').order('id').range(from, from + PAGE - 1);
+    let query = (supabase as any).from(table).select(BACKUP_COLUMNS[table] ?? '*').order('id').range(from, from + PAGE - 1);
     if (table === 'users') query = query.eq('id', userId);
     const { data, error } = await query;
     if (error) throw new Error(error.message);
@@ -191,14 +209,28 @@ export function parseBackup(text: string): BackupFile {
 export interface RestoreSummary {
   restored: Record<string, number>;
   failed: Record<string, string>;
+  /** Tables in the file that cannot be written back (READ_ONLY_TABLES). */
+  skipped: string[];
   localKeys: number;
 }
 
 const CHUNK = 500;
 
+/**
+ * Events point at a source that may no longer exist (it cannot be restored),
+ * and at each other. The first pass writes them without a link to a later
+ * event; `linked` writes those links once every event is there.
+ */
+async function eventsForRestore(rows: Row[], userId: string): Promise<{ rows: Row[]; linked: Row[] }> {
+  const sources = new Set((await fetchAll('finance_sources', userId)).map((s) => s.id));
+  const all = rows.map((r) => (r.source_id && !sources.has(r.source_id) ? { ...r, source_id: null } : r));
+  const linked = all.filter((r) => r.linked_event_id);
+  return { rows: all.map((r) => (r.linked_event_id ? { ...r, linked_event_id: null } : r)), linked };
+}
+
 /** Merges a backup into the current data: upsert by id, table by table. Deletes nothing. */
 export async function restoreBackup(file: BackupFile): Promise<RestoreSummary> {
-  const summary: RestoreSummary = { restored: {}, failed: {}, localKeys: 0 };
+  const summary: RestoreSummary = { restored: {}, failed: {}, skipped: [], localKeys: 0 };
 
   for (const [key, value] of Object.entries(file.local)) {
     if (isSecretKey(key)) continue;
@@ -214,7 +246,20 @@ export async function restoreBackup(file: BackupFile): Promise<RestoreSummary> {
   for (const table of BACKUP_TABLES) {
     let rows = file.tables[table];
     if (!rows?.length) continue;
+    if (READ_ONLY_TABLES.includes(table)) {
+      summary.skipped.push(table);
+      continue;
+    }
     if (table === 'users') rows = rows.filter((r) => r.id === userId);
+    let linked: Row[] = [];
+    if (table === 'finance_events') {
+      try {
+        ({ rows, linked } = await eventsForRestore(rows, userId));
+      } catch (e) {
+        summary.failed[table] = e instanceof Error ? e.message : String(e);
+        continue;
+      }
+    }
     let done = 0;
     for (let i = 0; i < rows.length; i += CHUNK) {
       const { error } = await (supabase as any).from(table).upsert(rows.slice(i, i + CHUNK), { onConflict: 'id' });
@@ -223,6 +268,10 @@ export async function restoreBackup(file: BackupFile): Promise<RestoreSummary> {
         break;
       }
       done += Math.min(CHUNK, rows.length - i);
+    }
+    for (let i = 0; i < linked.length && !summary.failed[table]; i += CHUNK) {
+      const { error } = await (supabase as any).from(table).upsert(linked.slice(i, i + CHUNK), { onConflict: 'id' });
+      if (error) summary.failed[table] = error.message;
     }
     summary.restored[table] = done;
   }

@@ -1,0 +1,86 @@
+// Tests the numbers shown on more than one page: budget, habits, finished
+// tasks, "Perlu perhatian" and late applications. Synthetic data only.
+//   node scripts/test-logic.mjs
+// UTC+7, so a wrong UTC date shows up as yesterday.
+process.env.TZ = 'Asia/Jakarta';
+import { useAppSource } from './ts-hooks.mjs';
+
+useAppSource();
+const [money, habits, tasks, career, { attentionItems }, { id }] = await Promise.all([
+  import('../src/lib/data/tables/money.ts'),
+  import('../src/lib/data/tables/habits.ts'),
+  import('../src/lib/data/tables/tasks.ts'),
+  import('../src/lib/data/tables/career.ts'),
+  import('../src/lib/attention.ts'),
+  import('../src/lib/i18n/id.ts'),
+]);
+
+let failures = 0;
+const check = (name, got, want) => {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `\n     got  ${JSON.stringify(got)}\n     want ${JSON.stringify(want)}`}`);
+  if (!ok) failures += 1;
+};
+const t = (key, vars = {}) => id[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
+
+// ── Budget: the owner's example
+const FOOD = 'Makanan & Minuman';
+const month = { start: '2026-12-01', end: '2026-12-31' };
+const spend = (category, amount, date = '2026-12-10') => ({ type: 'expense', category, amount, date });
+const txs = [spend(FOOD, 300_000), spend(FOOD, 80_000), spend('Transportasi', 1_330_000), spend(FOOD, 999_000, '2026-11-30'), { ...spend(FOOD, 5_000_000), type: 'income' }];
+const budget = (category, limit_amount, period = 'monthly') => ({ category, limit_amount, period });
+const one = money.budgetSummary([budget(FOOD, 1_000_000), budget('Transportasi', 200_000, 'weekly')], txs, 'monthly', month);
+check('budget: food 380.000 of 1.000.000 is 38%', [one.spent, one.limit, one.pct], [380_000, 1_000_000, 38]);
+check('budget: all spending stays 1.710.000', money.cashflow(txs, month.start, month.end).expense, 1_710_000);
+check('budget: one category is named', money.budgetTitle(one, t), t('fin_budget_of', { category: money.categoryLabel(FOOD, t) }));
+const two = money.budgetSummary([budget(FOOD, 1_000_000), budget('Transportasi', 1_000_000)], txs, 'monthly', month);
+check('budget: two categories add up', [two.spent, two.pct, money.budgetTitle(two, t)], [1_710_000, 86, 'Anggaran 2 kategori']);
+check('budget: none without a budget', money.budgetSummary([], txs, 'monthly', month), null);
+check('budget: a quarter has no budget', money.budgetSummary([budget(FOOD, 1)], txs, null, month), null);
+
+// ── Habits: 31 Dec 2026 is a Thursday, its week starts on the 28th
+const habit = (h) => ({ frequency: 'daily', target_per_week: 7, created_at: '2026-01-01T00:00:00Z', archived_at: null, ...h });
+const weekly = habit({ id: 'w', frequency: 'weekly', target_per_week: 2 });
+const daily = habit({ id: 'd' });
+const log = (habit_id, date) => ({ habit_id, date });
+const index = habits.indexLogs([log('w', '2026-12-28'), log('w', '2026-12-29'), log('w', '2026-12-22')]);
+const TODAY = '2026-12-31';
+check('habits: weekly target met is not waiting', habits.dayProgress([weekly, daily], index, TODAY), { done: 1, total: 2 });
+check('habits: it is marked as met, not as checked', [habits.weekTargetMet(weekly, index, TODAY), habits.isDoneOn(index, 'w', TODAY)], [true, false]);
+check('habits: the target was not met on Monday', habits.dayProgress([weekly], habits.indexLogs([log('w', '2026-12-27')]), '2026-12-28'), { done: 0, total: 1 });
+check('habits: a habit made later does not count', habits.dayProgress([habit({ id: 'n', created_at: '2026-12-31T02:00:00Z' })], index, '2026-12-30'), { done: 0, total: 0 });
+check('habits: score agrees with the count', habits.dayScore([weekly, daily], index, TODAY), 50);
+
+// ── Finished tasks
+const done = (due, completed_at) => tasks.finishedOn({ status: 'done', due, completed_at });
+check('tasks: 00.30 local counts on that day', done(null, '2026-12-30T17:30:00.000Z'), TODAY);
+check('tasks: 23.30 local counts on that day', done('2026-12-01', '2026-12-31T16:30:00.000Z'), TODAY);
+check('tasks: without completed_at, the due date', done('2026-12-20', null), '2026-12-20');
+check('tasks: an open task was not finished', tasks.finishedOn({ status: 'todo', due: TODAY, completed_at: null }), null);
+
+// ── Applications
+const app = (status, deadline, rest = {}) => ({ id: `${status}${deadline}`, role: 'Arsitek', company: 'PT A', status, deadline, ...rest });
+check('applications: only an unsent one is late', ['wishlist', 'applied', 'interview', 'rejected'].map((s) => career.isLate(app(s, '2026-12-30'), TODAY)), [true, false, false, false]);
+check('applications: not late on the day itself', career.isLate(app('wishlist', TODAY), TODAY), false);
+
+// ── Perlu perhatian
+const items = attentionItems({
+  today: TODAY, locale: 'id', budget: { ...one, spent: 950_000, pct: 95 },
+  debts: [
+    { id: 'late', name: 'Motor', next_due_date: '2026-12-05', remaining_amount: 300_000, monthly_installment: 500_000 },
+    { id: 'paid', name: 'Lunas', next_due_date: '2026-12-05', remaining_amount: 0 },
+    { id: 'far', name: 'Nanti', next_due_date: '2027-01-20', remaining_amount: 1 },
+  ],
+  goals: [
+    { id: 'g', title: 'Portofolio', status: 'active', target_date: '2026-11-30' },
+    { id: 'x', title: 'Selesai', status: 'done', target_date: '2026-11-30' },
+  ],
+  applications: [app('wishlist', '2026-12-20'), app('applied', '2026-12-20'), app('wishlist', '2027-01-02')],
+  decisions: [],
+}, t);
+check('attention: overdue items stay, oldest first', items.map((x) => x.id), ['budget', 'goal-g', 'debt-late', 'app-wishlist2026-12-20', 'app-wishlist2027-01-02']);
+check('attention: never asks more than what is left of a debt', /300\.000/.test(items[2].text), true);
+check('attention: a full budget is not "over"', attentionItems({ today: TODAY, locale: 'id', budget: { ...one, spent: 1_000_000, pct: 100 }, debts: [], goals: [], applications: [], decisions: [] }, t)[0].tone, 'warning');
+
+console.log(failures ? `\n${failures} failed` : '\nAll passed');
+process.exit(failures ? 1 : 0);

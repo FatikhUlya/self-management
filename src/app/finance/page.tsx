@@ -22,7 +22,7 @@ import { CategoryBreakdown, ChangeNote, type CategoryRow } from '@/components/fi
 import { SpendingCalendar } from '@/components/finance/SpendingCalendar';
 import { DueList } from '@/components/finance/DueList';
 import { useAccounts } from '@/components/finance/useAccounts';
-import { usePayInstallment, suggestedInstallment } from '@/components/finance/usePayInstallment';
+import { usePayInstallment } from '@/components/finance/usePayInstallment';
 import { Icon } from '@/components/ui/Icon';
 import { financeEventsStore, needsReview } from '@/lib/data/tables/automation';
 import { useI18n } from '@/lib/i18n/context';
@@ -33,8 +33,8 @@ import { getPeriod, type PeriodType } from '@/lib/period';
 import { useTable } from '@/lib/data/store';
 import {
   transactionsStore, accountsStore, assetsStore, debtsStore, budgetsStore, balances, cashflow, spendingByCategory, categoryLabel,
-  budgetPeriodOf, budgetPeriodFor, budgetPace, previousRange, dailySpending, dueDebts, isArchivedAccount,
-  type Debt, type Transaction,
+  budgetPeriodOf, budgetPeriodFor, budgetPace, budgetSummary, budgetTitle, previousRange, dailySpending, dueDebts, isArchivedAccount,
+  type Debt, type Transaction, suggestedInstallment,
 } from '@/lib/data/tables/money';
 
 const PERIODS = ['week', 'month', 'quarter', 'year'] as const;
@@ -72,7 +72,7 @@ export default function FinanceOverviewPage() {
     return new Map(budgets.items.filter((b) => bp && budgetPeriodOf(b) === bp).map((b) => [b.category, Number(b.limit_amount) || 0]));
   }, [budgets.items, type]);
 
-  const { rows, pace } = useMemo(() => {
+  const { rows, pace, budget } = useMemo(() => {
     const span = { start: range.start, end: range.end };
     const now = spendingByCategory(txs.items, range.start, range.end);
     const before = new Map(spendingByCategory(txs.items, prev.start, prev.end));
@@ -81,14 +81,9 @@ export default function FinanceOverviewPage() {
       const p = limit ? budgetPace(amount, limit, span, today) : null;
       return { category, amount, previous: before.get(category) ?? 0, limit, status: p?.status, elapsed: p?.elapsed };
     });
-    let total: ReturnType<typeof budgetPace> | null = null;
-    if (matching.size > 0) {
-      const spent = now.filter(([c]) => matching.has(c)).reduce((s, [, a]) => s + a, 0);
-      const limit = Array.from(matching.values()).reduce((s, v) => s + v, 0);
-      total = budgetPace(spent, limit, span, today);
-    }
-    return { rows: r, pace: total };
-  }, [txs.items, range.start, range.end, prev.start, prev.end, matching, today]);
+    const sum = budgetSummary(budgets.items, txs.items, budgetPeriodFor(type), span);
+    return { rows: r, pace: sum && budgetPace(sum.spent, sum.limit, span, today), budget: sum };
+  }, [txs.items, budgets.items, type, range.start, range.end, prev.start, prev.end, matching, today]);
 
   const daily = useMemo(() => dailySpending(txs.items, range.start, range.end), [txs.items, range.start, range.end]);
   const due = useMemo(() => dueDebts(debts.items, endOfMonth(today)), [debts.items, today]);
@@ -132,6 +127,7 @@ export default function FinanceOverviewPage() {
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <LeftToSpendHero
               className="col-span-2"
+              title={budget ? budgetTitle(budget, t) : undefined}
               pace={budgets.status === 'ready' ? pace : null}
               net={flow.income - flow.expense}
               periodShort={range.short}

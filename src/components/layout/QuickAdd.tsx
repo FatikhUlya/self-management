@@ -12,9 +12,12 @@ interface QuickAddApi {
   openMenu: () => void;
   /** Opens one form directly (e.g. from an empty state). */
   open: (kind: QuickAddKind) => void;
+  /** Hides the floating + until the returned function runs (a save bar takes its place). */
+  hideFab: () => () => void;
+  fabHidden: boolean;
 }
 
-const QuickAddContext = React.createContext<QuickAddApi>({ openMenu: () => {}, open: () => {} });
+const QuickAddContext = React.createContext<QuickAddApi>({ openMenu: () => {}, open: () => {}, hideFab: () => () => {}, fabHidden: false });
 
 export function useQuickAdd() {
   return React.useContext(QuickAddContext);
@@ -54,7 +57,13 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const api = React.useMemo(() => ({ openMenu: () => setMenuOpen(true), open }), [open]);
+  const [hiders, setHiders] = React.useState(0);
+  const hideFab = React.useCallback(() => {
+    setHiders((n) => n + 1);
+    return () => setHiders((n) => n - 1);
+  }, []);
+
+  const api = React.useMemo(() => ({ openMenu: () => setMenuOpen(true), open, hideFab, fabHidden: hiders > 0 }), [open, hideFab, hiders]);
   const ActiveForm = QUICK_ADD.find((e) => e.kind === active)?.form;
 
   return (
@@ -89,7 +98,8 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
 /** Floating + on phones, above the bottom bar. From 768px the button sits in the side navigation. */
 export function QuickAddFab() {
   const { t } = useI18n();
-  const { openMenu } = useQuickAdd();
+  const { openMenu, fabHidden } = useQuickAdd();
+  if (fabHidden) return null;
   return (
     <button
       type="button"

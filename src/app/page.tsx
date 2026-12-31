@@ -4,7 +4,6 @@
 // task, habit or goal target and adding a glass of water work in place.
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -17,34 +16,37 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { HomeCard } from '@/components/home/HomeCard';
 import { HomeHero } from '@/components/home/HomeHero';
+import { TaskSheet } from '@/components/tasks/TaskSheet';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { useHabitActions } from '@/components/habits/useHabitActions';
 import { useTargets } from '@/components/health/NutritionSummary';
 import { MoneyValue } from '@/components/finance/MoneyValue';
 import { cn } from '@/lib/utils';
 import { useI18n, useT } from '@/lib/i18n/context';
-import { addDays, formatDate, formatTime, todayISO } from '@/lib/date';
+import { formatDate, formatTime, todayISO } from '@/lib/date';
 import { getPeriod } from '@/lib/period';
-import { formatMoney, formatNumber } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
-import { tasksStore, isOpen as isOpenTask, compareTasks } from '@/lib/data/tables/tasks';
+import { tasksStore, isOpen as isOpenTask, compareTasks, finishedOn, type Task } from '@/lib/data/tables/tasks';
 import { projectsStore } from '@/lib/data/tables/projects';
-import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn, compareHabits } from '@/lib/data/tables/habits';
+import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn, compareHabits, dayProgress, weekTargetMet } from '@/lib/data/tables/habits';
 import { eventsStore, eventOn } from '@/lib/data/tables/events';
 import { journalsStore, journalOn, hasWriting, journalText, checksOf, saveJournal, WATER_GOAL } from '@/lib/data/tables/journals';
 import { principlesStore, principleLogsStore, isActivePrinciple } from '@/lib/data/tables/principles';
-import { transactionsStore, budgetsStore, debtsStore, cashflow, budgetPeriodOf } from '@/lib/data/tables/money';
+import { transactionsStore, budgetsStore, debtsStore, cashflow, budgetSummary, budgetTitle } from '@/lib/data/tables/money';
 import { mealsStore, totals } from '@/lib/data/tables/health';
 import { lifeGoalsStore, goalTargetsStore, toggleTarget, statusOf, periodStart, type GoalTarget } from '@/lib/data/tables/lifeGoals';
-import { decisionsStore, isDueForReview } from '@/lib/data/tables/self';
-import { applicationsStore, stageOf } from '@/lib/data/tables/career';
+import { decisionsStore } from '@/lib/data/tables/self';
+import { applicationsStore } from '@/lib/data/tables/career';
+import { attentionItems } from '@/lib/attention';
 import { useGoogleEvents } from '@/lib/google/useGoogle';
 import { googleEventTimes, lifeosIdOf } from '@/lib/google/calendar';
 import type { Json } from '@/lib/supabase/types';
 import type { TranslationKey } from '@/lib/i18n/id';
 
 const SHOWN = 5;
+const ALERTS_SHOWN = 3;
 
 /** A card whose data could not be loaded: say so, offer a retry. */
 function CardFailed({ onRetry }: { onRetry: () => void }) {
@@ -64,11 +66,12 @@ function greetingKey(): TranslationKey {
 
 export default function HomePage() {
   const { t, locale } = useI18n();
-  const router = useRouter();
   const toast = useToast();
   const today = todayISO();
   const [date, setDate] = useState(today);
   const isToday = date === today;
+  const [taskSheet, setTaskSheet] = useState<{ open: boolean; task: Task | null }>({ open: false, task: null });
+  const [allAlerts, setAllAlerts] = useState(false);
   // Set after mount: the hour on the server is not the reader's hour.
   const [greeting, setGreeting] = useState<TranslationKey | null>(null);
   useEffect(() => setGreeting(greetingKey()), []);
@@ -99,12 +102,12 @@ export default function HomePage() {
     () => tasks.items.filter((x) => isOpenTask(x) && x.due && (x.due === date || (isToday && x.due < date))).sort(compareTasks),
     [tasks.items, date, isToday],
   );
-  const doneOnDay = tasks.items.filter((x) => x.status === 'done' && x.due === date).length;
+  const doneOnDay = tasks.items.filter((x) => finishedOn(x) === date).length;
 
   // ── Habits
   const index = useMemo(() => indexLogs(logs), [logs]);
   const dayHabits = habits.items.filter((h) => !isArchived(h) && activeOn(h, index, date)).sort(compareHabits);
-  const habitsDone = dayHabits.filter((h) => isDoneOn(index, h.id, date)).length;
+  const habitsDone = dayProgress(dayHabits, index, date).done;
   const countsReady = tasks.status === 'ready' && habits.status === 'ready';
   const waiting = dayTasks.length + dayHabits.length - habitsDone;
 
@@ -128,11 +131,11 @@ export default function HomePage() {
   const activePrinciples = principles.filter(isActivePrinciple);
   const kept = principleLogs.filter((l) => l.date === date && l.status === 'followed' && activePrinciples.some((p) => p.id === l.rule_id)).length;
 
-  // ── Money: this day, and this month against the monthly budgets
+  // ── Money: this day, all of this month, and the monthly budgets with their own categories
   const dayFlow = cashflow(txs.items, date, date);
   const month = getPeriod('month', date, locale);
   const monthSpent = cashflow(txs.items, month.start, month.end).expense;
-  const monthLimit = budgets.filter((b) => budgetPeriodOf(b) === 'monthly').reduce((s, b) => s + (Number(b.limit_amount) || 0), 0);
+  const budget = budgetSummary(budgets, txs.items, 'monthly', month);
 
   // ── Health
   const eaten = totals(meals.items.filter((m) => m.date === date));
@@ -154,26 +157,8 @@ export default function HomePage() {
     .sort((a, b) => Number(a.done) - Number(b.done) || (a.period_type === 'day' ? -1 : 1));
 
   // ── Needs attention (today only)
-  const soon = addDays(today, 3);
-  const alerts = isToday
-    ? [
-        ...(monthLimit > 0 && monthSpent >= monthLimit * 0.9
-          ? [{ id: 'budget', icon: 'wallet', href: '/finance/budget', text: monthSpent >= monthLimit ? t('home_alert_budget_over') : t('home_alert_budget_near', { pct: Math.round((monthSpent / monthLimit) * 100) }), tone: monthSpent >= monthLimit ? 'danger' : 'warning' }]
-          : []),
-        ...debts
-          .filter((d) => d.next_due_date && d.next_due_date >= today && d.next_due_date <= soon && Number(d.remaining_amount) > 0)
-          .map((d) => ({ id: `debt-${d.id}`, icon: 'receipt', href: '/finance/accounts', text: t('home_alert_debt', { name: d.name, date: formatDate(d.next_due_date!, locale, 'dayMonth'), amount: formatMoney(Number(d.monthly_installment) || 0, locale) }), tone: 'warning' })),
-        ...goals
-          .filter((g) => statusOf(g) === 'active' && g.target_date && g.target_date >= today && g.target_date <= addDays(today, 7))
-          .map((g) => ({ id: `goal-${g.id}`, icon: 'target', href: `/goals/${g.id}`, text: t('home_alert_goal', { name: g.title, date: formatDate(g.target_date!, locale, 'dayMonth') }), tone: 'warning' })),
-        ...applications
-          .filter((a) => a.deadline && a.deadline >= today && a.deadline <= soon && stageOf(a) === 'wishlist')
-          .map((a) => ({ id: `app-${a.id}`, icon: 'briefcase', href: '/work', text: t('home_alert_application', { name: `${a.role} · ${a.company}`, date: formatDate(a.deadline!, locale, 'dayMonth') }), tone: 'warning' })),
-        ...(decisions.some((d) => isDueForReview(d, today))
-          ? [{ id: 'decisions', icon: 'compass', href: '/self/decisions', text: t('home_alert_decisions', { count: decisions.filter((d) => isDueForReview(d, today)).length }), tone: 'neutral' }]
-          : []),
-      ]
-    : [];
+  const alerts = isToday ? attentionItems({ today, locale, budget, debts, goals, applications, decisions }, t) : [];
+  const shownAlerts = allAlerts ? alerts : alerts.slice(0, ALERTS_SHOWN);
 
   const n = (v: number) => formatNumber(Math.round(v), locale);
   const loadingTasks = tasks.status !== 'ready';
@@ -201,7 +186,7 @@ export default function HomePage() {
 
       {alerts.length > 0 && (
         <section aria-label={t('home_attention')} className="space-y-2">
-          {alerts.map((a) => (
+          {shownAlerts.map((a) => (
             <Link
               key={a.id}
               href={a.href}
@@ -219,6 +204,11 @@ export default function HomePage() {
               <Icon name="chevronRight" size={16} className="text-fg-muted" />
             </Link>
           ))}
+          {alerts.length > ALERTS_SHOWN && (
+            <Button variant="ghost" size="sm" iconRight={allAlerts ? 'chevronUp' : 'chevronDown'} aria-expanded={allAlerts} onClick={() => setAllAlerts((v) => !v)}>
+              {allAlerts ? t('home_attention_less') : t('home_attention_all', { count: alerts.length })}
+            </Button>
+          )}
         </section>
       )}
 
@@ -241,7 +231,7 @@ export default function HomePage() {
                     today={today}
                     showDate={task.due !== date}
                     projectName={projects.find((p) => p.id === task.project_id)?.name}
-                    onOpen={() => router.push('/tasks')}
+                    onOpen={(x) => setTaskSheet({ open: true, task: x })}
                   />
                 ))}
               </List>
@@ -263,7 +253,12 @@ export default function HomePage() {
             <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
               {dayHabits.map((h) => (
                 <li key={h.id} className="min-h-11 py-1">
-                  <Checkbox checked={isDoneOn(index, h.id, date)} onCheckedChange={() => void habitActions.toggle(h, date)} label={h.name} />
+                  <Checkbox
+                    checked={isDoneOn(index, h.id, date)}
+                    onCheckedChange={() => void habitActions.toggle(h, date)}
+                    label={h.name}
+                    description={weekTargetMet(h, index, date) ? t('hab_week_met') : undefined}
+                  />
                 </li>
               ))}
             </ul>
@@ -326,13 +321,17 @@ export default function HomePage() {
                   <dd className="text-base font-medium text-fg"><MoneyValue value={dayFlow.income} /></dd>
                 </div>
               </dl>
-              {monthLimit > 0 && (
+              <p className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="text-fg-muted">{t('fin_all_spending', { period: month.short })}</span>
+                <span className="font-medium text-fg"><MoneyValue value={monthSpent} /></span>
+              </p>
+              {budget && (
                 <ProgressBar
-                  label={t('home_budget_month', { month: month.short })}
-                  value={Math.min(monthSpent, monthLimit)}
-                  max={monthLimit}
-                  detail={t('home_budget_used', { pct: Math.round((monthSpent / monthLimit) * 100) })}
-                  tone={monthSpent > monthLimit ? 'danger' : monthSpent > monthLimit * 0.8 ? 'warning' : 'primary'}
+                  label={budgetTitle(budget, t)}
+                  value={Math.min(budget.spent, budget.limit)}
+                  max={budget.limit}
+                  detail={t('home_budget_used', { pct: budget.pct })}
+                  tone={budget.spent > budget.limit ? 'danger' : budget.spent > budget.limit * 0.8 ? 'warning' : 'primary'}
                 />
               )}
             </div>
@@ -382,6 +381,8 @@ export default function HomePage() {
           )}
         </HomeCard>
       </div>
+
+      <TaskSheet open={taskSheet.open} task={taskSheet.task} onClose={() => setTaskSheet((s) => ({ ...s, open: false }))} />
     </div>
   );
 }

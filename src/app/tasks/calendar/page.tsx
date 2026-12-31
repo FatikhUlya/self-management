@@ -13,6 +13,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { TasksNav } from '@/components/tasks/TasksNav';
 import { TaskSheet } from '@/components/tasks/TaskSheet';
+import { useTaskToggle } from '@/components/tasks/useTaskToggle';
 import { EventSheet } from '@/components/tasks/EventSheet';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
@@ -50,7 +51,7 @@ export default function CalendarPage() {
   const today = todayISO();
   const tasks = useTable(tasksStore);
   const events = useTable(eventsStore);
-  const taskActions = useTableActions(tasksStore);
+  const toggleTask = useTaskToggle(useTableActions(tasksStore));
   const [view, setView] = usePersistentState<View>('tasks:calendar:view', 'day', VIEWS);
   const [anchor, setAnchor] = useState(today);
   const [taskSheet, setTaskSheet] = useState<{ open: boolean; task: Task | null; date?: string }>({ open: false, task: null });
@@ -142,7 +143,7 @@ export default function CalendarPage() {
         entry.kind === 'task' ? (
           <Checkbox
             checked={entry.done}
-            onCheckedChange={(c) => void taskActions.update(entry.id, c ? { status: 'done', completed_at: new Date().toISOString() } : { status: 'todo', completed_at: null })}
+            onCheckedChange={(c) => void toggleTask(entry.task, c)}
             aria-label={entry.done ? t('task_mark_open', { title: entry.title }) : t('task_mark_done', { title: entry.title })}
             size="lg"
           />

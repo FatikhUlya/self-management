@@ -21,7 +21,7 @@ import { getPeriod } from '@/lib/period';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import {
-  budgetsStore, transactionsStore, budgetRange, budgetPeriodOf, budgetPace, categoryLabel, spendingByCategory, BUDGET_PERIODS, BUDGET_PERIOD_LABEL,
+  budgetsStore, transactionsStore, budgetRange, budgetPeriodOf, budgetPace, budgetSummary, budgetTitle, cashflow, categoryLabel, spendingByCategory, BUDGET_PERIODS, BUDGET_PERIOD_LABEL,
   type Budget, type PaceStatus,
 } from '@/lib/data/tables/money';
 
@@ -47,9 +47,7 @@ export default function BudgetPage() {
     () => [...budgets.items].sort((a, b) => BUDGET_PERIODS.indexOf(budgetPeriodOf(a)) - BUDGET_PERIODS.indexOf(budgetPeriodOf(b)) || categoryLabel(a.category, t).localeCompare(categoryLabel(b.category, t))),
     [budgets.items, t],
   );
-  const monthly = sorted.filter((b) => budgetPeriodOf(b) === 'monthly');
-  const monthLimit = monthly.reduce((s, b) => s + (Number(b.limit_amount) || 0), 0);
-  const monthSpent = monthly.reduce((s, b) => s + spentIn(b), 0);
+  const monthly = budgetSummary(budgets.items, txs.items, 'monthly', month);
   const unbudgeted = spendingByCategory(txs.items, month.start, month.end).filter(([c]) => !budgets.items.some((b) => b.category === c));
 
   const failed = budgets.status === 'error' ? budgets.error : txs.status === 'error' ? txs.error : null;
@@ -69,9 +67,13 @@ export default function BudgetPage() {
         <EmptyState icon="barChart" title={t('fin_budget_empty')} description={t('fin_budget_empty_hint')} action={{ label: t('fin_add_budget'), onClick: () => setAdding(''), icon: 'plus' }} />
       ) : (
         <>
-          {monthly.length > 0 && (
-            <LeftToSpendHero pace={budgetPace(monthSpent, monthLimit, month, today)} net={0} periodShort={month.short} />
+          {monthly && (
+            <LeftToSpendHero title={budgetTitle(monthly, t)} pace={budgetPace(monthly.spent, monthly.limit, month, today)} net={0} periodShort={month.short} />
           )}
+          <p className="flex flex-wrap items-baseline justify-between gap-x-3 px-1 text-sm text-fg-muted">
+            <span>{t('fin_all_spending', { period: month.short })}</span>
+            <span className="font-medium tabular-nums text-fg">{formatMoney(cashflow(txs.items, month.start, month.end).expense, locale)}</span>
+          </p>
 
           {sorted.length > 0 && (
             <Card as="section" className="space-y-5" aria-labelledby="budget-list">

@@ -23,7 +23,7 @@ import { addDays, formatDate, todayISO } from '@/lib/date';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import {
-  applicationsStore, stageOf, priorityOf, isActive, movedStage, STAGES, STAGE_LABEL, STAGE_TONE, PRIORITIES, PRIORITY_LABEL,
+  applicationsStore, stageOf, priorityOf, isActive, isLate, movedStage, STAGES, STAGE_LABEL, STAGE_TONE, PRIORITIES, PRIORITY_LABEL,
   type Application, type Stage, type Priority,
 } from '@/lib/data/tables/career';
 
@@ -64,12 +64,12 @@ export default function ApplicationsPage() {
       { label: t('ui_delete'), icon: 'trash', tone: 'danger' as const, onSelect: () => actions.remove(a.id, t('cr_app_deleted', { name: `${a.role} · ${a.company}` })) },
     ];
   };
-  const late = (a: Application) => Boolean(a.deadline && a.deadline < today && stageOf(a) === 'wishlist');
   const meta = (a: Application, withStage: boolean) =>
     [
       withStage ? <Badge key="s" tone={STAGE_TONE[stageOf(a)]}>{t(STAGE_LABEL[stageOf(a)])}</Badge> : null,
+      isLate(a, today) ? <Badge key="l" tone="warning">{t('cr_late')}</Badge> : null,
       priorityOf(a) === 'High' ? <Badge key="p" tone="danger">{t('cr_priority_high')}</Badge> : null,
-      a.deadline ? <span key="d" className={late(a) ? 'text-danger' : undefined}>{t('cr_deadline_on', { date: formatDate(a.deadline, locale, 'medium') })}</span> : null,
+      a.deadline ? <span key="d">{t('cr_deadline_on', { date: formatDate(a.deadline, locale, 'medium') })}</span> : null,
       a.next_action ? <span key="n" className="line-clamp-1 w-full">→ {a.next_action}</span> : null,
     ].filter(Boolean);
 
@@ -156,7 +156,7 @@ export default function ApplicationsPage() {
                 <ListItem
                   key={a.id}
                   leading={
-                    <span className={cn('w-14 text-center text-sm font-medium tabular-nums', a.deadline! < today ? 'text-fg-muted' : 'text-fg')}>
+                    <span className={cn('w-14 text-center text-sm font-medium tabular-nums', a.deadline! < today && !isLate(a, today) ? 'text-fg-muted' : 'text-fg')}>
                       {formatDate(a.deadline!, locale, 'dayMonth')}
                     </span>
                   }
@@ -164,7 +164,7 @@ export default function ApplicationsPage() {
                   meta={meta(a, true).filter((x) => (x as { key?: string }).key !== 'd')}
                   onClick={() => setEditing({ app: a })}
                   actions={menu(a)}
-                  done={a.deadline! < today}
+                  done={stageOf(a) === 'rejected'}
                 />
               ))}
             </List>

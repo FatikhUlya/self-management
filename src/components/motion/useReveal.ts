@@ -19,6 +19,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
  * - A new card is hidden at once, but its trigger is made only once the
  *   layout has been calm for a moment: a card that grows when its data
  *   arrives is measured at its real position.
+ * - When the page changes height later (other year, other period), waiting
+ *   triggers are measured again, or they could sit below the end of the page.
  * - Only opacity and position change, so hidden items stay focusable;
  *   focusing one scrolls it into view, which reveals it.
  * - Nothing moves when the OS asks for reduced motion.
@@ -72,9 +74,18 @@ export function useReveal(scope: React.RefObject<HTMLElement>, routeKey: string)
       scan();
       const observer = new MutationObserver(scan);
       observer.observe(root, { childList: true, subtree: true });
+
+      let remeasure: ReturnType<typeof setTimeout> | undefined;
+      const resize = new ResizeObserver(() => {
+        clearTimeout(remeasure);
+        remeasure = setTimeout(() => ScrollTrigger.refresh(), 120);
+      });
+      resize.observe(root);
       return () => {
         observer.disconnect();
+        resize.disconnect();
         clearTimeout(settle);
+        clearTimeout(remeasure);
       };
     },
     { scope, dependencies: [routeKey], revertOnUpdate: true },

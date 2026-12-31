@@ -8,12 +8,14 @@ import { Field } from '@/components/ui/Field';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Rating } from '@/components/ui/Rating';
 import { DateNavigator } from '@/components/ui/DateNavigator';
+import { SaveBar, saveBarForm } from '@/components/ui/SaveBar';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { JournalNav } from '@/components/journal/JournalNav';
 import { DailyChecksCard } from '@/components/journal/DailyChecksCard';
 import { PrinciplesCheck } from '@/components/journal/PrinciplesCheck';
+import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/context';
 import { useDraft, readDraft } from '@/lib/hooks/useDraft';
 import { addDays, formatDate, isValidISODate, todayISO } from '@/lib/date';
@@ -155,7 +157,7 @@ export default function JournalEntryPage() {
         <SkeletonList rows={5} label={t('ui_loading')} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <form onSubmit={submit} className="space-y-5" aria-label={t('jr_form_label', { date: formatDate(date, locale, 'long') })}>
+          <form onSubmit={submit} className={cn('space-y-5', saveBarForm)} aria-label={t('jr_form_label', { date: formatDate(date, locale, 'long') })}>
             {restored && (
               <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-fg">
                 <span className="flex-1">{t('ui_draft_restored')}</span>
@@ -233,15 +235,7 @@ export default function JournalEntryPage() {
               </details>
             )}
 
-            {/* Right padding on phones keeps Save clear of the quick-add button. */}
-            <div className="sticky bottom-20 z-10 flex items-center justify-end gap-3 rounded-lg border border-border bg-surface/95 p-3 pr-20 shadow-md lg:bottom-4 lg:pr-3">
-              <span className="mr-auto text-sm text-fg-muted" aria-live="polite">
-                {dirty ? t('jr_unsaved') : entry ? t('jr_saved_state') : ''}
-              </span>
-              <Button type="submit" variant="primary" loading={saving} disabled={!dirty}>
-                {t('ui_save')}
-              </Button>
-            </div>
+            <SaveBar dirty={dirty} saving={saving} />
           </form>
 
           {/* Checks first on phones: they are tapped most often. */}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -11,6 +12,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { TasksNav } from '@/components/tasks/TasksNav';
+import { TaskSheet } from '@/components/tasks/TaskSheet';
+import { ProjectNextStep } from '@/components/tasks/ProjectNextStep';
 import { ProjectSheet } from '@/components/tasks/ProjectSheet';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
@@ -26,10 +29,12 @@ export default function ProjectsPage() {
   const { t } = useI18n();
   const today = todayISO();
   const { items, status, error } = useTable(projectsStore);
-  const tasks = useTable(tasksStore).items;
+  const tasksState = useTable(tasksStore);
+  const tasks = tasksState.items;
   const goals = useTable(lifeGoalsStore).items;
   const [filter, setFilter] = usePersistentState<ProjectStatus>('tasks:projects:status', 'active', PROJECT_STATUSES);
   const [adding, setAdding] = useState(false);
+  const [taskFor, setTaskFor] = useState<string | null>(null);
 
   const stats = useMemo(() => {
     const map = new Map<string, { open: number; done: number; overdue: number }>();
@@ -75,7 +80,7 @@ export default function ProjectsPage() {
       {status === 'error' ? (
         <ErrorState description={error?.message} onRetry={() => void projectsStore.reload()} />
       ) : status !== 'ready' ? (
-        <div className="grid gap-4 md:grid-cols-2" aria-busy="true" aria-label={t('ui_loading')}>
+        <div className="grid gap-4 md:grid-cols-2" role="status" aria-busy="true" aria-label={t('ui_loading')}>
           {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32 rounded-lg" />)}
         </div>
       ) : shown.length === 0 ? (
@@ -93,9 +98,12 @@ export default function ProjectsPage() {
             const area = p.area && p.area in PROJECT_AREA_LABEL ? t(PROJECT_AREA_LABEL[p.area as keyof typeof PROJECT_AREA_LABEL]) : p.area;
             return (
               <li key={p.id}>
-                <Card href={`/tasks/projects/${p.id}`} className="h-full">
+                {/* The title link covers the card; the buttons sit above it. */}
+                <Card className="relative h-full transition-shadow duration-base hover:shadow-md">
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="text-title-sm text-fg break-words">{p.name}</h2>
+                    <h2 className="min-w-0 text-title-sm text-fg break-words">
+                      <Link href={`/tasks/projects/${p.id}`} className="rounded-sm after:absolute after:inset-0 after:rounded-xl">{p.name}</Link>
+                    </h2>
                     {s.overdue > 0 && <Badge tone="danger">{t('proj_overdue', { count: s.overdue })}</Badge>}
                   </div>
                   <p className="mt-1 text-sm text-fg-muted">
@@ -109,6 +117,9 @@ export default function ProjectsPage() {
                     detail={total ? t('proj_tasks_done', { done: s.done, total }) : t('proj_no_tasks')}
                     tone={total && s.done === total ? 'success' : 'primary'}
                   />
+                  {tasksState.status === 'ready' && (
+                    <ProjectNextStep project={p} total={total} done={s.done} onAddTask={() => setTaskFor(p.id)} className="relative z-10 mt-3 w-fit" />
+                  )}
                 </Card>
               </li>
             );
@@ -117,6 +128,7 @@ export default function ProjectsPage() {
       )}
 
       <ProjectSheet open={adding} onClose={() => setAdding(false)} />
+      <TaskSheet open={taskFor !== null} defaults={taskFor ? { project_id: taskFor } : undefined} onClose={() => setTaskFor(null)} />
     </div>
   );
 }
