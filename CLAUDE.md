@@ -46,6 +46,7 @@ src/lib/data/useTableActions  add/update/remove with toasts; remove has Undo (6 
 src/lib/i18n/{id,en}.ts       All UI text; TranslationKey is checked by the compiler
 src/lib/date.ts, format.ts    Local dates (never toISOString().slice), numbers, money
 src/lib/navigation.ts         Modules, groups, bottom bar
+src/lib/areas.ts              Label and icon of each life area, shared by habits, projects and goals (stored values differ)
 supabase/migrations/          SQL, run in numeric order
 ```
 
