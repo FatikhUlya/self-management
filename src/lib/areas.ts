@@ -18,21 +18,35 @@ export const AREA = {
 } as const satisfies Record<string, { label: TranslationKey; icon: string }>;
 export type AreaKey = keyof typeof AREA;
 
-/** The words Habit and Proyek store. */
-const STORED: Record<string, AreaKey> = {
-  Agama: 'spiritual',
-  Karir: 'career',
-  Keuangan: 'finance',
-  Kesehatan: 'health',
-  Pembelajaran: 'learning',
-  'Sosial & Keluarga': 'relationship',
-  Personal: 'personal',
-  'Hobbies & Kreativitas': 'hobbies',
-};
+/** The words Habit and Proyek store, in lower case; the last four come from the old app. */
+const STORED = new Map<string, AreaKey>([
+  ['agama', 'spiritual'],
+  ['karir', 'career'],
+  ['keuangan', 'finance'],
+  ['kesehatan', 'health'],
+  ['pembelajaran', 'learning'],
+  ['sosial & keluarga', 'relationship'],
+  ['personal', 'personal'],
+  ['hobbies & kreativitas', 'hobbies'],
+  ['health & fitness', 'health'],
+  ['relationship', 'relationship'],
+  ['personal development', 'learning'],
+  ['lifestyle', 'lifestyle'],
+]);
+
+/** The same for every stored word of one area; an unknown word stands for itself. */
+export const areaKey = (value: string): string => STORED.get(value.trim().toLowerCase()) ?? value;
 
 /** Label of an area stored by a habit or project; one typed in the old app is shown as it is. */
 export function areaLabel(value: string | null | undefined, t: (key: TranslationKey) => string): string {
   if (!value) return '';
-  const key = Object.hasOwn(STORED, value) ? STORED[value] : null;
+  const key = STORED.get(value.trim().toLowerCase());
   return key ? t(AREA[key].label) : value;
+}
+
+/** Choices for a form. The stored word stays the value of its own area, so saving does not change it and no area is listed twice. */
+export function areaOptions(current: string, known: readonly string[], t: (key: TranslationKey) => string): { value: string; label: string }[] {
+  const values = known.map((a) => (current && areaKey(a) === areaKey(current) ? current : a));
+  if (current && !values.includes(current)) values.push(current);
+  return values.map((value) => ({ value, label: areaLabel(value, t) }));
 }

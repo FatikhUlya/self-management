@@ -24,7 +24,7 @@ import {
   habitsStore, habitLogsStore, compareHabits, dayProgress, dayScore, indexLogs, isArchived, streakOf,
   type Habit,
 } from '@/lib/data/tables/habits';
-import { areaLabel } from '@/lib/areas';
+import { areaKey, areaLabel } from '@/lib/areas';
 
 export default function HabitsTodayPage() {
   const { t } = useI18n();
@@ -39,9 +39,10 @@ export default function HabitsTodayPage() {
   const index = useMemo(() => indexLogs(logs.items), [logs.items]);
   const active = useMemo(() => habits.items.filter((h) => !isArchived(h)).sort(compareHabits), [habits.items]);
   const archived = useMemo(() => habits.items.filter(isArchived).sort(compareHabits), [habits.items]);
-  const areas = useMemo(() => Array.from(new Set(active.map((h) => h.area).filter((a): a is string => Boolean(a)))), [active]);
-  const activeArea = area && areas.includes(area) ? area : '';
-  const shown = activeArea ? active.filter((h) => h.area === activeArea) : active;
+  // One choice per area, also when habits store different old words for it.
+  const areas = useMemo(() => Array.from(new Map(active.filter((h) => h.area).map((h) => [areaKey(h.area!), h.area!]))), [active]);
+  const activeArea = area && areas.some(([key]) => key === areaKey(area)) ? areaKey(area) : '';
+  const shown = activeArea ? active.filter((h) => h.area && areaKey(h.area) === activeArea) : active;
 
   const { done, total } = dayProgress(active, index, date);
   const week = Array.from({ length: 7 }, (_, i) => dayScore(active, index, addDays(date, -i))).filter((s): s is number => s !== null);
@@ -78,7 +79,7 @@ export default function HabitsTodayPage() {
             className="sm:w-56"
             options={[
               { value: '', label: t('hab_all_areas') },
-              ...areas.map((a) => ({ value: a, label: areaLabel(a, t) })),
+              ...areas.map(([key, stored]) => ({ value: key, label: areaLabel(stored, t) })),
             ]}
           />
         )}
