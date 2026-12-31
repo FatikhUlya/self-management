@@ -8,7 +8,9 @@ import { useI18n } from '@/lib/i18n/context';
 import { habitLogsStore } from '@/lib/data/tables/habits';
 import { SideNav } from './SideNav';
 import { BottomNav } from './BottomNav';
+import { SearchButton, SearchProvider } from '@/components/search/Search';
 import { QuickAddFab, QuickAddProvider } from './QuickAdd';
+import { Logo } from './Logo';
 
 /**
  * The app frame: side navigation from 768px, bottom bar below it, the
@@ -36,6 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <QuickAddProvider>
+    <SearchProvider>
       <SmoothScroll />
       {/* Soft lime light at the top of every page. Decoration only. */}
       <div
@@ -56,11 +59,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           tabIndex={-1}
           className="min-w-0 flex-1 outline-none pb-[calc(var(--bottom-nav-h)+96px+env(safe-area-inset-bottom))] md:pb-12"
         >
-          <div className="mx-auto w-full max-w-content px-4 pt-4 md:px-8 md:pt-8 pt-safe">{children}</div>
+          <div className="mx-auto w-full max-w-content px-4 pt-4 md:px-8 md:pt-8 pt-safe">
+            {/* Phones: search is one tap away on every page. */}
+            <div className="-mt-2 mb-1 flex items-center justify-between md:hidden">
+              <Logo />
+              <SearchButton className="-mr-2" />
+            </div>
+            {children}
+          </div>
         </main>
       </div>
       <BottomNav />
       <QuickAddFab />
+    </SearchProvider>
     </QuickAddProvider>
   );
 }

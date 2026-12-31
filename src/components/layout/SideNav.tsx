@@ -11,6 +11,7 @@ import { MODULES, NAV_GROUP_LABEL, moduleForPath, type AppModule, type NavGroup 
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { useModuleLinks } from './useNavigation';
+import { SearchButton } from '@/components/search/Search';
 import { useQuickAdd } from './QuickAdd';
 import { Logo } from './Logo';
 
@@ -60,6 +61,7 @@ export function SideNav() {
           <Logo compact className="lg:hidden" />
           <Logo className="hidden lg:flex" />
         </Link>
+        <SearchButton className="ml-auto hidden lg:inline-flex" />
       </div>
 
       <div className="px-2 lg:px-3 pb-2">
@@ -73,6 +75,7 @@ export function SideNav() {
           <span className="hidden lg:inline">{t('qa_title')}</span>
           <span className="sr-only lg:hidden">{t('qa_title')}</span>
         </button>
+        <SearchButton className="mt-1 w-full lg:hidden" />
       </div>
 
       <div className="relative flex min-h-0 flex-1 flex-col">

@@ -14,12 +14,14 @@ interface NoteSheetProps {
   open: boolean;
   onClose: () => void;
   note?: Note | null;
+  /** Prefilled for a new one. */
+  initialTitle?: string;
   /** Processing: the note is checked before it is kept, so there is no delete here. */
   keep?: boolean;
   onSaved?: () => void;
 }
 
-export function NoteSheet({ open, onClose, note, keep, onSaved }: NoteSheetProps) {
+export function NoteSheet({ open, onClose, note, initialTitle, keep, onSaved }: NoteSheetProps) {
   const t = useT();
   const actions = useTableActions(notesStore);
   const [title, setTitle] = useState('');
@@ -29,7 +31,7 @@ export function NoteSheet({ open, onClose, note, keep, onSaved }: NoteSheetProps
 
   useEffect(() => {
     if (!open) return;
-    setTitle(note?.title ?? '');
+    setTitle(note?.title ?? initialTitle ?? '');
     setBody(note?.notes ?? '');
     setTitleError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps

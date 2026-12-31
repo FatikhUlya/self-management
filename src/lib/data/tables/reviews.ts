@@ -22,10 +22,11 @@ export const reviewsStore = createTableStore('reviews', {
 });
 
 /** The questions, in order. `focus` is about the next period. */
-export const ANSWER_KEYS = ['wins', 'challenges', 'lessons', 'stop', 'continue', 'start', 'focus', 'notes'] as const;
+export const ANSWER_KEYS = ['wins', 'change', 'challenges', 'lessons', 'stop', 'continue', 'start', 'focus', 'notes'] as const;
 export type AnswerKey = (typeof ANSWER_KEYS)[number];
 export const ANSWER_LABEL: Record<AnswerKey, TranslationKey> = {
   wins: 'rv_q_wins',
+  change: 'rv_q_change',
   challenges: 'rv_q_challenges',
   lessons: 'rv_q_lessons',
   stop: 'rv_q_stop',
@@ -34,6 +35,8 @@ export const ANSWER_LABEL: Record<AnswerKey, TranslationKey> = {
   focus: 'rv_q_focus',
   notes: 'rv_q_notes',
 };
+/** The weekly review asks these three; the rest is optional. `change` is only asked there. */
+export const WEEK_KEYS = ['wins', 'change', 'focus'] as const satisfies readonly AnswerKey[];
 /** Questions the old forms asked: shown (and editable) only when they hold an answer. */
 export const OLD_ANSWER_LABEL: Record<string, TranslationKey> = {
   worked: 'rv_q_worked',

@@ -18,7 +18,7 @@ The UI is bilingual (Indonesian by default, English available in Settings).
 | Health | `/health` (+ `nutrition`, `workout`, `body`) | Meals (with AI photo), workouts, body measurements |
 | Learning | `/learning` (+ `paths`, `sessions`, `reading`, `dictionary`) | Weekly schedule, learning paths, sessions, reading list, dictionary with flashcards |
 | Career (Karier) | `/work` (+ `roadmap`, `notes`) | Job applications board, career roadmap, work notes |
-| Self (Diri) | `/self` (+ `assessments`, `feedback`, `principles`, `decisions`) | Self profile, self-assessments, 360 feedback via a shareable link (`/f/[token]`), principles, decisions |
+| Self (Diri) | `/self` (+ `about`, `assessments`, `feedback`, `principles`, `decisions`) | Self profile, About me (Markdown export), self-assessments, 360 feedback via a shareable link (`/f/[token]`), principles, decisions |
 | Settings | `/settings` | Theme, language, account, Google integration, backup and restore, CSV export |
 
 Old routes redirect to their new place (see `next.config.mjs`). What changed in the redesign: [docs/CHANGELOG-REDESIGN.md](docs/CHANGELOG-REDESIGN.md).

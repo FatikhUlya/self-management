@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useI18n } from '@/lib/i18n/context';
 import { Sheet } from '@/components/ui/Sheet';
 import { Icon } from '@/components/ui/Icon';
+import { CaptureForm, QuickCapture } from '@/components/quick-add/QuickCapture';
 import { QUICK_ADD, type QuickAddKind } from '@/components/quick-add/registry';
+import type { Capture } from '@/lib/capture';
 
 interface QuickAddApi {
   /** Opens the choice sheet. */
@@ -34,6 +36,9 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [active, setActive] = React.useState<QuickAddKind | null>(null);
+  // The typed line stays until it is saved, so closing its form loses nothing.
+  const [line, setLine] = React.useState('');
+  const [draft, setDraft] = React.useState<Capture | null>(null);
 
   const open = React.useCallback(
     (kind: QuickAddKind) => {
@@ -69,8 +74,16 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
   return (
     <QuickAddContext.Provider value={api}>
       {children}
-      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title={t('qa_title')} size="sm">
-        <ul className="-mx-2 space-y-1">
+      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title={t('qa_title')} size="sm" focusField={false}>
+        <QuickCapture
+          text={line}
+          onText={setLine}
+          onContinue={(d) => {
+            setMenuOpen(false);
+            setDraft(d);
+          }}
+        />
+        <ul className="-mx-2 mt-3 space-y-1 border-t border-border pt-3">
           {QUICK_ADD.map((entry) => (
             <li key={entry.kind}>
               <button
@@ -90,6 +103,7 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
           ))}
         </ul>
       </Sheet>
+      {draft && <CaptureForm draft={draft} onClose={() => setDraft(null)} onSaved={() => setLine('')} />}
       {ActiveForm && <ActiveForm open onClose={() => setActive(null)} />}
     </QuickAddContext.Provider>
   );

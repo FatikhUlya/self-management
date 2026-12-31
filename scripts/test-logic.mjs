@@ -6,7 +6,7 @@ process.env.TZ = 'Asia/Jakarta';
 import { useAppSource } from './ts-hooks.mjs';
 
 useAppSource();
-const [money, habits, tasks, career, { attentionItems }, { id }, inbox, goals, automation, { areaKey, areaLabel, areaOptions }, backup, principles] = await Promise.all([
+const [money, habits, tasks, career, { attentionItems }, { id }, inbox, goals, automation, { areaKey, areaLabel, areaOptions }, backup, principles, search, { readCapture, readCaptureAs }, about] = await Promise.all([
   import('../src/lib/data/tables/money.ts'),
   import('../src/lib/data/tables/habits.ts'),
   import('../src/lib/data/tables/tasks.ts'),
@@ -19,6 +19,9 @@ const [money, habits, tasks, career, { attentionItems }, { id }, inbox, goals, a
   import('../src/lib/areas.ts'),
   import('../src/lib/backup.ts'),
   import('../src/lib/data/tables/principles.ts'),
+  import('../src/lib/search.ts'),
+  import('../src/lib/capture.ts'),
+  import('../src/lib/about.ts'),
 ]);
 
 let failures = 0;
@@ -126,6 +129,52 @@ check('principles: an old daily answer stays on its day', ids(principles.princip
 check('principles: an answer for the week is not in Sunday\'s journal', ids(principles.principlesOn(rules, old, '2027-01-03')).includes('w'), false);
 check('principles: reviews ask those of their period', ['week', 'month', 'quarter', 'year'].map((p) => ids(principles.principlesForReview(rules, p))), [['w'], ['m'], [], ['y']]);
 check('principles: a reminder is shown', principles.reminderOn(rules, TODAY).id, 'r');
+
+// ── Search
+const entry = (id, title, text = '', date = null) => ({ kind: 'note', id, title, text, date });
+const found = [entry('text', 'Rapat', 'bahas denah rumah', '2026-12-30'), entry('old', 'Cek Denah', '', '2026-01-01'), entry('new', 'Kirim denah', '', '2026-12-01'), entry('start', 'Denah lantai 2'), entry('cafe', 'Café sudut')];
+const hits = (q) => search.searchIn(found, q).map((e) => e.id);
+check('search: title start, title, then text; newest first', hits('denah'), ['start', 'new', 'old', 'text']);
+check('search: every word counts, in any order', hits('rumah denah'), ['text']);
+check('search: accents and case do not matter', hits('CAFE'), ['cafe']);
+check('search: nothing for an empty query', hits('  '), []);
+check('search: the excerpt shows the word', search.excerpt(`${'a '.repeat(60)}kata kunci ${'b '.repeat(60)}`, 'kunci').includes('kata kunci'), true);
+check('search: stored records give words, not photos or ids', search.wordsIn({ a: '<p>Isi</p>', photo: 'data:image/png;base64,xx', project: '00000000-0000-4000-8000-000000000001', list: ['satu', 2] }), 'Isi · satu · 2');
+check('search: all twelve kinds have a source', new Set(search.SEARCH_SOURCES.map((s) => s.kind)).size, search.SEARCH_KINDS.length);
+
+// ── Quick capture: 31 Dec 2026 is a Thursday
+const read = (line) => {
+  const c = readCapture(line, TODAY);
+  return [c.kind, c.title, c.kind === 'transaction' ? c.amount : c.kind === 'task' ? `${c.date} ${c.start ?? ''}`.trim() : null];
+};
+for (const [line, want] of [
+  ['makan siang 15rb', ['transaction', 'Makan siang', 15_000]],
+  ['makan siang 15000', ['transaction', 'Makan siang', 15_000]],
+  ['Bensin Rp50.000 kemarin', ['transaction', 'Bensin', 50_000]],
+  ['revisi denah besok jam 9', ['task', 'Revisi denah', '2027-01-01 09:00']],
+  ['rapat jumat depan jam 9-11', ['task', 'Rapat', '2027-01-08 09:00']],
+  ['kirim berkas 3/1 pukul 14.30', ['task', 'Kirim berkas', '2027-01-03 14:30']],
+  ['bayar listrik besok 200rb', ['task', 'Bayar listrik 200rb', '2027-01-01']],
+  ['utang ke teman 50rb', ['note', 'utang ke teman 50rb', null]],
+  ['belajar 2 jam', ['note', 'belajar 2 jam', null]],
+  ['olahraga 3 kali seminggu', ['note', 'olahraga 3 kali seminggu', null]],
+  ['kemarin bertemu teman lama', ['note', 'kemarin bertemu teman lama', null]],
+  ['rencana 2027', ['note', 'rencana 2027', null]],
+]) check(`capture: ${line}`, read(line), want);
+check('capture: salary is income', [readCapture('gaji 5 juta', TODAY).income, readCapture('gaji 5 juta', TODAY).category], [true, 'Gaji']);
+check('capture: the kind can be changed', readCaptureAs('note', 'makan siang 15rb', TODAY).title, 'makan siang 15rb');
+
+// ── Tentang Saya
+check('about: finance, health and journal are the private ones', about.PRIVATE_SECTIONS, ['finance', 'health', 'journal']);
+const aboutData = {
+  profile: [{ id: 'p', kind: 'strength', title: 'Teliti', description: 'Baris satu\nBaris dua', created_at: '' }], principles: [], compass: { vision: 'Visi contoh' },
+  goals: [{ id: 'g', title: 'Aktif', status: 'active', category: 'career' }, { id: 'h', title: 'Ide', status: 'idea', category: 'career' }],
+  projects: [], tasks: [], transactions: [], accounts: [], health: undefined, weights: [], workouts: [], journals: [],
+};
+const parts = ['profile', 'principles', 'goals'].map((s) => about.aboutSection(s, aboutData, t, 'id', TODAY));
+check('about: only active goals', parts[2].groups[0].lines.map((l) => l.text), ['Aktif']);
+check('about: markdown leaves out empty sections and keeps line breaks in the item', about.aboutMarkdown('Judul', 'Catatan', parts.slice(0, 2)),
+  `# Judul\n\nCatatan\n\n## ${t('sf_tab_profile')}\n\n### ${t('sf_kind_strength')}\n\n- Teliti\n  - Baris satu\n    Baris dua\n`);
 
 // ── Backup reminder
 check('backup: due when never made or older than 30 days', [null, '2026-11-30T05:00:00Z', '2026-12-01T05:00:00Z', 'rusak'].map((d) => backup.backupDue(d, TODAY)), [true, true, false, true]);

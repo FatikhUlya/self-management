@@ -31,7 +31,7 @@ interface TransactionSheetProps {
   onClose: () => void;
   transaction?: Transaction | null;
   /** Prefilled for a new one, e.g. from an Inbox note. */
-  initial?: { title?: string; notes?: string; amount?: number | null };
+  initial?: { title?: string; notes?: string; amount?: number | null; type?: 'expense' | 'income'; category?: string | null; date?: string | null };
   /** After a new one is saved: the transaction, and the ids of every row made (a transfer fee is a second row). */
   onSaved?: (transaction: Transaction, made: string[]) => void;
 }
@@ -65,16 +65,16 @@ export function TransactionSheet({ open, onClose, transaction, initial, onSaved 
   useEffect(() => {
     if (!open) return;
     const tx = transaction;
-    const ty = tx && isType(tx.type) ? tx.type : lastType;
+    const ty = tx && isType(tx.type) ? tx.type : initial?.type ?? lastType;
     const fallback = accounts.active.find((a) => a.id === lastAccount)?.id ?? accounts.active[0]?.id ?? '';
     setType(ty);
     setAmount(tx ? Number(tx.amount) : initial?.amount ?? null);
     setTitle(tx?.title ?? initial?.title ?? '');
-    setCategory(tx?.category ?? categoriesFor(ty)[0] ?? '');
+    setCategory(tx?.category ?? initial?.category ?? categoriesFor(ty)[0] ?? '');
     setAccountId(tx ? tx.account_id ?? accounts.all.find((a) => a.name.trim().toLowerCase() === (tx.account || DEFAULT_ACCOUNT_NAME).trim().toLowerCase())?.id ?? '' : fallback);
     setToAccountId(tx?.to_account_id ?? '');
     setNewAccount(DEFAULT_ACCOUNT_NAME);
-    setDate(tx?.date ?? todayISO());
+    setDate(tx?.date ?? initial?.date ?? todayISO());
     setNotes(tx?.notes ?? initial?.notes ?? '');
     setRecurring(tx?.is_recurring && isInterval(tx.recurring_interval) ? tx.recurring_interval : null);
     setFee(null);
