@@ -17,6 +17,8 @@ export interface SheetProps {
   /** When set, body and footer are one <form>: Enter submits. */
   onSubmit?: (e: React.FormEvent<HTMLFormElement>) => void;
   size?: 'sm' | 'md' | 'lg';
+  /** Set to false when the first field is optional: on touch screens it would raise the keyboard over the rest. */
+  focusField?: boolean;
 }
 
 const WIDTH = { sm: 'md:max-w-md', md: 'md:max-w-xl', lg: 'md:max-w-3xl' };
@@ -25,7 +27,7 @@ const WIDTH = { sm: 'md:max-w-md', md: 'md:max-w-xl', lg: 'md:max-w-3xl' };
  * The one overlay for add, edit and detail views: a bottom sheet on phones,
  * a centered dialog from 768px. Focus is trapped, Esc and the backdrop close it.
  */
-export function Sheet({ open, onClose, title, description, children, footer, onSubmit, size = 'md' }: SheetProps) {
+export function Sheet({ open, onClose, title, description, children, footer, onSubmit, size = 'md', focusField = true }: SheetProps) {
   const t = useT();
   const body = (
     <>
@@ -55,6 +57,7 @@ export function Sheet({ open, onClose, title, description, children, footer, onS
           )}
           onOpenAutoFocus={(e) => {
             // Focus the first field instead of the close button.
+            if (!focusField && window.matchMedia('(pointer: coarse)').matches) return;
             const first = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('input:not([type=hidden]),textarea,select');
             if (first) {
               e.preventDefault();

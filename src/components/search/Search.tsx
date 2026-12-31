@@ -148,7 +148,7 @@ function SearchPanel({ onPick }: { onPick: (entry: SearchEntry) => void }) {
       </form>
 
       <p role="status" className="text-sm text-fg-muted">
-        {!active ? t('se_hint') : loading ? t('ui_loading') : count === 0 ? t('ui_no_results') : t('se_count', { count })}
+        {!active ? t('se_hint') : loading ? t('ui_loading') : count === 0 ? (failed.length > 0 ? '' : t('ui_no_results')) : t('se_count', { count })}
       </p>
       {failed.length > 0 && (
         <ErrorState description={t('se_failed')} onRetry={() => failed.forEach((s) => void s.store.reload())} />
