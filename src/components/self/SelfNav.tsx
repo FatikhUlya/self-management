@@ -11,6 +11,7 @@ export function SelfNav() {
       label={t('mod_self')}
       items={[
         { href: '/self', label: t('sf_tab_profile') },
+        { href: '/self/about', label: t('ab_title') },
         { href: '/self/assessments', label: t('sf_tab_assessments') },
         { href: '/self/feedback', label: t('sf_tab_feedback') },
         { href: '/self/principles', label: t('sf_tab_principles') },
