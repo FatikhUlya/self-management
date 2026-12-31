@@ -64,7 +64,7 @@ export const BACKUP_TABLES = [
 ] as const;
 
 /** Left out on purpose; Settings says so. Sign-in tokens, and the read-only archive of the v2 migration. */
-export const NOT_IN_BACKUP = ['google_connections', 'shortcut_tokens', 'app_migrations', 'legacy_id_map', 'legacy_rows'] as const;
+export const NOT_IN_BACKUP = ['google_connections', 'shortcut_tokens', 'capture_tokens', 'app_migrations', 'legacy_id_map', 'legacy_rows'] as const;
 
 /** Tables read column by column, because one column must never leave the database (finance_sources.token_hash). */
 const BACKUP_COLUMNS: Record<string, string> = {
