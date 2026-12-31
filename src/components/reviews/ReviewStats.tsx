@@ -18,7 +18,7 @@ import { learningSessionsStore } from '@/lib/data/tables/learning';
 const DASH = '–';
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
-export function ReviewStats({ range, today }: { range: PeriodRange; today: string }) {
+export function ReviewStats({ range, today, title }: { range: PeriodRange; today: string; title?: string }) {
   const { t, locale } = useI18n();
   const tasks = useTable(tasksStore);
   const habits = useTable(habitsStore);
@@ -64,7 +64,7 @@ export function ReviewStats({ range, today }: { range: PeriodRange; today: strin
 
   return (
     <section aria-labelledby="rv-stats" className="space-y-3">
-      <h2 id="rv-stats" className="text-base font-medium text-fg">{t('rv_stats_title')}</h2>
+      <h2 id="rv-stats" className="text-base font-medium text-fg">{title ?? t('rv_stats_title')}</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard
           href="/tasks"

@@ -8,6 +8,7 @@ import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
 import { NumberInput } from '@/components/ui/NumberInput';
 import { PeriodNavigator } from '@/components/ui/PeriodNavigator';
+import { Icon } from '@/components/ui/Icon';
 import { SaveBar, saveBarForm } from '@/components/ui/SaveBar';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
@@ -25,8 +26,8 @@ import { useTable } from '@/lib/data/store';
 import { principlesStore, principlesForReview } from '@/lib/data/tables/principles';
 import type { Json } from '@/lib/supabase/types';
 import {
-  reviewsStore, reviewOf, answersOf, archiveOf, saveReview, ANSWER_KEYS, ANSWER_LABEL, OLD_ANSWER_LABEL, REVIEW_TYPES,
-  type Answers, type ReviewType,
+  reviewsStore, reviewOf, answersOf, archiveOf, saveReview, ANSWER_KEYS, ANSWER_LABEL, WEEK_KEYS, OLD_ANSWER_LABEL, REVIEW_TYPES,
+  type AnswerKey, type Answers, type ReviewType,
 } from '@/lib/data/tables/reviews';
 
 interface Form {
@@ -36,6 +37,10 @@ interface Form {
 
 const same = (a: Form, b: Form) => JSON.stringify(a) === JSON.stringify(b);
 const NEXT_LABEL = { week: 'rv_next_week', month: 'rv_next_month', quarter: 'rv_next_quarter', year: 'rv_next_year' } as const;
+
+const WEEK_LABEL = { wins: 'rv_week_wins', change: 'rv_week_change', focus: 'rv_week_focus' } as const;
+const isWeekKey = (k: AnswerKey): k is (typeof WEEK_KEYS)[number] => (WEEK_KEYS as readonly string[]).includes(k);
+const wrote = (f: Form, keys: readonly string[]) => keys.some((k) => f.answers[k]?.trim());
 
 export default function ReviewPeriodPage() {
   const { t, locale } = useI18n();
@@ -52,6 +57,8 @@ export default function ReviewPeriodPage() {
   const [filledFor, setFilledFor] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Period whose optional questions were opened by hand. */
+  const [moreFor, setMoreFor] = useState<string | null>(null);
 
   // Links from the history carry ?type=&date=.
   useEffect(() => {
@@ -113,6 +120,15 @@ export default function ReviewPeriodPage() {
   const oldKeys = Object.keys(saved.answers).filter((k) => !(ANSWER_KEYS as readonly string[]).includes(k));
   const archive = review ? archiveOf(review) : null;
   const future = range.start > today;
+  const week = type === 'week';
+  // The week asks three questions; the others open on request, or when one holds an answer.
+  const otherKeys = ANSWER_KEYS.filter((k) => (week ? !isWeekKey(k) : k !== 'change' || wrote(saved, ['change'])));
+  const showOthers = !week || moreFor === key || saved.score != null || form.score != null || wrote(saved, otherKeys) || wrote(form, otherKeys);
+  const question = (k: AnswerKey, label: string) => (
+    <Field key={k} label={label} hint={k === 'stop' || k === 'continue' || k === 'start' ? t(`rv_hint_${k}`) : undefined}>
+      <Textarea value={form.answers[k] ?? ''} onChange={(e) => setAnswer(k, e.target.value)} rows={k === 'notes' || k === 'wins' ? 3 : 2} />
+    </Field>
+  );
   const hasPrinciples = principlesForReview(useTable(principlesStore).items, type).length > 0;
 
   return (
@@ -130,7 +146,7 @@ export default function ReviewPeriodPage() {
           {future ? (
             <p className="rounded-md bg-surface-2 px-3 py-2 text-sm text-fg-muted">{t('rv_future')}</p>
           ) : (
-            <ReviewStats range={range} today={today} />
+            <ReviewStats range={range} today={today} title={week ? t('rv_step_numbers') : undefined} />
           )}
 
           <form onSubmit={submit} className={cn('space-y-5', saveBarForm)} aria-label={t('rv_form_label', { period: range.label })}>
@@ -146,16 +162,33 @@ export default function ReviewPeriodPage() {
               </p>
             )}
 
-            <Card as="section" className="space-y-4">
+            {week && (
+              <Card as="section" className="space-y-4" aria-labelledby="rv-three">
+                <h2 id="rv-three" className="text-base font-medium text-fg">{t('rv_step_questions')}</h2>
+                {WEEK_KEYS.map((k) => question(k, t(WEEK_LABEL[k])))}
+              </Card>
+            )}
+
+            {!showOthers && (
+              <button
+                type="button"
+                onClick={() => setMoreFor(key)}
+                className="flex min-h-14 w-full items-center gap-3 rounded-lg border border-dashed border-border-strong/40 px-4 py-2 text-left hover:bg-surface-2"
+              >
+                <Icon name="plus" size={20} className="shrink-0 text-fg-muted" />
+                <span className="min-w-0">
+                  <span className="block text-base font-medium text-fg">{t('rv_more')}</span>
+                  <span className="block text-sm text-fg-muted">{t('rv_more_hint')}</span>
+                </span>
+              </button>
+            )}
+            {showOthers && <Card as="section" className="space-y-4">
+              {week && <h2 className="text-base font-medium text-fg">{t('rv_more')}</h2>}
               <Field label={t('rv_score')} hint={t('rv_score_hint')}>
                 <NumberInput value={form.score} onValueChange={(v) => setForm((f) => ({ ...f, score: v }))} min={1} max={10} unit="/10" className="w-32" />
               </Field>
-              {ANSWER_KEYS.map((k) => (
-                <Field key={k} label={k === 'focus' ? t(NEXT_LABEL[type]) : t(ANSWER_LABEL[k])} hint={k === 'stop' || k === 'continue' || k === 'start' ? t(`rv_hint_${k}`) : undefined}>
-                  <Textarea value={form.answers[k] ?? ''} onChange={(e) => setAnswer(k, e.target.value)} rows={k === 'notes' || k === 'wins' ? 3 : 2} />
-                </Field>
-              ))}
-            </Card>
+              {otherKeys.map((k) => question(k, k === 'focus' ? t(NEXT_LABEL[type]) : t(ANSWER_LABEL[k])))}
+            </Card>}
 
             {!future && hasPrinciples && (
               <Card as="section" aria-label={t('rv_principles')}>
