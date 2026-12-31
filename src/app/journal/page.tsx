@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -13,6 +13,7 @@ import { SaveBar, saveBarForm } from '@/components/ui/SaveBar';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
+import { DateFromLink } from '@/components/journal/DateFromLink';
 import { JournalNav } from '@/components/journal/JournalNav';
 import { PrinciplesCheck } from '@/components/journal/PrinciplesCheck';
 import { cn } from '@/lib/utils';
@@ -89,10 +90,9 @@ export default function JournalEntryPage() {
   const [opened, setOpened] = useState<Section[]>([]);
   const checkedPrinciples = useDayPrinciples(date).answered;
 
-  // Links from the archive and the home page carry ?date=.
-  useEffect(() => {
-    const d = new URLSearchParams(window.location.search).get('date');
-    if (d && isValidISODate(d) && d <= today) setDate(d);
+  // Links from the archive, the home page and search carry ?date=.
+  const openDate = useCallback((d: string) => {
+    if (isValidISODate(d) && d <= today) setDate(d);
   }, [today]);
 
   const changeDate = (d: string) => {
@@ -172,6 +172,7 @@ export default function JournalEntryPage() {
     <div className="mx-auto max-w-content space-y-5 pb-24">
       <PageHeader title={t('mod_journal')} />
       <JournalNav />
+      <Suspense fallback={null}><DateFromLink onDate={openDate} /></Suspense>
       <DateNavigator value={date} onChange={changeDate} />
 
       {journals.status === 'error' ? (

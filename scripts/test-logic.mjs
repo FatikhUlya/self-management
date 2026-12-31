@@ -6,7 +6,7 @@ process.env.TZ = 'Asia/Jakarta';
 import { useAppSource } from './ts-hooks.mjs';
 
 useAppSource();
-const [money, habits, tasks, career, { attentionItems }, { id }, inbox, goals, automation, { areaKey, areaLabel, areaOptions }, backup, principles] = await Promise.all([
+const [money, habits, tasks, career, { attentionItems }, { id }, inbox, goals, automation, { areaKey, areaLabel, areaOptions }, backup, principles, search] = await Promise.all([
   import('../src/lib/data/tables/money.ts'),
   import('../src/lib/data/tables/habits.ts'),
   import('../src/lib/data/tables/tasks.ts'),
@@ -19,6 +19,7 @@ const [money, habits, tasks, career, { attentionItems }, { id }, inbox, goals, a
   import('../src/lib/areas.ts'),
   import('../src/lib/backup.ts'),
   import('../src/lib/data/tables/principles.ts'),
+  import('../src/lib/search.ts'),
 ]);
 
 let failures = 0;
@@ -126,6 +127,18 @@ check('principles: an old daily answer stays on its day', ids(principles.princip
 check('principles: an answer for the week is not in Sunday\'s journal', ids(principles.principlesOn(rules, old, '2027-01-03')).includes('w'), false);
 check('principles: reviews ask those of their period', ['week', 'month', 'quarter', 'year'].map((p) => ids(principles.principlesForReview(rules, p))), [['w'], ['m'], [], ['y']]);
 check('principles: a reminder is shown', principles.reminderOn(rules, TODAY).id, 'r');
+
+// ── Search
+const entry = (id, title, text = '', date = null) => ({ kind: 'note', id, title, text, date });
+const found = [entry('text', 'Rapat', 'bahas denah rumah', '2026-12-30'), entry('old', 'Cek Denah', '', '2026-01-01'), entry('new', 'Kirim denah', '', '2026-12-01'), entry('start', 'Denah lantai 2'), entry('cafe', 'Café sudut')];
+const hits = (q) => search.searchIn(found, q).map((e) => e.id);
+check('search: title start, title, then text; newest first', hits('denah'), ['start', 'new', 'old', 'text']);
+check('search: every word counts, in any order', hits('rumah denah'), ['text']);
+check('search: accents and case do not matter', hits('CAFE'), ['cafe']);
+check('search: nothing for an empty query', hits('  '), []);
+check('search: the excerpt shows the word', search.excerpt(`${'a '.repeat(60)}kata kunci ${'b '.repeat(60)}`, 'kunci').includes('kata kunci'), true);
+check('search: stored records give words, not photos or ids', search.wordsIn({ a: '<p>Isi</p>', photo: 'data:image/png;base64,xx', project: '00000000-0000-4000-8000-000000000001', list: ['satu', 2] }), 'Isi · satu · 2');
+check('search: all twelve kinds have a source', new Set(search.SEARCH_SOURCES.map((s) => s.kind)).size, search.SEARCH_KINDS.length);
 
 // ── Backup reminder
 check('backup: due when never made or older than 30 days', [null, '2026-11-30T05:00:00Z', '2026-12-01T05:00:00Z', 'rusak'].map((d) => backup.backupDue(d, TODAY)), [true, true, false, true]);
