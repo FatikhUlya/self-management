@@ -88,6 +88,32 @@ export interface Database {
           { foreignKeyName: 'budgets_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
         ];
       };
+      capture_tokens: {
+        Row: {
+          user_id: string;
+          token_hash: string;
+          created_at: string;
+          last_used_at: string | null;
+          recent: Json;
+        };
+        Insert: {
+          user_id: string;
+          token_hash: string;
+          created_at?: string;
+          last_used_at?: string | null;
+          recent?: Json;
+        };
+        Update: {
+          user_id?: string;
+          token_hash?: string;
+          created_at?: string;
+          last_used_at?: string | null;
+          recent?: Json;
+        };
+        Relationships: [
+          { foreignKeyName: 'capture_tokens_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
+        ];
+      };
       daily_plans: {
         Row: {
           id: string;

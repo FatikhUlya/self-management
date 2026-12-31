@@ -130,7 +130,9 @@ export default function SettingsPage() {
         <GoogleConnectCard />
       </Card>
 
-      <ShortcutPanel />
+      <ShortcutPanel kind="habits" />
+
+      <ShortcutPanel kind="capture" />
 
       <BackupPanel />
 

@@ -61,7 +61,7 @@ check('no table failed', !file.errors, JSON.stringify(file.errors));
 check('all events in the file', file.tables.finance_events?.length === EVENTS);
 check('source, link, rule and log in the file', ['finance_sources', 'finance_account_links', 'finance_rules', 'finance_sync_log'].every((t) => file.tables[t]?.length === 1));
 check('no token or hash in the file', !/token_hash/.test(text) && !text.includes(HASH) && !text.includes('secret'));
-check('token tables not in the file', !('google_connections' in file.tables) && !('shortcut_tokens' in file.tables));
+check('token tables not in the file', !('google_connections' in file.tables) && !('shortcut_tokens' in file.tables) && !('capture_tokens' in file.tables));
 
 // ── Restore into an empty account ────────────────────────────────────
 connect(b, U);

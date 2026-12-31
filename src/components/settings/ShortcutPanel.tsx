@@ -1,7 +1,8 @@
 'use client';
 
-// Settings › iPhone Shortcut: make or revoke the token that lets an Apple
-// Shortcut (run by Back Tap) list today's habits and check one off.
+// Settings › the two iPhone Shortcuts: make or revoke the token of each, and
+// how to build it. "habits" lists today's habits and checks one off (run by
+// Back Tap); "capture" adds what was typed or said to the Inbox.
 import { useCallback, useEffect, useState } from 'react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -14,16 +15,51 @@ import { useI18n } from '@/lib/i18n/context';
 import type { TranslationKey } from '@/lib/i18n/id';
 import { useAuth } from '@/lib/auth';
 import { formatTimestamp } from '@/lib/date';
-import { SHORTCUT_PATH, createShortcutToken, getShortcutStatus, revokeShortcutToken, type ShortcutStatus } from '@/lib/data/shortcut';
+import { SHORTCUT_PATH, createShortcutToken, getShortcutStatus, revokeShortcutToken, type ShortcutKind, type ShortcutStatus } from '@/lib/data/shortcut';
 
-const GUIDE: { title: TranslationKey; steps: TranslationKey[] }[] = [
-  { title: 'st_sc_g1', steps: ['st_sc_a1', 'st_sc_a2'] },
-  { title: 'st_sc_g2', steps: ['st_sc_b1', 'st_sc_b2', 'st_sc_b3', 'st_sc_b4', 'st_sc_b5', 'st_sc_b6', 'st_sc_b7', 'st_sc_b8', 'st_sc_b9'] },
-  { title: 'st_sc_g3', steps: ['st_sc_c1', 'st_sc_c2', 'st_sc_c3'] },
-  { title: 'st_sc_g4', steps: ['st_sc_d1', 'st_sc_d2', 'st_sc_d3'] },
-];
+interface PanelTexts {
+  title: TranslationKey;
+  desc: TranslationKey;
+  local: TranslationKey;
+  loadFailed: TranslationKey;
+  tokenHint: TranslationKey;
+  url: TranslationKey;
+  guide: { title: TranslationKey; steps: TranslationKey[] }[];
+}
 
-export function ShortcutPanel() {
+const TEXTS: Record<ShortcutKind, PanelTexts> = {
+  habits: {
+    title: 'st_sc_title',
+    desc: 'st_sc_desc',
+    local: 'st_sc_local',
+    loadFailed: 'st_sc_load_failed',
+    tokenHint: 'st_sc_token_hint',
+    url: 'st_sc_list_url',
+    guide: [
+      { title: 'st_sc_g1', steps: ['st_sc_a1', 'st_sc_a2'] },
+      { title: 'st_sc_g2', steps: ['st_sc_b1', 'st_sc_b2', 'st_sc_b3', 'st_sc_b4', 'st_sc_b5', 'st_sc_b6', 'st_sc_b7', 'st_sc_b8', 'st_sc_b9'] },
+      { title: 'st_sc_g3', steps: ['st_sc_c1', 'st_sc_c2', 'st_sc_c3'] },
+      { title: 'st_sc_g4', steps: ['st_sc_d1', 'st_sc_d2', 'st_sc_d3'] },
+    ],
+  },
+  capture: {
+    title: 'st_cp_title',
+    desc: 'st_cp_desc',
+    local: 'st_sc_local',
+    loadFailed: 'st_cp_load_failed',
+    tokenHint: 'st_cp_token_hint',
+    url: 'st_cp_url',
+    guide: [
+      { title: 'st_sc_g1', steps: ['st_sc_a1', 'st_sc_a2'] },
+      { title: 'st_cp_g2', steps: ['st_cp_b1', 'st_cp_b2', 'st_cp_b3', 'st_cp_b4', 'st_cp_b5', 'st_cp_b6', 'st_cp_b7'] },
+      { title: 'st_cp_g3', steps: ['st_cp_c1', 'st_cp_c2', 'st_cp_c3', 'st_cp_c4'] },
+      { title: 'st_sc_g4', steps: ['st_cp_d1', 'st_cp_d2', 'st_cp_d3'] },
+    ],
+  },
+};
+
+export function ShortcutPanel({ kind }: { kind: ShortcutKind }) {
+  const text = TEXTS[kind];
   const { t, locale } = useI18n();
   const toast = useToast();
   const { isDbConnected } = useAuth();
@@ -32,28 +68,29 @@ export function ShortcutPanel() {
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState<'renew' | 'revoke' | null>(null);
-  const [listUrl, setListUrl] = useState(SHORTCUT_PATH);
+  const [listUrl, setListUrl] = useState(SHORTCUT_PATH[kind]);
 
   const load = useCallback(async () => {
     setFailed(false);
     try {
-      setStatus(await getShortcutStatus());
+      setStatus(await getShortcutStatus(kind));
     } catch {
       setFailed(true);
     }
-  }, []);
+  }, [kind]);
 
   useEffect(() => {
-    // The phone's time zone rides along, so the server knows which day "today" is.
+    const address = `${window.location.origin}${SHORTCUT_PATH[kind]}`;
+    // Habits: the phone's time zone rides along, so the server knows which day "today" is.
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    setListUrl(`${window.location.origin}${SHORTCUT_PATH}?tz=${encodeURIComponent(tz)}`);
+    setListUrl(kind === 'habits' ? `${address}?tz=${encodeURIComponent(tz)}` : address);
     if (isDbConnected) void load();
-  }, [isDbConnected, load]);
+  }, [isDbConnected, load, kind]);
 
   const create = async () => {
     setBusy(true);
     try {
-      setToken(await createShortcutToken());
+      setToken(await createShortcutToken(kind));
       await load();
     } catch {
       toast.error(t('ui_save_failed'));
@@ -64,7 +101,7 @@ export function ShortcutPanel() {
 
   const revoke = async () => {
     try {
-      await revokeShortcutToken();
+      await revokeShortcutToken(kind);
       setToken('');
       await load();
       toast.success(t('st_sc_revoked'));
@@ -73,9 +110,9 @@ export function ShortcutPanel() {
     }
   };
 
-  const copy = async (text: string) => {
+  const copy = async (value: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(value);
       toast.success(t('st_sc_copied'));
     } catch {
       toast.error(t('st_diagnostics_failed'));
@@ -95,16 +132,16 @@ export function ShortcutPanel() {
   return (
     <Card className="space-y-4">
       <CardHeader
-        title={t('st_sc_title')}
+        title={t(text.title)}
         meta={isDbConnected && status !== undefined && !failed ? <Badge tone={active ? 'success' : 'neutral'}>{active ? t('st_sc_active') : t('st_sc_inactive')}</Badge> : undefined}
       />
-      <p className="text-sm text-fg-muted">{t('st_sc_desc')}</p>
+      <p className="text-sm text-fg-muted">{t(text.desc)}</p>
 
       {!isDbConnected ? (
-        <p className="text-sm text-fg-muted">{t('st_sc_local')}</p>
+        <p className="text-sm text-fg-muted">{t(text.local)}</p>
       ) : failed ? (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-fg-muted">{t('st_sc_load_failed')}</p>
+          <p className="text-sm text-fg-muted">{t(text.loadFailed)}</p>
           <Button variant="secondary" size="sm" icon="refresh" onClick={() => void load()}>{t('ui_retry')}</Button>
         </div>
       ) : (
@@ -118,7 +155,7 @@ export function ShortcutPanel() {
 
           {token ? (
             <div className="rounded-md bg-primary-soft p-3">
-              {copyField(t('st_sc_header'), `Bearer ${token}`, t('st_sc_copy_header'), t('st_sc_token_hint'))}
+              {copyField(t('st_sc_header'), `Bearer ${token}`, t('st_sc_copy_header'), t(text.tokenHint))}
             </div>
           ) : (
             active && <p className="text-sm text-fg-muted">{t('st_sc_token_hidden')}</p>
@@ -135,12 +172,12 @@ export function ShortcutPanel() {
             )}
           </div>
 
-          {copyField(t('st_sc_list_url'), listUrl, t('st_sc_copy_list_url'))}
+          {copyField(t(text.url), listUrl, t('st_sc_copy_list_url'))}
 
           <details className="rounded-md bg-surface-2 px-3 py-2">
             <summary className="cursor-pointer py-1 text-sm font-medium text-fg">{t('st_sc_guide')}</summary>
             <div className="mt-2 space-y-4">
-              {GUIDE.map((g) => (
+              {text.guide.map((g) => (
                 <section key={g.title} className="space-y-2">
                   <h3 className="text-sm font-medium text-fg">{t(g.title)}</h3>
                   <ol className="list-decimal space-y-2 pl-5 text-sm text-fg">

@@ -6,6 +6,7 @@ import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import { useReveal } from '@/components/motion/useReveal';
 import { useI18n } from '@/lib/i18n/context';
 import { habitLogsStore } from '@/lib/data/tables/habits';
+import { notesStore } from '@/lib/data/tables/inbox';
 import { SideNav } from './SideNav';
 import { BottomNav } from './BottomNav';
 import { SearchButton, SearchProvider } from '@/components/search/Search';
@@ -21,11 +22,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const mainRef = useRef<HTMLElement>(null);
   useReveal(mainRef, pathname ?? '');
-  // Habits can be checked from the iPhone Shortcut while the app sits in the
-  // background: reload the check-ins when the app is shown again.
+  // The iPhone Shortcuts check habits and add Inbox notes while the app sits in
+  // the background: reload both when the app is shown again.
   useEffect(() => {
     const onShow = () => {
-      if (document.visibilityState === 'visible' && habitLogsStore.getSnapshot().status === 'ready') void habitLogsStore.reload();
+      if (document.visibilityState !== 'visible') return;
+      for (const store of [habitLogsStore, notesStore]) if (store.getSnapshot().status === 'ready') void store.reload();
     };
     document.addEventListener('visibilitychange', onShow);
     return () => document.removeEventListener('visibilitychange', onShow);
