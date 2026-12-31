@@ -25,6 +25,7 @@ import { useAccounts } from '@/components/finance/useAccounts';
 import { usePayInstallment } from '@/components/finance/usePayInstallment';
 import { Icon } from '@/components/ui/Icon';
 import { financeEventsStore, readyToCheck } from '@/lib/data/tables/automation';
+import { dueDrafts, recurringEntriesStore, schedulesStore } from '@/lib/data/tables/recurring';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
 import { endOfMonth, formatDate, todayISO } from '@/lib/date';
@@ -49,6 +50,9 @@ export default function FinanceOverviewPage() {
   const toCheck = events.items.filter(readyToCheck).length;
   const assets = useTable(assetsStore);
   const debts = useTable(debtsStore);
+  const schedules = useTable(schedulesStore);
+  const recurringEntries = useTable(recurringEntriesStore);
+  const recurring = recurringEntries.status === 'ready' ? dueDrafts(schedules.items, recurringEntries.items, debts.items, today).length : 0;
   const budgets = useTable(budgetsStore);
   const accounts = useAccounts();
   const pay = usePayInstallment();
@@ -120,6 +124,15 @@ export default function FinanceOverviewPage() {
             >
               <span>{t('fin_auto_inbox_row', { count: toCheck })}</span>
               <Icon name="inbox" size={16} className="shrink-0 text-fg-muted" />
+            </Link>
+          )}
+          {recurring > 0 && (
+            <Link
+              href="/finance/recurring"
+              className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-2 text-sm text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span>{t('home_alert_recurring', { count: recurring })}</span>
+              <Icon name="repeat" size={16} className="shrink-0 text-fg-muted" />
             </Link>
           )}
           <PeriodNavigator types={[...PERIODS]} type={type} anchor={anchor} onChange={(ty: PeriodType, a) => { setType(ty as OverviewPeriod); setAnchor(a); }} />
