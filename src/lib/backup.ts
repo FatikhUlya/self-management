@@ -6,6 +6,7 @@
 // scripts/test-backup.mjs fails when a new table is in neither list below.
 
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
+import { diffDays, toISODate } from '@/lib/date';
 
 /** Tables in foreign-key order: parents before children, so a restore can upsert in this order. */
 export const BACKUP_TABLES = [
@@ -171,6 +172,13 @@ export function downloadBackup(file: BackupFile, name = backupFileName()): void 
 }
 
 export const LAST_BACKUP_KEY = 'lifeos:last-backup-at';
+
+/** A backup older than this gets a reminder. */
+const REMIND_DAYS = 30;
+/** Days since the last backup from this device; null when there was none. */
+export const backupAge = (last: string | null, today: string): number | null =>
+  last && !Number.isNaN(Date.parse(last)) ? diffDays(toISODate(new Date(last)), today) : null;
+export const backupDue = (last: string | null, today: string): boolean => (backupAge(last, today) ?? Infinity) > REMIND_DAYS;
 
 export function rememberBackupTime(): void {
   window.localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());

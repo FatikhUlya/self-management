@@ -1,13 +1,12 @@
 'use client';
 
 // Beranda: a summary of one day. Every card opens its module; ticking a
-// task, habit or goal target and adding a glass of water work in place.
+// task, habit, prayer or goal target and adding a glass of water work in place.
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Checkbox } from '@/components/ui/Checkbox';
-import { IconButton } from '@/components/ui/IconButton';
 import { Icon } from '@/components/ui/Icon';
 import { List } from '@/components/ui/ListItem';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -15,9 +14,11 @@ import { DateNavigator } from '@/components/ui/DateNavigator';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { HomeCard } from '@/components/home/HomeCard';
+import { BackupReminder } from '@/components/home/BackupReminder';
 import { HomeHero } from '@/components/home/HomeHero';
 import { TaskSheet } from '@/components/tasks/TaskSheet';
 import { TaskRow } from '@/components/tasks/TaskRow';
+import { DayChecks } from '@/components/habits/DayChecks';
 import { useHabitActions } from '@/components/habits/useHabitActions';
 import { useTargets } from '@/components/health/NutritionSummary';
 import { MoneyValue } from '@/components/finance/MoneyValue';
@@ -32,7 +33,7 @@ import { tasksStore, isOpen as isOpenTask, compareTasks, finishedOn, type Task }
 import { projectsStore } from '@/lib/data/tables/projects';
 import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn, compareHabits, dayProgress, weekTargetMet } from '@/lib/data/tables/habits';
 import { eventsStore, eventOn } from '@/lib/data/tables/events';
-import { journalsStore, journalOn, hasWriting, journalText, checksOf, saveJournal, WATER_GOAL } from '@/lib/data/tables/journals';
+import { journalsStore, journalOn, hasWriting, journalText } from '@/lib/data/tables/journals';
 import { principlesStore, principleLogsStore, isActivePrinciple } from '@/lib/data/tables/principles';
 import { transactionsStore, budgetsStore, debtsStore, cashflow, budgetSummary, budgetTitle } from '@/lib/data/tables/money';
 import { mealsStore, totals } from '@/lib/data/tables/health';
@@ -42,7 +43,6 @@ import { applicationsStore } from '@/lib/data/tables/career';
 import { attentionItems } from '@/lib/attention';
 import { useGoogleEvents } from '@/lib/google/useGoogle';
 import { googleEventTimes, lifeosIdOf } from '@/lib/google/calendar';
-import type { Json } from '@/lib/supabase/types';
 import type { TranslationKey } from '@/lib/i18n/id';
 
 const SHOWN = 5;
@@ -139,11 +139,6 @@ export default function HomePage() {
 
   // ── Health
   const eaten = totals(meals.items.filter((m) => m.date === date));
-  const { water } = checksOf(entry);
-  const addWater = (by: 1 | -1) => {
-    const base = entry?.checks && typeof entry.checks === 'object' && !Array.isArray(entry.checks) ? entry.checks : {};
-    saveJournal(date, { checks: { ...base, water: Math.max(0, water + by) } as Json }).catch(() => toast.error(t('ui_save_failed')));
-  };
 
   // ── Goals: this week's and this day's targets of active goals
   const weekStart = periodStart('week', date);
@@ -212,6 +207,8 @@ export default function HomePage() {
         </section>
       )}
 
+      <BackupReminder />
+
       <div className="grid gap-5 lg:grid-cols-2">
         <HomeCard title={isToday ? t('home_tasks_today') : t('home_tasks_day')} href="/tasks" meta={loadingTasks ? null : t('home_left', { count: dayTasks.length })} className="lg:col-span-2">
           {tasks.status === 'error' ? (
@@ -242,7 +239,7 @@ export default function HomePage() {
           )}
         </HomeCard>
 
-        <HomeCard title={t('mod_habits')} href="/habits" meta={dayHabits.length ? `${habitsDone}/${dayHabits.length}` : null}>
+        <HomeCard title={isToday ? t('hab_routine_today') : t('hab_routine_day')} href="/habits" meta={dayHabits.length ? t('home_habits_count', { done: habitsDone, total: dayHabits.length }) : null} className="lg:row-span-2">
           {habits.status === 'error' ? (
             <CardFailed onRetry={() => void habitsStore.reload()} />
           ) : habits.status !== 'ready' ? (
@@ -263,26 +260,12 @@ export default function HomePage() {
               ))}
             </ul>
           )}
+          <div className="pt-2">
+            <DayChecks date={date} />
+          </div>
         </HomeCard>
 
-        <HomeCard title={isToday ? t('home_events_today') : t('home_events_day')} href="/tasks/calendar?view=day" meta={agenda.length || null}>
-          {agenda.length === 0 ? (
-            <p className="text-sm text-fg-muted">{t('home_events_none')}</p>
-          ) : (
-            <ul className="space-y-1.5">
-              {agenda.slice(0, SHOWN).map((e) => (
-                <li key={e.id} className="flex items-baseline gap-3 text-sm">
-                  <span className="w-12 shrink-0 tabular-nums text-fg-muted">{e.start ? formatTime(e.start, locale) : t('home_all_day')}</span>
-                  <span className="min-w-0 flex-1 text-fg">{e.title}</span>
-                  {e.google && <Badge>Google</Badge>}
-                </li>
-              ))}
-              {agenda.length > SHOWN && <li className="text-sm text-fg-muted">{t('home_more', { count: agenda.length - SHOWN })}</li>}
-            </ul>
-          )}
-        </HomeCard>
-
-        <HomeCard title={t('mod_journal')} href={`/journal?date=${date}`} meta={activePrinciples.length ? t('home_principles_kept', { kept, total: activePrinciples.length }) : null}>
+        <HomeCard title={t('mod_journal')} href={`/journal?date=${date}`} meta={kept ? t('home_principles_kept', { kept, total: activePrinciples.length }) : null}>
           {journals.status === 'error' ? (
             <CardFailed onRetry={() => void journalsStore.reload()} />
           ) : journals.status !== 'ready' ? (
@@ -301,6 +284,23 @@ export default function HomePage() {
               <p className="text-sm text-fg-muted">{t('home_journal_empty')}</p>
               <Button href={`/journal?date=${date}`} size="sm" icon="edit">{t('home_write_journal')}</Button>
             </div>
+          )}
+        </HomeCard>
+
+        <HomeCard title={isToday ? t('home_events_today') : t('home_events_day')} href="/tasks/calendar?view=day" meta={agenda.length || null}>
+          {agenda.length === 0 ? (
+            <p className="text-sm text-fg-muted">{t('home_events_none')}</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {agenda.slice(0, SHOWN).map((e) => (
+                <li key={e.id} className="flex items-baseline gap-3 text-sm">
+                  <span className="w-12 shrink-0 tabular-nums text-fg-muted">{e.start ? formatTime(e.start, locale) : t('home_all_day')}</span>
+                  <span className="min-w-0 flex-1 text-fg">{e.title}</span>
+                  {e.google && <Badge>Google</Badge>}
+                </li>
+              ))}
+              {agenda.length > SHOWN && <li className="text-sm text-fg-muted">{t('home_more', { count: agenda.length - SHOWN })}</li>}
+            </ul>
           )}
         </HomeCard>
 
@@ -344,42 +344,32 @@ export default function HomePage() {
           ) : meals.status !== 'ready' ? (
             <Skeleton className="h-12 w-full" />
           ) : (
-            <div className="space-y-3">
-              <div>
-                <p className="text-sm text-fg">
-                  <span className="text-base font-medium tabular-nums">{n(eaten.calories)}</span>
-                  <span className="text-fg-muted"> {nutrition ? `/ ${n(nutrition.calories)} ${t('hl_kcal')}` : t('hl_kcal')}</span>
-                </p>
-                {nutrition && <ProgressBar label={t('hl_calories')} hideLabel value={Math.min(eaten.calories, nutrition.calories)} max={nutrition.calories} tone={eaten.calories > nutrition.calories ? 'warning' : 'primary'} className="mt-1.5" />}
-              </div>
-              <div className="flex items-center gap-2">
-                <Icon name="droplet" size={16} className="text-primary-text" />
-                <span className="flex-1 text-sm tabular-nums text-fg">{t('jr_water_count', { count: water, goal: WATER_GOAL })}</span>
-                <IconButton icon="minus" label={t('jr_water_less')} size="sm" disabled={water === 0} onClick={() => addWater(-1)} />
-                <IconButton icon="plus" label={t('jr_water_more')} size="sm" variant="secondary" onClick={() => addWater(1)} />
-              </div>
+            <div>
+              <p className="text-sm text-fg">
+                <span className="text-base font-medium tabular-nums">{n(eaten.calories)}</span>
+                <span className="text-fg-muted"> {nutrition ? `/ ${n(nutrition.calories)} ${t('hl_kcal')}` : t('hl_kcal')}</span>
+              </p>
+              {nutrition && <ProgressBar label={t('hl_calories')} hideLabel value={Math.min(eaten.calories, nutrition.calories)} max={nutrition.calories} tone={eaten.calories > nutrition.calories ? 'warning' : 'primary'} className="mt-1.5" />}
             </div>
           )}
         </HomeCard>
 
-        <HomeCard title={t('home_goal_targets')} href="/goals" meta={dueTargets.length ? `${dueTargets.filter((x) => x.done).length}/${dueTargets.length}` : null}>
-          {dueTargets.length === 0 ? (
-            <p className="text-sm text-fg-muted">{t('home_targets_none')}</p>
-          ) : (
-            <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
-              {dueTargets.map((x) => (
-                <li key={x.id} className="min-h-11 py-1">
-                  <Checkbox
-                    checked={Boolean(x.done)}
-                    onCheckedChange={(on) => void toggleTarget(x, on).catch(() => toast.error(t('ui_save_failed')))}
-                    label={x.title}
-                    description={`${goalOf(x)?.title ?? ''} · ${x.period_type === 'day' ? t('home_target_day') : t('home_target_week')}`}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </HomeCard>
+        {dueTargets.length > 0 && (
+          <HomeCard title={t('home_goal_targets')} href="/goals" meta={`${dueTargets.filter((x) => x.done).length}/${dueTargets.length}`} className="lg:col-span-2">
+              <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+                {dueTargets.map((x) => (
+                  <li key={x.id} className="min-h-11 py-1">
+                    <Checkbox
+                      checked={Boolean(x.done)}
+                      onCheckedChange={(on) => void toggleTarget(x, on).catch(() => toast.error(t('ui_save_failed')))}
+                      label={x.title}
+                      description={`${goalOf(x)?.title ?? ''} · ${x.period_type === 'day' ? t('home_target_day') : t('home_target_week')}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+          </HomeCard>
+        )}
       </div>
 
       <TaskSheet open={taskSheet.open} task={taskSheet.task} onClose={() => setTaskSheet((s) => ({ ...s, open: false }))} />

@@ -1687,7 +1687,6 @@ export const id = {
   home_income_day: 'Masuk',
   home_budget_used: '{pct}% terpakai',
   home_goal_targets: 'Target goals',
-  home_targets_none: 'Tidak ada target untuk minggu ini.',
   home_target_day: 'hari ini',
   home_target_week: 'minggu ini',
   auth_setup_failed: 'Akun belum bisa disiapkan',

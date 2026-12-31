@@ -1689,7 +1689,6 @@ export const en: Record<TranslationKey, string> = {
   home_income_day: 'Received',
   home_budget_used: '{pct}% used',
   home_goal_targets: 'Goal targets',
-  home_targets_none: 'No targets for this week.',
   home_target_day: 'this day',
   home_target_week: 'this week',
   auth_setup_failed: 'The account could not be set up',
