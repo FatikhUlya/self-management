@@ -55,7 +55,7 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=
 
 ### Database
 
-Run every file in [supabase/migrations/](supabase/migrations/) **in numeric order** (`001` → `036`) in the Supabase SQL Editor. Later migrations depend on earlier ones. Before `028`–`030` on an existing database, download a backup from Settings › Data: `028` copies every table to the `backup_20261202` schema, `029` adds the v2 schema and `030` moves the old data into it. `supabase/restore/restore_20261202.sql` puts everything back from that copy. `031` only adds the iPhone Shortcut token table and its functions (Settings › iPhone Shortcut). `036` only adds the quick capture token table and its functions (Settings › Quick capture from iPhone).
+Run every file in [supabase/migrations/](supabase/migrations/) **in numeric order** (`001` → `037`) in the Supabase SQL Editor. Later migrations depend on earlier ones. Before `028`–`030` on an existing database, download a backup from Settings › Data: `028` copies every table to the `backup_20261202` schema, `029` adds the v2 schema and `030` moves the old data into it. `supabase/restore/restore_20261202.sql` puts everything back from that copy. `031` only adds the iPhone Shortcut token table and its functions (Settings › iPhone Shortcut). `036` only adds the quick capture token table and its functions (Settings › Quick capture from iPhone). `037` only adds the two tables of recurring transactions (Money › Recurring).
 
 Step-by-step guides (in Indonesian):
 
@@ -73,6 +73,7 @@ Step-by-step guides (in Indonesian):
 | `npm run test:migration` | Run all migrations on PGlite and check that old data survives |
 | `npm run test:shortcut` | Run migration 031 on PGlite and check the iPhone Shortcut token and habit functions |
 | `npm run test:capture` | Run migration 036 on PGlite and check the iPhone quick capture token, limits and duplicates |
+| `npm run test:recurring` | Run migration 037 on PGlite and check the drafts of recurring transactions |
 | `npm run gen:types` | Regenerate `src/lib/supabase/types.ts` from the migrations |
 
 ## Project layout

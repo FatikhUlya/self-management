@@ -41,6 +41,9 @@ await a.exec(`
   INSERT INTO public.finance_events (id, user_id, source_id, channel, source_event_id, occurred_at, local_date, state, account_id)
     SELECT ('22222222-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid, '${U}', '${uid(2)}', 'email', 'e' || n, now(), current_date, 'review', '${uid(1)}' FROM generate_series(1, ${EVENTS}) n;
   UPDATE public.finance_events SET linked_event_id = ('22222222-0000-4000-9000-' || lpad('${EVENTS}', 12, '0'))::uuid WHERE source_event_id = 'e1';
+  INSERT INTO public.transactions (id, user_id, date, title, amount, type, category) VALUES ('${uid(5)}', '${U}', '2026-12-05', 'Internet', 300000, 'expense', 'Tagihan & Utilitas');
+  INSERT INTO public.recurring_transactions (id, user_id, type, title, amount, category, account_id, repeat_every, anchor_date, from_date) VALUES ('${uid(6)}', '${U}', 'expense', 'Internet', 300000, 'Tagihan & Utilitas', '${uid(1)}', 'monthly', '2026-12-05', '2026-12-05');
+  INSERT INTO public.recurring_entries (user_id, recurring_id, due_date, result, transaction_id) VALUES ('${U}', '${uid(6)}', '2026-12-05', 'recorded', '${uid(5)}');
   INSERT INTO public.shortcut_tokens (user_id, token_hash) VALUES ('${U}', '${HASH}');
 `);
 
@@ -50,7 +53,7 @@ const missing = tables.filter((t) => ![...BACKUP_TABLES, ...NOT_IN_BACKUP].inclu
 check('every table is backed up or left out on purpose', missing.length === 0, missing.join(', '));
 const fks = (await a.query(`SELECT conrelid::regclass::text AS child, confrelid::regclass::text AS parent FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace AND conrelid <> confrelid`)).rows
   .map((r) => ({ child: r.child.replace('public.', ''), parent: r.parent.replace('public.', '') }))
-  .filter((r) => BACKUP_TABLES.includes(r.child) && BACKUP_TABLES.includes(r.parent) && r.child.startsWith('finance_'));
+  .filter((r) => BACKUP_TABLES.includes(r.child) && BACKUP_TABLES.includes(r.parent) && /^(finance|recurring)_/.test(r.child));
 check('finance tables come after the tables they point at', fks.length > 0 && fks.every((r) => BACKUP_TABLES.indexOf(r.parent) < BACKUP_TABLES.indexOf(r.child)), JSON.stringify(fks));
 
 // ── Backup ───────────────────────────────────────────────────────────
@@ -69,6 +72,7 @@ const done = await restoreBackup(parseBackup(text));
 check('restore without failures', Object.keys(done.failed).length === 0, JSON.stringify(done.failed));
 check('events, links and rules restored', (await count(b, 'finance_events')) === EVENTS && (await count(b, 'finance_account_links')) === 1 && (await count(b, 'finance_rules')) === 1);
 check('link between events restored', (await b.query(`SELECT 1 FROM public.finance_events WHERE source_event_id = 'e1' AND linked_event_id IS NOT NULL`)).rows.length === 1);
+check('recurring schedule and its answer restored', (await b.query(`SELECT 1 FROM public.recurring_entries e JOIN public.recurring_transactions r ON r.id = e.recurring_id WHERE r.account_id = '${uid(1)}' AND e.transaction_id = '${uid(5)}'`)).rows.length === 1);
 check('sources and log reported as not restorable', done.skipped.join() === 'finance_sources,finance_sync_log' && (await count(b, 'finance_sources')) === 0);
 
 // ── Restore where the source still exists ────────────────────────────

@@ -12,6 +12,7 @@
     "test:migration": "node scripts/test-migration.mjs",
     "test:shortcut": "node scripts/test-shortcut.mjs",
     "test:capture": "node scripts/test-capture.mjs",
+    "test:recurring": "node --no-warnings scripts/test-recurring.mjs",
     "test:automation": "node --no-warnings scripts/test-finance-automation.mjs",
     "test:google": "node scripts/test-google-connections.mjs",
     "test:logic": "node --no-warnings scripts/test-logic.mjs",

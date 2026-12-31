@@ -21,6 +21,8 @@ interface AttentionInput {
   locale: Locale;
   budget: BudgetSummary | null;
   debts: Debt[];
+  /** Recurring drafts waiting for an answer. */
+  recurring: number;
   goals: LifeGoal[];
   applications: Application[];
   decisions: Parameters<typeof isDueForReview>[0][];
@@ -29,9 +31,9 @@ interface AttentionInput {
 const DAYS_AHEAD = 3;
 const GOAL_DAYS_AHEAD = 7;
 
-/** The budget first, then everything with a date (oldest first), then decisions to review. */
+/** The budget first, then recurring drafts, then everything with a date (oldest first), then decisions to review. */
 export function attentionItems(
-  { today, locale, budget, debts, goals, applications, decisions }: AttentionInput,
+  { today, locale, budget, debts, recurring, goals, applications, decisions }: AttentionInput,
   t: (k: TranslationKey, vars?: Record<string, string | number>) => string,
 ): AttentionItem[] {
   const soon = addDays(today, DAYS_AHEAD);
@@ -73,6 +75,7 @@ export function attentionItems(
       text: t(over ? 'home_alert_budget_over' : 'home_alert_budget_near', { budget: budgetTitle(budget, t), pct: budget.pct }),
     });
   }
+  if (recurring) items.push({ id: 'recurring', icon: 'repeat', href: '/finance/recurring', tone: 'neutral', text: t('home_alert_recurring', { count: recurring }) });
   items.push(...dated.map(({ date: _date, ...item }) => item));
   if (toReview) items.push({ id: 'decisions', icon: 'compass', href: '/self/decisions', tone: 'neutral', text: t('home_alert_decisions', { count: toReview }) });
   return items;

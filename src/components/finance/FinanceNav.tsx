@@ -13,6 +13,7 @@ export function FinanceNav() {
         { href: '/finance', label: t('fin_tab_overview') },
         { href: '/finance/transactions', label: t('fin_tab_transactions') },
         { href: '/finance/budget', label: t('fin_tab_budget') },
+        { href: '/finance/recurring', label: t('fin_tab_recurring') },
         { href: '/finance/accounts', label: t('fin_tab_accounts') },
         { href: '/finance/automation', label: t('fin_tab_automation') },
         { href: '/finance/savings', label: t('fin_tab_savings') },

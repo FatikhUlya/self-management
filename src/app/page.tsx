@@ -40,6 +40,7 @@ import { mealsStore, totals } from '@/lib/data/tables/health';
 import { lifeGoalsStore, goalTargetsStore, toggleTarget, statusOf, periodStart, type GoalTarget } from '@/lib/data/tables/lifeGoals';
 import { decisionsStore } from '@/lib/data/tables/self';
 import { applicationsStore } from '@/lib/data/tables/career';
+import { dueDrafts, recurringEntriesStore, schedulesStore } from '@/lib/data/tables/recurring';
 import { attentionItems } from '@/lib/attention';
 import { useGoogleEvents } from '@/lib/google/useGoogle';
 import { googleEventTimes, lifeosIdOf } from '@/lib/google/calendar';
@@ -88,6 +89,8 @@ export default function HomePage() {
   const txs = useTable(transactionsStore);
   const budgets = useTable(budgetsStore).items;
   const debts = useTable(debtsStore).items;
+  const schedules = useTable(schedulesStore).items;
+  const recurringEntries = useTable(recurringEntriesStore);
   const meals = useTable(mealsStore);
   const { targets: nutrition } = useTargets();
   const goals = useTable(lifeGoalsStore).items;
@@ -149,7 +152,8 @@ export default function HomePage() {
     .sort((a, b) => Number(a.done) - Number(b.done) || (a.period_type === 'day' ? -1 : 1));
 
   // ── Needs attention (today only)
-  const alerts = isToday ? attentionItems({ today, locale, budget, debts, goals, applications, decisions }, t) : [];
+  const recurring = isToday && recurringEntries.status === 'ready' ? dueDrafts(schedules, recurringEntries.items, debts, date).length : 0;
+  const alerts = isToday ? attentionItems({ today, locale, budget, debts, recurring, goals, applications, decisions }, t) : [];
   const shownAlerts = allAlerts ? alerts : alerts.slice(0, ALERTS_SHOWN);
 
   const n = (v: number) => formatNumber(Math.round(v), locale);

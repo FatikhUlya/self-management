@@ -75,6 +75,7 @@ check('applications: not late on the day itself', career.isLate(app('wishlist', 
 // ── Perlu perhatian
 const items = attentionItems({
   today: TODAY, locale: 'id', budget: { ...one, spent: 950_000, pct: 95 },
+  recurring: 0,
   debts: [
     { id: 'late', name: 'Motor', next_due_date: '2026-12-05', remaining_amount: 300_000, monthly_installment: 500_000 },
     { id: 'paid', name: 'Lunas', next_due_date: '2026-12-05', remaining_amount: 0 },
@@ -89,7 +90,9 @@ const items = attentionItems({
 }, t);
 check('attention: overdue items stay, oldest first', items.map((x) => x.id), ['budget', 'goal-g', 'debt-late', 'app-wishlist2026-12-20', 'app-wishlist2027-01-02']);
 check('attention: never asks more than what is left of a debt', /300\.000/.test(items[2].text), true);
-check('attention: a full budget is not "over"', attentionItems({ today: TODAY, locale: 'id', budget: { ...one, spent: 1_000_000, pct: 100 }, debts: [], goals: [], applications: [], decisions: [] }, t)[0].tone, 'warning');
+check('attention: a full budget is not "over"', attentionItems({ today: TODAY, locale: 'id', budget: { ...one, spent: 1_000_000, pct: 100 }, debts: [], recurring: 0, goals: [], applications: [], decisions: [] }, t)[0].tone, 'warning');
+
+check('attention: recurring drafts are one line', attentionItems({ today: TODAY, locale: 'id', budget: null, debts: [], recurring: 3, goals: [], applications: [], decisions: [] }, t).map((x) => [x.href, x.text]), [['/finance/recurring', '3 transaksi rutin perlu dicatat']]);
 
 // ── Inbox
 const amounts = { 'Utang ke teman 50rb': 50_000, 'bayar 1,5jt': 1_500_000, 'Rp50.000 untuk parkir': 50_000, 'beli buku 120.000.': 120_000, 'rp 7500': 7_500, 'jam 9 di lantai 2': null, 'tahun 2027': null, '5 karya': null };

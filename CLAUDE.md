@@ -21,6 +21,7 @@ This is a personal life-management app built with Next.js 14 (App Router), TypeS
 | `npm run test:migration` | Runs migrations 001–030 on PGlite and checks that the old data survives. |
 | `npm run test:shortcut` | Tests migration 031 (iPhone Shortcut token and habit functions) on PGlite. |
 | `npm run test:capture` | Tests migration 036 (iPhone quick capture: its token, limits, duplicates) and its undo on PGlite. |
+| `npm run test:recurring` | Tests migration 037 (recurring transactions), its undo, and the drafts: month ends, missed dates, duplicates, installments. |
 | `npm run test:automation` | Tests migration 032 (automatic finance recording) and the parser on PGlite. |
 | `npm run test:google` | Tests migration 034 (Google Calendar connection kept on the server) on PGlite. |
 | `npm run test:principles` | Tests migration 035 (schedule of a principle) and its undo on PGlite. |
@@ -49,6 +50,7 @@ src/lib/data/useTableActions  add/update/remove with toasts; remove has Undo (6 
 src/lib/i18n/{id,en}.ts       All UI text; TranslationKey is checked by the compiler
 src/lib/date.ts, format.ts    Local dates (never toISOString().slice), numbers, money
 src/lib/navigation.ts         Modules, groups, bottom bar
+src/lib/data/tables/recurring.ts  Recurring schedules and the drafts they give; drafts are worked out, never stored
 src/lib/search.ts             What global search (Ctrl/Cmd+K) looks in and where a result opens; a new kind of item goes here
 src/lib/capture.ts            Reads one line in Quick add as a draft transaction, task or note (rules only, on the device)
 src/lib/about.ts              Sections of Tentang Saya and its Markdown export; private sections are off on every visit
