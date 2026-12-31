@@ -12,6 +12,7 @@ import { SaveBar, saveBarForm } from '@/components/ui/SaveBar';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
+import { PrinciplesCheck } from '@/components/journal/PrinciplesCheck';
 import { ReviewsNav } from '@/components/reviews/ReviewsNav';
 import { ReviewStats } from '@/components/reviews/ReviewStats';
 import { cn } from '@/lib/utils';
@@ -21,6 +22,7 @@ import { usePersistentState } from '@/lib/hooks/usePersistentState';
 import { isValidISODate, todayISO } from '@/lib/date';
 import { getPeriod, shiftPeriod, type PeriodType } from '@/lib/period';
 import { useTable } from '@/lib/data/store';
+import { principlesStore, principlesForReview } from '@/lib/data/tables/principles';
 import type { Json } from '@/lib/supabase/types';
 import {
   reviewsStore, reviewOf, answersOf, archiveOf, saveReview, ANSWER_KEYS, ANSWER_LABEL, OLD_ANSWER_LABEL, REVIEW_TYPES,
@@ -111,6 +113,7 @@ export default function ReviewPeriodPage() {
   const oldKeys = Object.keys(saved.answers).filter((k) => !(ANSWER_KEYS as readonly string[]).includes(k));
   const archive = review ? archiveOf(review) : null;
   const future = range.start > today;
+  const hasPrinciples = principlesForReview(useTable(principlesStore).items, type).length > 0;
 
   return (
     <div className="mx-auto max-w-content space-y-5 pb-24">
@@ -153,6 +156,12 @@ export default function ReviewPeriodPage() {
                 </Field>
               ))}
             </Card>
+
+            {!future && hasPrinciples && (
+              <Card as="section" aria-label={t('rv_principles')}>
+                <PrinciplesCheck date={range.end} period={{ type, title: t('rv_principles') }} />
+              </Card>
+            )}
 
             {oldKeys.length > 0 && (
               <Card as="section" className="space-y-4" aria-labelledby="rv-old">

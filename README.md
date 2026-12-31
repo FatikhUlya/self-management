@@ -11,7 +11,7 @@ The UI is bilingual (Indonesian by default, English available in Settings).
 | Home (Beranda) | `/` | One day at a glance: tasks, habits, events, journal, money, health, goal targets, and items that need attention |
 | Tasks | `/tasks` (+ `calendar`, `projects`, `inbox`) | Tasks, calendar with Google events, projects with milestones, inbox notes |
 | Habits | `/habits` (+ `calendar`, `stats`) | Daily check-off, calendar, streaks and statistics |
-| Journal | `/journal` (+ `archive`) | Daily entry with daily review and principles check |
+| Journal | `/journal` (+ `archive`) | Two-minute daily entry; details and up to three daily principles in turn are optional |
 | Goals | `/goals` (+ `library`, `compass`, `review`) | This year's goals with period targets, goal library, vision and mission |
 | Reviews (Evaluasi) | `/reviews` (+ `lessons`, `history`) | Weekly to yearly reviews, lessons learned |
 | Finance | `/finance` (+ `transactions`, `accounts`, `budget`, `savings`, `wishlist`) | Transactions, accounts, assets and debts, budgets, savings, wishlist |

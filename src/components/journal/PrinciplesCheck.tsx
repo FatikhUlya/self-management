@@ -1,6 +1,7 @@
 'use client';
 
-// Daily evaluation: was each active principle kept today? "Broken" asks
+// Was each of these principles kept? The journal asks about the day's (three at
+// most), a review about those of its period. "Broken" asks
 // (optionally) why and what to do differently.
 import { useState } from 'react';
 import Link from 'next/link';
@@ -11,15 +12,23 @@ import { Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { useT } from '@/lib/i18n/context';
+import type { PeriodType } from '@/lib/period';
 import { useTable } from '@/lib/data/store';
 import {
-  principlesStore, principleLogsStore, comparePrinciples, isActivePrinciple, principleText,
+  principlesStore, principleLogsStore, isActivePrinciple, principleText, principlesForReview, principlesOn, reminderOn,
   type Principle, type PrincipleStatus,
 } from '@/lib/data/tables/principles';
 
 type Choice = '' | 'followed' | 'missed';
 
-export function PrinciplesCheck({ date }: { date: string }) {
+interface PrinciplesCheckProps {
+  /** The day the answers are kept under: the day itself, or the last day of the period. */
+  date: string;
+  /** Set in a review: the kind of period it covers. */
+  period?: { type: PeriodType; title: string };
+}
+
+export function PrinciplesCheck({ date, period }: PrinciplesCheckProps) {
   const t = useT();
   const toast = useToast();
   const principles = useTable(principlesStore);
@@ -28,7 +37,8 @@ export function PrinciplesCheck({ date }: { date: string }) {
   const [reason, setReason] = useState('');
   const [improvement, setImprovement] = useState('');
 
-  const active = principles.items.filter(isActivePrinciple).sort(comparePrinciples);
+  const active = period ? principlesForReview(principles.items, period.type) : principlesOn(principles.items, logs, date);
+  const reminder = period ? null : reminderOn(principles.items, date);
   const logOf = (p: Principle) => logs.find((l) => l.rule_id === p.id && l.date === date);
   const kept = active.filter((p) => logOf(p)?.status === 'followed').length;
 
@@ -59,7 +69,9 @@ export function PrinciplesCheck({ date }: { date: string }) {
     void write(p, next || null);
   };
 
-  if (principles.status === 'ready' && active.length === 0) {
+  // A review without principles of its period has nothing to ask.
+  if (period && active.length === 0) return null;
+  if (principles.status === 'ready' && !principles.items.some(isActivePrinciple)) {
     return (
       <p className="text-sm text-fg-muted">
         {t('jr_principles_none')}{' '}
@@ -71,10 +83,17 @@ export function PrinciplesCheck({ date }: { date: string }) {
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-sm font-medium text-fg">{t('jr_principles')}</h3>
-        <span className="text-sm tabular-nums text-fg-muted">{t('jr_principles_kept', { kept, total: active.length })}</span>
+        <h3 className="text-sm font-medium text-fg">{period?.title ?? t('jr_principles')}</h3>
+        {active.length > 0 && <span className="text-sm tabular-nums text-fg-muted">{t('jr_principles_kept', { kept, total: active.length })}</span>}
       </div>
-      <ul className="divide-y divide-border rounded-md border border-border">
+      {reminder && (
+        <p className="rounded-md bg-surface-2 px-3 py-2 text-sm text-fg">
+          <span className="block text-fg-muted">{t('pr_cad_reminder')}</span>
+          {principleText(reminder)}
+        </p>
+      )}
+      {active.length === 0 && <p className="text-sm text-fg-muted">{t('jr_principles_no_daily')}</p>}
+      {active.length > 0 && <ul className="divide-y divide-border rounded-md border border-border">
         {active.map((p) => {
           const log = logOf(p);
           const value: Choice = log?.status === 'followed' ? 'followed' : log?.status === 'missed' ? 'missed' : '';
@@ -98,7 +117,7 @@ export function PrinciplesCheck({ date }: { date: string }) {
             </li>
           );
         })}
-      </ul>
+      </ul>}
 
       <Sheet
         open={Boolean(missed)}

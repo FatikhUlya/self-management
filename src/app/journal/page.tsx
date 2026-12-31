@@ -20,7 +20,7 @@ import { useI18n } from '@/lib/i18n/context';
 import { useDraft, readDraft } from '@/lib/hooks/useDraft';
 import { addDays, formatDate, isValidISODate, todayISO } from '@/lib/date';
 import { useTable } from '@/lib/data/store';
-import { principleLogsStore } from '@/lib/data/tables/principles';
+import { useDayPrinciples } from '@/components/journal/useDayPrinciples';
 import type { Json } from '@/lib/supabase/types';
 import type { TranslationKey } from '@/lib/i18n/id';
 import { journalsStore, journalOn, legacyLines, saveJournal, wellbeingOf, type Journal } from '@/lib/data/tables/journals';
@@ -87,7 +87,7 @@ export default function JournalEntryPage() {
   const [saving, setSaving] = useState(false);
   // Sections stay open while on this day, also when they are emptied again.
   const [opened, setOpened] = useState<Section[]>([]);
-  const checkedPrinciples = useTable(principleLogsStore).items.some((l) => l.date === date);
+  const checkedPrinciples = useDayPrinciples(date).answered;
 
   // Links from the archive and the home page carry ?date=.
   useEffect(() => {

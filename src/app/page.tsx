@@ -16,6 +16,7 @@ import { useToast } from '@/components/ui/Toast';
 import { HomeCard } from '@/components/home/HomeCard';
 import { BackupReminder } from '@/components/home/BackupReminder';
 import { HomeHero } from '@/components/home/HomeHero';
+import { useDayPrinciples } from '@/components/journal/useDayPrinciples';
 import { TaskSheet } from '@/components/tasks/TaskSheet';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { DayChecks } from '@/components/habits/DayChecks';
@@ -34,7 +35,6 @@ import { projectsStore } from '@/lib/data/tables/projects';
 import { habitsStore, habitLogsStore, indexLogs, isArchived, activeOn, isDoneOn, compareHabits, dayProgress, weekTargetMet } from '@/lib/data/tables/habits';
 import { eventsStore, eventOn } from '@/lib/data/tables/events';
 import { journalsStore, journalOn, hasWriting, journalText } from '@/lib/data/tables/journals';
-import { principlesStore, principleLogsStore, isActivePrinciple } from '@/lib/data/tables/principles';
 import { transactionsStore, budgetsStore, debtsStore, cashflow, budgetSummary, budgetTitle } from '@/lib/data/tables/money';
 import { mealsStore, totals } from '@/lib/data/tables/health';
 import { lifeGoalsStore, goalTargetsStore, toggleTarget, statusOf, periodStart, type GoalTarget } from '@/lib/data/tables/lifeGoals';
@@ -84,8 +84,7 @@ export default function HomePage() {
   const habitActions = useHabitActions();
   const events = useTable(eventsStore).items;
   const journals = useTable(journalsStore);
-  const principles = useTable(principlesStore).items;
-  const principleLogs = useTable(principleLogsStore).items;
+  const dayPrinciples = useDayPrinciples(date);
   const txs = useTable(transactionsStore);
   const budgets = useTable(budgetsStore).items;
   const debts = useTable(debtsStore).items;
@@ -128,8 +127,6 @@ export default function HomePage() {
 
   // ── Journal
   const entry = journalOn(journals.items, date);
-  const activePrinciples = principles.filter(isActivePrinciple);
-  const kept = principleLogs.filter((l) => l.date === date && l.status === 'followed' && activePrinciples.some((p) => p.id === l.rule_id)).length;
 
   // ── Money: this day, all of this month, and the monthly budgets with their own categories
   const dayFlow = cashflow(txs.items, date, date);
@@ -265,7 +262,7 @@ export default function HomePage() {
           </div>
         </HomeCard>
 
-        <HomeCard title={t('mod_journal')} href={`/journal?date=${date}`} meta={kept ? t('home_principles_kept', { kept, total: activePrinciples.length }) : null}>
+        <HomeCard title={t('mod_journal')} href={`/journal?date=${date}`} meta={dayPrinciples.kept ? t('home_principles_kept', { kept: dayPrinciples.kept, total: dayPrinciples.total }) : null}>
           {journals.status === 'error' ? (
             <CardFailed onRetry={() => void journalsStore.reload()} />
           ) : journals.status !== 'ready' ? (
