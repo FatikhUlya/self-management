@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
 import { DateNavigator } from '@/components/ui/DateNavigator';
 import { StatCard } from '@/components/ui/StatCard';
@@ -10,6 +11,7 @@ import { List, ListItem } from '@/components/ui/ListItem';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
+import { DayChecks } from '@/components/habits/DayChecks';
 import { HabitsNav } from '@/components/habits/HabitsNav';
 import { HabitRow } from '@/components/habits/HabitRow';
 import { HabitSheet } from '@/components/habits/HabitSheet';
@@ -86,49 +88,50 @@ export default function HabitsTodayPage() {
         <ErrorState description={failed.message} onRetry={() => { void habitsStore.reload(); void habitLogsStore.reload(); }} />
       ) : loading ? (
         <SkeletonList rows={4} label={t('ui_loading')} />
-      ) : active.length === 0 ? (
-        <EmptyState
-          icon="repeat"
-          title={t('hab_empty')}
-          description={t('hab_empty_hint')}
-          action={{ label: t('hab_add'), onClick: openNew, icon: 'plus' }}
-        />
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-3">
-            <StatCard
-              label={date === today ? t('hab_stat_today') : t('hab_stat_day')}
-              value={`${done}/${total}`}
-              tone={total > 0 && done === total ? 'success' : 'default'}
-            />
-            <StatCard label={t('hab_stat_7d')} value={weekAvg === null ? '–' : `${weekAvg}%`} />
-            <StatCard
-              label={t('hab_stat_best_streak')}
-              value={bestStreak ? String(bestStreak.count) : '0'}
-              unit={bestStreak?.unit === 'week' ? t('hab_unit_weeks') : t('hab_unit_days')}
-              hint={bestStreak?.name}
-            />
-          </div>
-
-          {shown.length === 0 ? (
-            <EmptyState icon="filter" title={t('ui_no_results')} description={t('hab_no_area_hint')} />
-          ) : (
-            <List label={t('mod_habits')}>
-              {shown.map((h) => (
-                <HabitRow
-                  key={h.id}
-                  habit={h}
-                  index={index}
-                  date={date}
-                  today={today}
-                  onToggle={(habit, d) => void toggle(habit, d)}
-                  onOpen={openHabit}
-                  onArchive={(habit, a) => void setArchived(habit, a)}
-                  onDelete={askDelete}
-                />
-              ))}
-            </List>
+          {active.length > 0 && (
+            <div className="grid grid-cols-3 gap-3">
+              <StatCard
+                label={date === today ? t('hab_stat_today') : t('hab_stat_day')}
+                value={`${done}/${total}`}
+                tone={total > 0 && done === total ? 'success' : 'default'}
+              />
+              <StatCard label={t('hab_stat_7d')} value={weekAvg === null ? '–' : `${weekAvg}%`} />
+              <StatCard
+                label={t('hab_stat_best_streak')}
+                value={bestStreak ? String(bestStreak.count) : '0'}
+                unit={bestStreak?.unit === 'week' ? t('hab_unit_weeks') : t('hab_unit_days')}
+                hint={bestStreak?.name}
+              />
+            </div>
           )}
+
+          <Card as="section" className="space-y-5" aria-labelledby="routine-title">
+            <h2 id="routine-title" className="text-base font-medium text-fg">{date === today ? t('hab_routine_today') : t('hab_routine_day')}</h2>
+            {active.length === 0 ? (
+              <EmptyState compact icon="repeat" title={t('hab_empty')} description={t('hab_empty_hint')} action={{ label: t('hab_add'), onClick: openNew, icon: 'plus' }} />
+            ) : shown.length === 0 ? (
+              <EmptyState compact icon="filter" title={t('ui_no_results')} description={t('hab_no_area_hint')} />
+            ) : (
+              <List label={t('mod_habits')} className="rounded-lg shadow-none">
+                {shown.map((h) => (
+                  <HabitRow
+                    key={h.id}
+                    habit={h}
+                    index={index}
+                    date={date}
+                    today={today}
+                    onToggle={(habit, d) => void toggle(habit, d)}
+                    onOpen={openHabit}
+                    onArchive={(habit, a) => void setArchived(habit, a)}
+                    onDelete={askDelete}
+                  />
+                ))}
+              </List>
+            )}
+            <DayChecks date={date} />
+          </Card>
         </>
       )}
 

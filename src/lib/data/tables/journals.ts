@@ -98,22 +98,26 @@ let chain: Promise<unknown> = Promise.resolve();
 
 /**
  * Writes part of a day's entry, creating it when there is none. Writes run
- * one after another so a check-off and a save never create two entries.
+ * one after another so a check-off and a save never create two entries. Pass
+ * a function to change what is stored at that moment (two quick taps add up).
  */
-export function saveJournal(date: string, patch: JournalPatch): Promise<Journal> {
+export function saveJournal(date: string, change: JournalPatch | ((now: Journal | null) => JournalPatch)): Promise<Journal> {
+  const patchFor = (now: Journal | null) => (typeof change === 'function' ? change(now) : change);
   const run = async (): Promise<Journal> => {
     const existing = journalOn(journalsStore.getSnapshot().items, date);
     if (existing) {
+      const patch = patchFor(existing);
       await journalsStore.update(existing.id, patch);
       return { ...existing, ...patch };
     }
     try {
-      return await journalsStore.add({ date, ...patch });
+      return await journalsStore.add({ date, ...patchFor(null) });
     } catch (e) {
       // Another device may have created the day's entry: load it and update.
       await journalsStore.reload();
       const again = journalOn(journalsStore.getSnapshot().items, date);
       if (!again) throw e;
+      const patch = patchFor(again);
       await journalsStore.update(again.id, patch);
       return { ...again, ...patch };
     }
@@ -122,3 +126,11 @@ export function saveJournal(date: string, patch: JournalPatch): Promise<Journal>
   chain = next.catch(() => undefined);
   return next;
 }
+
+/** Changes the day's water or prayers; anything else kept in `checks` stays. */
+export const saveChecks = (date: string, change: (now: DailyChecks) => Partial<DailyChecks>) =>
+  saveJournal(date, (j) => ({ checks: { ...obj(j?.checks), ...checksOf(j), ...change(checksOf(j)) } as Json }));
+
+/** Adds text to the end of the day's main field ("Apa yang penting hari ini?"). */
+export const addToReflection = (date: string, text: string) =>
+  saveJournal(date, (j) => ({ reflection: [j?.reflection?.trim(), text.trim()].filter(Boolean).join('\n\n') }));
