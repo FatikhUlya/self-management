@@ -6,13 +6,18 @@ process.env.TZ = 'Asia/Jakarta';
 import { useAppSource } from './ts-hooks.mjs';
 
 useAppSource();
-const [money, habits, tasks, career, { attentionItems }, { id }] = await Promise.all([
+const [money, habits, tasks, career, { attentionItems }, { id }, inbox, goals, automation, { areaLabel }, backup] = await Promise.all([
   import('../src/lib/data/tables/money.ts'),
   import('../src/lib/data/tables/habits.ts'),
   import('../src/lib/data/tables/tasks.ts'),
   import('../src/lib/data/tables/career.ts'),
   import('../src/lib/attention.ts'),
   import('../src/lib/i18n/id.ts'),
+  import('../src/lib/data/tables/inbox.ts'),
+  import('../src/lib/data/tables/lifeGoals.ts'),
+  import('../src/lib/data/tables/automation.ts'),
+  import('../src/lib/areas.ts'),
+  import('../src/lib/backup.ts'),
 ]);
 
 let failures = 0;
@@ -81,6 +86,30 @@ const items = attentionItems({
 check('attention: overdue items stay, oldest first', items.map((x) => x.id), ['budget', 'goal-g', 'debt-late', 'app-wishlist2026-12-20', 'app-wishlist2027-01-02']);
 check('attention: never asks more than what is left of a debt', /300\.000/.test(items[2].text), true);
 check('attention: a full budget is not "over"', attentionItems({ today: TODAY, locale: 'id', budget: { ...one, spent: 1_000_000, pct: 100 }, debts: [], goals: [], applications: [], decisions: [] }, t)[0].tone, 'warning');
+
+// ── Inbox
+const amounts = { 'Utang ke teman 50rb': 50_000, 'bayar 1,5jt': 1_500_000, 'Rp50.000 untuk parkir': 50_000, 'beli buku 120.000.': 120_000, 'rp 7500': 7_500, 'jam 9 di lantai 2': null, 'tahun 2027': null, '5 karya': null };
+check('inbox: only clear amounts are read', Object.keys(amounts).map(inbox.amountIn), Object.values(amounts));
+const note = (status, converted_to = null) => ({ id: 'n', title: 'x', status, converted_to });
+check('inbox: waiting, kept and archived', [note('active'), note('archived', { table: 'ideas', id: 'n' }), note('archived'), note('archived', { table: 'tasks', id: 't' }), note('active', { table: 'tasks', id: 't' })].map(inbox.noteView), ['active', 'kept', 'archived', 'archived', 'active']);
+check('inbox: an unknown target is not a link', inbox.convertedTo(note('archived', { table: 'users', id: 'u' })), null);
+
+// ── Focus goals
+const goal = (id, category, priority_year) => ({ id, category, priority_year, status: 'active' });
+const three = [goal('1', 'career', 2027), goal('2', 'health', 2027), goal('3', 'finance', 2027), goal('4', 'learning', null), goal('5', 'career', null)];
+check('goals: a fourth area does not fit, replacing one does', [three[3], three[4]].map((g) => goals.hasFocusRoom(three, g, 2027)), [false, true]);
+check('goals: another year is empty', goals.hasFocusRoom(three, three[3], 2028), true);
+
+// ── Automatic transactions
+const event = (state, amount) => ({ state, amount });
+check('automation: without an amount is not counted', [event('review', 1), event('review', null), event('failed', 1), event('recorded', 1)].map(automation.readyToCheck), [true, false, true, false]);
+
+// ── Areas
+check('areas: the same area has one name', [areaLabel('Agama', t), areaLabel('Karir', t), areaLabel('Sosial & Keluarga', t)], [t(goals.GOAL_CATEGORY_LABEL.spiritual), t(goals.GOAL_CATEGORY_LABEL.career), t(goals.GOAL_CATEGORY_LABEL.relationship)]);
+check('areas: an old typed area stays as it is', [areaLabel('Area lama', t), areaLabel(null, t), areaLabel('toString', t)], ['Area lama', '', 'toString']);
+
+// ── Backup reminder
+check('backup: due when never made or older than 30 days', [null, '2026-11-30T05:00:00Z', '2026-12-01T05:00:00Z', 'rusak'].map((d) => backup.backupDue(d, TODAY)), [true, true, false, true]);
 
 console.log(failures ? `\n${failures} failed` : '\nAll passed');
 process.exit(failures ? 1 : 0);
