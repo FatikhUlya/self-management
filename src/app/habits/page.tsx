@@ -22,7 +22,7 @@ import {
   habitsStore, habitLogsStore, compareHabits, dayProgress, dayScore, indexLogs, isArchived, streakOf,
   type Habit,
 } from '@/lib/data/tables/habits';
-import { PROJECT_AREA_LABEL } from '@/lib/data/tables/projects';
+import { areaLabel } from '@/lib/areas';
 
 export default function HabitsTodayPage() {
   const { t } = useI18n();
@@ -76,10 +76,7 @@ export default function HabitsTodayPage() {
             className="sm:w-56"
             options={[
               { value: '', label: t('hab_all_areas') },
-              ...areas.map((a) => {
-                const key = PROJECT_AREA_LABEL[a as keyof typeof PROJECT_AREA_LABEL];
-                return { value: a, label: key ? t(key) : a };
-              }),
+              ...areas.map((a) => ({ value: a, label: areaLabel(a, t) })),
             ]}
           />
         )}

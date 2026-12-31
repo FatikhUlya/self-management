@@ -22,12 +22,13 @@ import { MilestoneSheet } from '@/components/tasks/MilestoneSheet';
 import { useDeleteProject } from '@/components/tasks/useDeleteProject';
 import { useI18n } from '@/lib/i18n/context';
 import { formatDate, todayISO } from '@/lib/date';
+import { areaLabel } from '@/lib/areas';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import { tasksStore, compareTasks, isOpen, type Task } from '@/lib/data/tables/tasks';
 import {
   projectsStore, milestonesStore, milestoneData, type Milestone, type MilestoneStatus,
-  MILESTONE_STATUS_LABEL, PROJECT_AREA_LABEL, PROJECT_STATUS_LABEL, type ProjectStatus,
+  MILESTONE_STATUS_LABEL, PROJECT_STATUS_LABEL, type ProjectStatus,
 } from '@/lib/data/tables/projects';
 import { lifeGoalsStore } from '@/lib/data/tables/lifeGoals';
 
@@ -84,7 +85,7 @@ export default function ProjectDetailPage() {
     );
   }
 
-  const area = project.area && project.area in PROJECT_AREA_LABEL ? t(PROJECT_AREA_LABEL[project.area as keyof typeof PROJECT_AREA_LABEL]) : project.area;
+  const area = areaLabel(project.area, t);
   const statusKey = (project.status ?? 'active') as ProjectStatus;
 
   const stepsToTasks = async (m: Milestone) => {

@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { createTableStore, type Item } from '../store';
 import { tasksStore } from './tasks';
+import { AREA } from '@/lib/areas';
 import { getPeriod, type PeriodType } from '@/lib/period';
 import type { TranslationKey } from '@/lib/i18n/id';
 
@@ -12,26 +13,10 @@ export type Savings = Item<'financial_goals'>;
 
 export const GOAL_CATEGORIES = ['finance', 'health', 'career', 'business', 'relationship', 'spiritual', 'learning', 'lifestyle'] as const;
 export type GoalCategory = (typeof GOAL_CATEGORIES)[number];
-export const GOAL_CATEGORY_LABEL: Record<GoalCategory, TranslationKey> = {
-  finance: 'gcat_finance',
-  health: 'gcat_health',
-  career: 'gcat_career',
-  business: 'gcat_business',
-  relationship: 'gcat_relationship',
-  spiritual: 'gcat_spiritual',
-  learning: 'gcat_learning',
-  lifestyle: 'gcat_lifestyle',
-};
-export const GOAL_CATEGORY_ICON: Record<GoalCategory, string> = {
-  finance: 'wallet',
-  health: 'dumbbell',
-  career: 'briefcase',
-  business: 'trendingUp',
-  relationship: 'heart',
-  spiritual: 'compass',
-  learning: 'book',
-  lifestyle: 'globe',
-};
+const fromArea = <K extends 'label' | 'icon'>(k: K) =>
+  Object.fromEntries(GOAL_CATEGORIES.map((c) => [c, AREA[c][k]])) as Record<GoalCategory, (typeof AREA)[GoalCategory][K]>;
+export const GOAL_CATEGORY_LABEL = fromArea('label');
+export const GOAL_CATEGORY_ICON = fromArea('icon');
 
 export const GOAL_STATUSES = ['idea', 'active', 'achieved', 'dropped'] as const;
 export type GoalStatus = (typeof GOAL_STATUSES)[number];

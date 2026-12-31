@@ -6,12 +6,13 @@ import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { areaLabel } from '@/lib/areas';
 import { useT } from '@/lib/i18n/context';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import {
   projectsStore, type Project, type ProjectStatus,
-  PROJECT_AREAS, PROJECT_AREA_LABEL, PROJECT_STATUSES, PROJECT_STATUS_LABEL,
+  PROJECT_AREAS, PROJECT_STATUSES, PROJECT_STATUS_LABEL,
 } from '@/lib/data/tables/projects';
 import { lifeGoalsStore, linkableGoals } from '@/lib/data/tables/lifeGoals';
 
@@ -49,7 +50,7 @@ export function ProjectSheet({ open, onClose, project, initialName, onSaved, onD
   }, [open, project?.id]);
 
   const areaOptions = useMemo(() => {
-    const known = PROJECT_AREAS.map((a) => ({ value: a, label: t(PROJECT_AREA_LABEL[a]) }));
+    const known = PROJECT_AREAS.map((a) => ({ value: a, label: areaLabel(a, t) }));
     const custom = area && !(PROJECT_AREAS as readonly string[]).includes(area) ? [{ value: area, label: area }] : [];
     return [{ value: '', label: t('ui_none') }, ...known, ...custom];
   }, [area, t]);

@@ -9,11 +9,12 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { NumberInput } from '@/components/ui/NumberInput';
+import { areaLabel } from '@/lib/areas';
 import { useT } from '@/lib/i18n/context';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import { habitsStore, frequencyOf, targetOf, type Habit, type HabitFrequency } from '@/lib/data/tables/habits';
-import { PROJECT_AREAS, PROJECT_AREA_LABEL } from '@/lib/data/tables/projects';
+import { PROJECT_AREAS } from '@/lib/data/tables/projects';
 import { lifeGoalsStore, linkableGoals } from '@/lib/data/tables/lifeGoals';
 
 interface HabitSheetProps {
@@ -48,7 +49,7 @@ export function HabitSheet({ open, onClose, habit, onArchive, onDelete }: HabitS
   }, [open, habit?.id]);
 
   const areaOptions = useMemo(() => {
-    const known = PROJECT_AREAS.map((a) => ({ value: a, label: t(PROJECT_AREA_LABEL[a]) }));
+    const known = PROJECT_AREAS.map((a) => ({ value: a, label: areaLabel(a, t) }));
     const custom = area && !(PROJECT_AREAS as readonly string[]).includes(area) ? [{ value: area, label: area }] : [];
     return [{ value: '', label: t('ui_none') }, ...known, ...custom];
   }, [area, t]);
