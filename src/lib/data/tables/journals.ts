@@ -134,3 +134,13 @@ export const saveChecks = (date: string, change: (now: DailyChecks) => Partial<D
 /** Adds text to the end of the day's main field ("Apa yang penting hari ini?"). */
 export const addToReflection = (date: string, text: string) =>
   saveJournal(date, (j) => ({ reflection: [j?.reflection?.trim(), text.trim()].filter(Boolean).join('\n\n') }));
+
+/** Takes back addToReflection, unless that day was edited since. */
+export async function undoReflection(saved: Journal, before: Journal | null): Promise<void> {
+  const now = journalsStore.get(saved.id);
+  if (!now) return;
+  if (now.reflection !== saved.reflection) throw new Error('journal changed');
+  const rest = { ...now, reflection: before?.reflection ?? null };
+  if (!before && !now.checks && !hasWriting(rest)) await journalsStore.remove(now.id);
+  else await journalsStore.update(now.id, { reflection: rest.reflection });
+}

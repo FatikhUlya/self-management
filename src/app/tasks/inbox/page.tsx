@@ -14,17 +14,26 @@ import { SkeletonList } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { TasksNav } from '@/components/tasks/TasksNav';
 import { NoteSheet } from '@/components/tasks/NoteSheet';
-import { TaskSheet } from '@/components/tasks/TaskSheet';
+import { ProcessNotes } from '@/components/tasks/ProcessNotes';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
 import { formatTimestamp } from '@/lib/date';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
-import { notesStore, convertedTo, type Note } from '@/lib/data/tables/inbox';
-import { projectsStore } from '@/lib/data/tables/projects';
+import type { TranslationKey } from '@/lib/i18n/id';
+import { notesStore, convertedHref, convertedTo, noteView, type ConvertedTable, type Note, type NoteView } from '@/lib/data/tables/inbox';
 
-const VIEWS = ['active', 'archived'] as const;
-type View = (typeof VIEWS)[number];
+const VIEWS = ['active', 'kept', 'archived'] as const satisfies readonly NoteView[];
+const EMPTY: Record<NoteView, TranslationKey> = { active: 'inbox_empty', kept: 'inbox_empty_kept', archived: 'inbox_empty_archived' };
+const BECAME: Record<ConvertedTable, TranslationKey> = {
+  tasks: 'inbox_became_task',
+  projects: 'inbox_became_project',
+  transactions: 'inbox_became_transaction',
+  debts: 'inbox_became_debt',
+  journals: 'inbox_became_journal',
+  self_profile_items: 'inbox_became_profile',
+  ideas: 'inbox_became_note',
+};
 
 export default function InboxPage() {
   const { t, locale } = useI18n();
@@ -32,15 +41,14 @@ export default function InboxPage() {
   const toast = useToast();
   const { items, status, error } = useTable(notesStore);
   const actions = useTableActions(notesStore);
-  const projectActions = useTableActions(projectsStore);
-  const [view, setView] = usePersistentState<View>('tasks:inbox:view', 'active', VIEWS);
+  const [view, setView] = usePersistentState<NoteView>('tasks:inbox:view', 'active', VIEWS);
   const [quick, setQuick] = useState('');
   const [sheet, setSheet] = useState<{ open: boolean; note: Note | null }>({ open: false, note: null });
-  const [toTask, setToTask] = useState<Note | null>(null);
+  const [processing, setProcessing] = useState<string | null>(null);
 
-  const active = items.filter((n) => n.status !== 'archived');
-  const archived = items.filter((n) => n.status === 'archived');
-  const shown = (view === 'active' ? active : archived).slice().sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+  const newest = items.slice().sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+  const active = newest.filter((n) => noteView(n) === 'active');
+  const shown = newest.filter((n) => noteView(n) === view);
 
   const addQuick = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,16 +58,14 @@ export default function InboxPage() {
     if (!(await actions.add({ title, status: 'active' }))) setQuick(title);
   };
 
-  const archive = (n: Note, to: 'archived' | 'active') => {
-    void actions.update(n.id, { status: to }).then((ok) => ok && toast.success(to === 'archived' ? t('inbox_archived') : t('inbox_restored')));
+  const restore = (n: Note) => {
+    const kept = noteView(n) === 'kept';
+    void actions.update(n.id, { status: 'active', ...(kept ? { converted_to: null } : {}) }).then((ok) => ok && toast.success(t('inbox_restored')));
   };
-
-  const makeProject = async (n: Note) => {
-    const project = await projectActions.add({ name: n.title, status: 'active', description: n.notes, area: n.area });
-    if (!project) return;
-    await actions.update(n.id, { status: 'archived', converted_to: { table: 'projects', id: project.id } });
-    toast.success(t('inbox_made_project'));
-    router.push(`/tasks/projects/${project.id}`);
+  const archive = (n: Note) => {
+    void actions.update(n.id, { status: 'archived', ...(noteView(n) === 'kept' ? { converted_to: null } : {}) }).then((ok) => {
+      if (ok) toast.undoable(t('inbox_archived'), { onUndo: () => void actions.update(n.id, { status: n.status, converted_to: n.converted_to }), onCommit: () => undefined });
+    });
   };
 
   return (
@@ -80,6 +86,7 @@ export default function InboxPage() {
         onChange={setView}
         options={[
           { value: 'active', label: t('inbox_view_active'), count: active.length || undefined },
+          { value: 'kept', label: t('inbox_view_kept') },
           { value: 'archived', label: t('inbox_view_archived') },
         ]}
       />
@@ -97,13 +104,14 @@ export default function InboxPage() {
       ) : shown.length === 0 ? (
         <EmptyState
           icon="inbox"
-          title={view === 'active' ? t('inbox_empty') : t('inbox_empty_archived')}
-          description={view === 'active' ? t('inbox_empty_hint') : undefined}
+          title={t(EMPTY[view])}
+          description={view === 'active' ? t('inbox_empty_hint') : view === 'kept' ? t('inbox_empty_kept_hint') : undefined}
         />
       ) : (
         <List label={t('task_tab_inbox')}>
           {shown.map((n) => {
             const conv = convertedTo(n);
+            const href = conv && convertedHref(conv);
             return (
               <ListItem
                 key={n.id}
@@ -111,26 +119,21 @@ export default function InboxPage() {
                 meta={[
                   n.created_at ? <span key="c">{formatTimestamp(n.created_at, locale)}</span> : null,
                   n.notes ? <span key="n" className="line-clamp-1">{n.notes}</span> : null,
-                  conv ? <Badge key="v" tone="success">{conv.table === 'tasks' ? t('inbox_became_task') : t('inbox_became_project')}</Badge> : null,
+                  conv && view !== 'kept' ? <Badge key="v" tone="success">{t(BECAME[conv.table])}</Badge> : null,
                 ].filter(Boolean)}
                 onClick={() => setSheet({ open: true, note: n })}
                 trailing={
                   view === 'active' ? (
-                    <Button size="sm" variant="secondary" onClick={() => setToTask(n)}>
-                      {t('inbox_to_task')}
+                    <Button size="sm" variant="secondary" onClick={() => setProcessing(n.id)}>
+                      {t('inbox_process')}
                     </Button>
                   ) : undefined
                 }
                 actions={[
                   { label: t('ui_edit'), icon: 'edit', onSelect: () => setSheet({ open: true, note: n }) },
-                  ...(view === 'active'
-                    ? [
-                        { label: t('inbox_to_task'), icon: 'checkSquare', onSelect: () => setToTask(n) },
-                        { label: t('inbox_to_project'), icon: 'folder', onSelect: () => void makeProject(n) },
-                        { label: t('inbox_archive'), icon: 'package', onSelect: () => archive(n, 'archived') },
-                      ]
-                    : [{ label: t('inbox_restore'), icon: 'undo', onSelect: () => archive(n, 'active') }]),
-                  ...(conv ? [{ label: conv.table === 'tasks' ? t('inbox_open_task') : t('inbox_open_project'), icon: 'externalLink', onSelect: () => router.push(conv.table === 'tasks' ? '/tasks' : `/tasks/projects/${conv.id}`) }] : []),
+                  ...(view !== 'active' ? [{ label: t('inbox_restore'), icon: 'undo', onSelect: () => restore(n) }] : []),
+                  ...(view !== 'archived' ? [{ label: t('inbox_archive'), icon: 'package', onSelect: () => archive(n) }] : []),
+                  ...(href ? [{ label: t('inbox_open_result'), icon: 'externalLink', onSelect: () => router.push(href) }] : []),
                   { label: t('ui_delete'), icon: 'trash', tone: 'danger' as const, onSelect: () => actions.remove(n.id, t('inbox_deleted')) },
                 ]}
               />
@@ -140,15 +143,7 @@ export default function InboxPage() {
       )}
 
       <NoteSheet open={sheet.open} note={sheet.note} onClose={() => setSheet((s) => ({ ...s, open: false }))} />
-      <TaskSheet
-        open={Boolean(toTask)}
-        defaults={{ title: toTask?.title, description: toTask?.notes }}
-        onClose={() => setToTask(null)}
-        onSaved={(task) => {
-          if (toTask) void actions.update(toTask.id, { status: 'archived', converted_to: { table: 'tasks', id: task.id } });
-          toast.success(t('inbox_made_task'));
-        }}
-      />
+      <ProcessNotes notes={active} current={processing} onChange={setProcessing} />
     </div>
   );
 }

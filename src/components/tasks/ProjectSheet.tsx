@@ -22,11 +22,12 @@ interface ProjectSheetProps {
   project?: Project | null;
   /** Prefilled name, e.g. from an inbox note. */
   initialName?: string;
+  initialDescription?: string;
   onSaved?: (project: Project) => void;
   onDelete?: (project: Project) => void;
 }
 
-export function ProjectSheet({ open, onClose, project, initialName, onSaved, onDelete }: ProjectSheetProps) {
+export function ProjectSheet({ open, onClose, project, initialName, initialDescription, onSaved, onDelete }: ProjectSheetProps) {
   const t = useT();
   const actions = useTableActions(projectsStore);
   const goals = useTable(lifeGoalsStore).items;
@@ -44,7 +45,7 @@ export function ProjectSheet({ open, onClose, project, initialName, onSaved, onD
     setArea(project?.area ?? '');
     setStatus((PROJECT_STATUSES as readonly string[]).includes(project?.status ?? '') ? (project!.status as ProjectStatus) : 'active');
     setGoalId(project?.life_goal_id ?? '');
-    setDescription(project?.description ?? '');
+    setDescription(project?.description ?? initialDescription ?? '');
     setNameError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, project?.id]);
