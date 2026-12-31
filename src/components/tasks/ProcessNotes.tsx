@@ -17,7 +17,8 @@ import { TaskSheet } from './TaskSheet';
 import { useI18n } from '@/lib/i18n/context';
 import type { TranslationKey } from '@/lib/i18n/id';
 import type { Json } from '@/lib/supabase/types';
-import { formatTimestamp } from '@/lib/date';
+import { readCapture, readCaptureAs } from '@/lib/capture';
+import { formatTimestamp, toISODate, todayISO } from '@/lib/date';
 import { useTableActions } from '@/lib/data/useTableActions';
 import { amountIn, notesStore, type ConvertedTo, type Note } from '@/lib/data/tables/inbox';
 import { undoReflection } from '@/lib/data/tables/journals';
@@ -62,6 +63,14 @@ export function ProcessNotes({ notes, current, onChange }: ProcessNotesProps) {
   const [last, setLast] = useState<Step | null>(null);
   const note = notes.find((n) => n.id === current) ?? null;
   const amount = note ? amountIn(`${note.title} ${note.notes ?? ''}`) : null;
+  // The quick-capture rules only suggest a kind and fill in its form; nothing is
+  // saved before the form is. "Besok" counts from the day the note was written.
+  const day = note?.created_at ? toISODate(new Date(note.created_at)) : todayISO();
+  const line = note?.title ?? '';
+  const suggested = note ? readCapture(line, day).kind : 'note';
+  const task = readCaptureAs('task', line, day);
+  const spent = readCaptureAs('transaction', line, day);
+  const choices = suggested === 'note' ? CHOICES : [...CHOICES].sort((a, b) => Number(b.kind === suggested) - Number(a.kind === suggested));
 
   const close = () => {
     setForm(null);
@@ -151,7 +160,7 @@ export function ProcessNotes({ notes, current, onChange }: ProcessNotesProps) {
             </div>
           )}
           <ul className="grid grid-cols-2 gap-2" aria-label={t('inbox_process_title')}>
-            {CHOICES.map((c) => (
+            {choices.map((c) => (
               <li key={c.kind}>
                 <button
                   type="button"
@@ -159,7 +168,10 @@ export function ProcessNotes({ notes, current, onChange }: ProcessNotesProps) {
                   className="flex min-h-14 w-full items-center gap-2 rounded-md border border-border-strong px-3 py-2 text-left text-sm font-medium text-fg hover:bg-surface-2"
                 >
                   <Icon name={c.icon} size={18} className="shrink-0 text-fg-muted" />
-                  <span className="min-w-0">{t(c.label)}</span>
+                  <span className="min-w-0">
+                    {t(c.label)}
+                    {suggested !== 'note' && c.kind === suggested && <span className="block text-caption text-primary-text">{t('inbox_suggested')}</span>}
+                  </span>
                 </button>
               </li>
             ))}
@@ -170,7 +182,7 @@ export function ProcessNotes({ notes, current, onChange }: ProcessNotesProps) {
       <TaskSheet
         open={is('task')}
         onClose={back}
-        defaults={{ title: note?.title, description: note?.notes }}
+        defaults={{ title: task.title, description: note?.notes, due: task.date, start_time: task.start, end_time: task.end }}
         onSaved={(x) => note && void finish(note, { table: 'tasks', id: x.id }, t('inbox_made_task'), () => tasksStore.remove(x.id))}
       />
       <ProjectSheet
@@ -183,7 +195,14 @@ export function ProcessNotes({ notes, current, onChange }: ProcessNotesProps) {
       <TransactionSheet
         open={is('transaction')}
         onClose={back}
-        initial={{ title: note?.title, notes: note?.notes ?? undefined, amount }}
+        initial={{
+          title: spent.title || note?.title,
+          notes: note?.notes ?? undefined,
+          amount: spent.amount ?? amount,
+          type: spent.income ? 'income' : 'expense',
+          category: spent.category,
+          date: spent.date ?? day,
+        }}
         onSaved={(x, made) => note && void finish(note, { table: 'transactions', id: x.id }, t('inbox_made_transaction'), async () => { for (const id of made) await transactionsStore.remove(id); })}
       />
       <DebtSheet
