@@ -1746,6 +1746,97 @@ export interface Database {
           { foreignKeyName: 'projects_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
         ];
       };
+      recurring_entries: {
+        Row: {
+          id: string;
+          user_id: string;
+          recurring_id: string;
+          due_date: string;
+          result: string;
+          transaction_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          recurring_id: string;
+          due_date: string;
+          result: string;
+          transaction_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          recurring_id?: string;
+          due_date?: string;
+          result?: string;
+          transaction_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: 'recurring_entries_recurring_id_fkey'; columns: ['recurring_id']; isOneToOne: false; referencedRelation: 'recurring_transactions'; referencedColumns: ['id'] },
+          { foreignKeyName: 'recurring_entries_transaction_id_fkey'; columns: ['transaction_id']; isOneToOne: false; referencedRelation: 'transactions'; referencedColumns: ['id'] },
+          { foreignKeyName: 'recurring_entries_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
+        ];
+      };
+      recurring_transactions: {
+        Row: {
+          id: string;
+          user_id: string;
+          type: string;
+          title: string;
+          amount: number;
+          category: string;
+          account_id: string | null;
+          notes: string | null;
+          repeat_every: string;
+          anchor_date: string;
+          from_date: string;
+          status: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          type: string;
+          title: string;
+          amount: number;
+          category: string;
+          account_id?: string | null;
+          notes?: string | null;
+          repeat_every: string;
+          anchor_date: string;
+          from_date: string;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          type?: string;
+          title?: string;
+          amount?: number;
+          category?: string;
+          account_id?: string | null;
+          notes?: string | null;
+          repeat_every?: string;
+          anchor_date?: string;
+          from_date?: string;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: 'recurring_transactions_account_id_fkey'; columns: ['account_id']; isOneToOne: false; referencedRelation: 'financial_accounts'; referencedColumns: ['id'] },
+          { foreignKeyName: 'recurring_transactions_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'users'; referencedColumns: ['id'] },
+        ];
+      };
       reviews: {
         Row: {
           id: string;

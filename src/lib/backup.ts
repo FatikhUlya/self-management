@@ -61,6 +61,8 @@ export const BACKUP_TABLES = [
   'finance_rules',
   'finance_events',
   'finance_sync_log',
+  'recurring_transactions',
+  'recurring_entries',
 ] as const;
 
 /** Left out on purpose; Settings says so. Sign-in tokens, and the read-only archive of the v2 migration. */
@@ -74,8 +76,8 @@ const BACKUP_COLUMNS: Record<string, string> = {
 /** Written only by the database's own functions (migration 032): a file can hold them, a restore cannot add them. */
 const READ_ONLY_TABLES: readonly string[] = ['finance_sources', 'finance_sync_log'];
 
-/** 2: automatic finance recording added. Files of version 1 can still be restored. */
-export const BACKUP_SCHEMA_VERSION = 2;
+/** 2: automatic finance recording added. 3: recurring transactions added. Older files can still be restored. */
+export const BACKUP_SCHEMA_VERSION = 3;
 
 type Row = Record<string, unknown> & { id?: unknown };
 
