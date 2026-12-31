@@ -1,4 +1,4 @@
-// Annual goals: one library per life area, one priority per area per year,
+// Annual goals: one library per life area, one to three focus goals a year (one per area),
 // broken down into targets per year, quarter, month, week and day.
 import { z } from 'zod';
 import { createTableStore, type Item } from '../store';
@@ -29,9 +29,6 @@ export const GOAL_STATUS_LABEL: Record<GoalStatus, TranslationKey> = {
 export const statusOf = (g: LifeGoal): GoalStatus => ((GOAL_STATUSES as readonly string[]).includes(g.status ?? '') ? (g.status as GoalStatus) : 'idea');
 export const categoryOf = (g: LifeGoal): GoalCategory =>
   (GOAL_CATEGORIES as readonly string[]).includes(g.category) ? (g.category as GoalCategory) : 'lifestyle';
-
-/** Collect at least this many ideas per area before picking the priority. */
-export const MIN_GOALS_PER_CATEGORY = 30;
 
 const goalSchema = z.object({
   title: z.string().trim().min(1, 'ui_required'),
@@ -89,7 +86,15 @@ export function metricProgress(g: LifeGoal): number | null {
   return Math.max(0, Math.min(100, Math.round(((c - start) / (target - start)) * 100)));
 }
 
-/** Priorities of a year, by area. */
+/** A year has one to this many focus goals, each in its own area. Older years may have more; those stay. */
+export const MAX_FOCUS = 3;
+/** Whether `goal` can become a focus: there is room, or it replaces the one of its area. */
+export function hasFocusRoom(goals: LifeGoal[], goal: LifeGoal, year: number): boolean {
+  const now = prioritiesOf(goals, year);
+  return now.size < MAX_FOCUS || now.has(categoryOf(goal));
+}
+
+/** The focus goals (priority_year) of a year, by area. */
 export function prioritiesOf(goals: LifeGoal[], year: number): Map<GoalCategory, LifeGoal> {
   const map = new Map<GoalCategory, LifeGoal>();
   for (const g of goals) if (g.priority_year === year) map.set(categoryOf(g), g);

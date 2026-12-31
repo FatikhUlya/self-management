@@ -25,7 +25,7 @@ import { useTableActions } from '@/lib/data/useTableActions';
 import { GOAL_SUGGESTIONS, suggestionText } from '@/lib/data/goalSuggestions';
 import {
   lifeGoalsStore, categoryOf, statusOf, prioritiesOf,
-  GOAL_CATEGORIES, GOAL_CATEGORY_ICON, GOAL_CATEGORY_LABEL, GOAL_STATUS_LABEL, MIN_GOALS_PER_CATEGORY,
+  GOAL_CATEGORIES, GOAL_CATEGORY_ICON, GOAL_CATEGORY_LABEL, GOAL_STATUS_LABEL,
   type GoalCategory, type GoalStatus, type LifeGoal,
 } from '@/lib/data/tables/lifeGoals';
 
@@ -108,7 +108,7 @@ export default function GoalLibraryPage() {
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 id="lib-title" className="text-lg font-medium text-fg">{t(GOAL_CATEGORY_LABEL[cat])}</h2>
-                <p className="text-sm text-fg-muted">{t('goal_library_hint', { min: MIN_GOALS_PER_CATEGORY, year, count: list.length })}</p>
+                <p className="text-sm text-fg-muted">{t('goal_library_hint', { year, count: list.length })}</p>
               </div>
               <Button variant="secondary" size="sm" icon="lightbulb" aria-expanded={showIdeas} onClick={() => setShowIdeas((s) => !s)}>
                 {showIdeas ? t('goal_ideas_hide') : t('goal_ideas_show', { count: ideas.length })}

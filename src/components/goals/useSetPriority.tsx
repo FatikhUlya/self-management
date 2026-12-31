@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useToast } from '@/components/ui/Toast';
 import { useT } from '@/lib/i18n/context';
-import { lifeGoalsStore, setPriority, type LifeGoal } from '@/lib/data/tables/lifeGoals';
+import { MAX_FOCUS, hasFocusRoom, lifeGoalsStore, setPriority, type LifeGoal } from '@/lib/data/tables/lifeGoals';
 
 interface Pending {
   goal: LifeGoal;
@@ -30,6 +30,10 @@ export function useSetPriority() {
 
   /** Sets or clears `goal` as `year`'s priority; `after` runs once it is saved. */
   const toggle = (goal: LifeGoal, year: number, on: boolean, after?: () => void) => {
+    if (on && !hasFocusRoom(lifeGoalsStore.getSnapshot().items, goal, year)) {
+      toast.info(t('goal_focus_full', { max: MAX_FOCUS, year }));
+      return Promise.resolve();
+    }
     if (on && goal.priority_year && goal.priority_year !== year) {
       setPending({ goal, year, after });
       return Promise.resolve();
