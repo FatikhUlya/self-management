@@ -94,7 +94,7 @@ Angka memakai `tabular-nums`. Satuan ("/ 05", "kkal", "Rp") ditulis lebih kecil 
 
 | Pola | Cara membuatnya |
 |---|---|
-| Kartu hero | `bg-gradient-to-br from-accent to-accent-light`, teks `accent-fg`, angka `font-display text-hero` dengan `AnimatedNumber`, progres berupa garis-garis tipis (tick) dan chip persen putih. Hiasan kaca: kotak miring `bg-surface/25` dengan garis `border-surface/50`. Contoh: `HomeHero`. |
+| Kartu hero | `bg-gradient-to-br from-accent to-accent-light`, teks `accent-fg`, angka `font-display` dengan `AnimatedNumber`, progres berupa garis-garis tipis (tick) dan chip persen putih. Di Beranda kartunya satu baris pendek (`text-figure`). Hiasan kaca: kotak miring `bg-surface/25` dengan garis `border-surface/50`. Contoh: `HomeHero`. |
 | Tile statistik | `Card` dengan ikon dalam lingkaran `bg-surface-2`, tombol panah ↗ bulat di kanan atas, angka `font-display text-figure` berformat "02 / 05", dan segmen progres kecil di bawah. |
 | Tile bernuansa | Tambahkan `bg-gradient-to-br from-primary-soft to-surface` ke kartu kedua di baris hero. |
 | Cahaya halaman | Gradien radial lime tipis di atas setiap halaman (di `AppShell`). Jangan menambah cahaya lain. |

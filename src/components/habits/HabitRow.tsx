@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/Icon';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/context';
 import { addDays, formatDate } from '@/lib/date';
-import { PROJECT_AREA_LABEL } from '@/lib/data/tables/projects';
+import { areaLabel } from '@/lib/areas';
 import {
   frequencyOf, isDoneOn, satisfiedOn, streakOf, targetOf, weekCount, weekTargetMet,
   type Habit, type LogIndex,
@@ -31,7 +31,6 @@ export function HabitRow({ habit, index, date, today, onToggle, onOpen, onArchiv
   const done = isDoneOn(index, habit.id, date);
   const weekly = frequencyOf(habit) === 'weekly';
   const streak = streakOf(habit, index, today);
-  const areaKey = PROJECT_AREA_LABEL[habit.area as keyof typeof PROJECT_AREA_LABEL];
   const days = Array.from({ length: 7 }, (_, i) => addDays(date, i - 6));
 
   const meta = [
@@ -49,7 +48,7 @@ export function HabitRow({ habit, index, date, today, onToggle, onOpen, onArchiv
         {t(streak.unit === 'day' ? 'hab_streak_days' : 'hab_streak_weeks', { count: streak.count })}
       </span>
     ) : null,
-    habit.area ? <span key="a">{areaKey ? t(areaKey) : habit.area}</span> : null,
+    habit.area ? <span key="a">{areaLabel(habit.area, t)}</span> : null,
   ].filter(Boolean);
 
   return (

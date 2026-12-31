@@ -30,12 +30,16 @@ interface TransactionSheetProps {
   open: boolean;
   onClose: () => void;
   transaction?: Transaction | null;
+  /** Prefilled for a new one, e.g. from an Inbox note. */
+  initial?: { title?: string; notes?: string; amount?: number | null };
+  /** After a new one is saved: the transaction, and the ids of every row made (a transfer fee is a second row). */
+  onSaved?: (transaction: Transaction, made: string[]) => void;
 }
 
 const isType = (v: string): v is TxType => (TX_TYPES as readonly string[]).includes(v);
 const isInterval = (v: string | null): v is RecurringInterval => (RECURRING_INTERVALS as readonly string[]).includes(v ?? '');
 
-export function TransactionSheet({ open, onClose, transaction }: TransactionSheetProps) {
+export function TransactionSheet({ open, onClose, transaction, initial, onSaved }: TransactionSheetProps) {
   const { t, locale } = useI18n();
   const toast = useToast();
   const actions = useTableActions(transactionsStore);
@@ -64,14 +68,14 @@ export function TransactionSheet({ open, onClose, transaction }: TransactionShee
     const ty = tx && isType(tx.type) ? tx.type : lastType;
     const fallback = accounts.active.find((a) => a.id === lastAccount)?.id ?? accounts.active[0]?.id ?? '';
     setType(ty);
-    setAmount(tx ? Number(tx.amount) : null);
-    setTitle(tx?.title ?? '');
+    setAmount(tx ? Number(tx.amount) : initial?.amount ?? null);
+    setTitle(tx?.title ?? initial?.title ?? '');
     setCategory(tx?.category ?? categoriesFor(ty)[0] ?? '');
     setAccountId(tx ? tx.account_id ?? accounts.all.find((a) => a.name.trim().toLowerCase() === (tx.account || DEFAULT_ACCOUNT_NAME).trim().toLowerCase())?.id ?? '' : fallback);
     setToAccountId(tx?.to_account_id ?? '');
     setNewAccount(DEFAULT_ACCOUNT_NAME);
     setDate(tx?.date ?? todayISO());
-    setNotes(tx?.notes ?? '');
+    setNotes(tx?.notes ?? initial?.notes ?? '');
     setRecurring(tx?.is_recurring && isInterval(tx.recurring_interval) ? tx.recurring_interval : null);
     setFee(null);
     setErrors({});
@@ -125,8 +129,10 @@ export function TransactionSheet({ open, onClose, transaction }: TransactionShee
         const ok = await actions.update(transaction.id, txValues(input, list));
         if (!ok) return;
       } else {
-        await addTransaction(input, list, t('fin_fee_title', { title: input.title }));
+        const known = new Set(transactionsStore.getSnapshot().items.map((x) => x.id));
+        const saved = await addTransaction(input, list, t('fin_fee_title', { title: input.title }));
         toast.success(t('fin_saved'));
+        onSaved?.(saved, transactionsStore.getSnapshot().items.filter((x) => !known.has(x.id)).map((x) => x.id));
       }
       setLastAccount(fromId);
       if (type !== 'transfer') setLastType(type);

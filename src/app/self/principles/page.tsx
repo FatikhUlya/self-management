@@ -21,7 +21,7 @@ import { addDays, todayISO } from '@/lib/date';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import {
-  principlesStore, principleLogsStore, comparePrinciples, principleText, isActivePrinciple, sectionOf, movePrinciple, keptIn,
+  principlesStore, principleLogsStore, comparePrinciples, principleText, isActivePrinciple, sectionOf, movePrinciple, keptIn, cadenceOf, CADENCE_LABEL,
   EXAMPLE_PRINCIPLES, CREED, CREED_SECTION, type Principle,
 } from '@/lib/data/tables/principles';
 
@@ -128,7 +128,10 @@ export default function PrinciplesPage() {
                   <List label={name === 'General' ? t('sf_section_general') : name}>
                     {list.map((p, i) => {
                       const active = isActivePrinciple(p);
-                      const { kept, checked } = keptIn(logs.items, p.id, from, today);
+                      const cadence = cadenceOf(p);
+                      // Answers for a period are dated on its last day, which can lie ahead: this week's or this year's.
+                      const periodic = cadence === 'weekly' || cadence === 'monthly' || cadence === 'yearly';
+                      const { kept, checked } = periodic ? keptIn(logs.items, p.id, addDays(today, -364), addDays(today, 366)) : keptIn(logs.items, p.id, from, today);
                       return (
                         <ListItem
                           key={p.id}
@@ -136,7 +139,8 @@ export default function PrinciplesPage() {
                           done={!active}
                           meta={[
                             !active ? <Badge key="a">{t('sf_inactive')}</Badge> : null,
-                            checked ? <span key="k">{t('sf_kept_days', { kept, checked, days: WINDOW })}</span> : active ? <span key="k">{t('sf_not_checked')}</span> : null,
+                            <Badge key="c">{t(cadence ? CADENCE_LABEL[cadence] : 'pr_cad_none')}</Badge>,
+                            cadence === 'reminder' ? null : checked ? <span key="k">{periodic ? t('pr_kept_times', { kept, checked }) : t('sf_kept_days', { kept, checked, days: WINDOW })}</span> : active ? <span key="k">{t(periodic ? 'pr_not_checked' : 'sf_not_checked')}</span> : null,
                             p.description ? <span key="d" className="line-clamp-2 w-full">{p.description}</span> : null,
                           ].filter(Boolean)}
                           onClick={() => setEditing({ principle: p })}

@@ -13,20 +13,10 @@ export const PROJECT_STATUS_LABEL: Record<ProjectStatus, TranslationKey> = {
   done: 'proj_status_done',
 };
 
-// Area values are stored as these Indonesian words (as in the old app).
+// Area values are stored as these Indonesian words (as in the old app); labels are in src/lib/areas.ts.
 export const PROJECT_AREAS = [
   'Agama', 'Karir', 'Keuangan', 'Kesehatan', 'Pembelajaran', 'Personal', 'Sosial & Keluarga', 'Hobbies & Kreativitas',
 ] as const;
-export const PROJECT_AREA_LABEL: Record<(typeof PROJECT_AREAS)[number], TranslationKey> = {
-  Agama: 'parea_religion',
-  Karir: 'parea_career',
-  Keuangan: 'parea_finance',
-  Kesehatan: 'parea_health',
-  Pembelajaran: 'parea_learning',
-  Personal: 'parea_personal',
-  'Sosial & Keluarga': 'parea_family',
-  'Hobbies & Kreativitas': 'parea_hobbies',
-};
 
 const projectSchema = z.object({
   name: z.string().trim().min(1, 'ui_required'),

@@ -1998,6 +1998,7 @@ export interface Database {
           is_active: boolean | null;
           recovery_action: string | null;
           updated_at: string | null;
+          cadence: string | null;
         };
         Insert: {
           id?: string;
@@ -2019,6 +2020,7 @@ export interface Database {
           is_active?: boolean | null;
           recovery_action?: string | null;
           updated_at?: string | null;
+          cadence?: string | null;
         };
         Update: {
           id?: string;
@@ -2040,6 +2042,7 @@ export interface Database {
           is_active?: boolean | null;
           recovery_action?: string | null;
           updated_at?: string | null;
+          cadence?: string | null;
         };
         Relationships: [];
       };

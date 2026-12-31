@@ -1,5 +1,8 @@
 // Personal principles (self_rules) and the daily "kept / broken" check-in.
 import { createTableStore, type Item } from '../store';
+import { diffDays } from '@/lib/date';
+import { getPeriod, type PeriodType } from '@/lib/period';
+import type { TranslationKey } from '@/lib/i18n/id';
 
 export type Principle = Item<'self_rules'>;
 export type PrincipleLog = Item<'rule_compliance_logs'>;
@@ -15,6 +18,57 @@ export const isActivePrinciple = (p: Principle) => p.is_active !== false;
 export function comparePrinciples(a: Principle, b: Principle): number {
   return (a.order_index ?? 1e9) - (b.order_index ?? 1e9) || (a.created_at ?? '').localeCompare(b.created_at ?? '');
 }
+
+// ── When a principle is checked (migration 035) ─────────────
+export const CADENCES = ['daily', 'weekly', 'monthly', 'yearly', 'reminder'] as const;
+export type Cadence = (typeof CADENCES)[number];
+export const CADENCE_LABEL: Record<Cadence, TranslationKey> = {
+  daily: 'pr_cad_daily',
+  weekly: 'pr_cad_weekly',
+  monthly: 'pr_cad_monthly',
+  yearly: 'pr_cad_yearly',
+  reminder: 'pr_cad_reminder',
+};
+/** The chosen schedule; null when none is chosen, which counts as daily. */
+export const cadenceOf = (p: Principle): Cadence | null =>
+  (CADENCES as readonly unknown[]).includes(p.cadence) ? (p.cadence as Cadence) : null;
+const PERIOD_OF: Partial<Record<Cadence, PeriodType>> = { weekly: 'week', monthly: 'month', yearly: 'year' };
+
+/** Principles the review of this kind of period asks about. A quarter has none. */
+export const principlesForReview = (all: Principle[], type: PeriodType): Principle[] =>
+  all.filter((p) => isActivePrinciple(p) && PERIOD_OF[cadenceOf(p) ?? 'daily'] === type).sort(comparePrinciples);
+
+/** `count` items a day, moving on so that every item gets its turn. */
+function turn<T>(list: T[], date: string, count: number): T[] {
+  if (list.length <= count) return list;
+  const start = (Math.abs(diffDays('2026-01-01', date)) * count) % list.length;
+  return Array.from({ length: count }, (_, i) => list[(start + i) % list.length]);
+}
+
+export const DAILY_SHOWN = 3;
+/**
+ * The day's principles in the journal: at most three daily ones, in turn. Ones
+ * already answered that day are always there, also when their schedule changed
+ * since. An answer for a whole period is dated on its last day and belongs to
+ * the review, not to that day.
+ */
+export function principlesOn(all: Principle[], logs: PrincipleLog[], date: string): Principle[] {
+  const active = all.filter(isActivePrinciple).sort(comparePrinciples);
+  const answered = new Set(logs.filter((l) => l.date === date).map((l) => l.rule_id));
+  const ofPeriod = (p: Principle) => {
+    const type = PERIOD_OF[cadenceOf(p) ?? 'daily'];
+    return Boolean(type && getPeriod(type, date).end === date);
+  };
+  const shown = active.filter((p) => answered.has(p.id) && !ofPeriod(p));
+  for (const p of turn(active.filter((x) => (cadenceOf(x) ?? 'daily') === 'daily'), date, DAILY_SHOWN)) {
+    if (shown.length < DAILY_SHOWN && !shown.includes(p)) shown.push(p);
+  }
+  return shown.sort(comparePrinciples);
+}
+
+/** One reminder a day, in turn: read, not answered. */
+export const reminderOn = (all: Principle[], date: string): Principle | null =>
+  turn(all.filter((p) => isActivePrinciple(p) && cadenceOf(p) === 'reminder').sort(comparePrinciples), date, 1)[0] ?? null;
 
 /** Section names offered when none is typed yet (as the old page had them). */
 export const DEFAULT_SECTIONS = ['Fokus & Deep Work', 'Kesehatan & Energi', 'Integritas & Karakter', 'Keuangan & Kebiasaan', 'Komunikasi & Sosial'];

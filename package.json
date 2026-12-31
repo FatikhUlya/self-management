@@ -14,6 +14,7 @@
     "test:automation": "node --no-warnings scripts/test-finance-automation.mjs",
     "test:google": "node scripts/test-google-connections.mjs",
     "test:logic": "node --no-warnings scripts/test-logic.mjs",
+    "test:principles": "node scripts/test-principles.mjs",
     "test:backup": "node --no-warnings scripts/test-backup.mjs",
     "gen:types": "node scripts/gen-types.mjs"
   },

@@ -7,17 +7,15 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { List, ListItem } from '@/components/ui/ListItem';
 import { useToast } from '@/components/ui/Toast';
+import { useBackup } from './useBackup';
 import { useI18n } from '@/lib/i18n/context';
 import type { TranslationKey } from '@/lib/i18n/id';
-import { diffDays, formatTimestamp, todayISO, toISODate } from '@/lib/date';
+import { formatTimestamp, todayISO } from '@/lib/date';
 import { LOCAL_BACKUP_PREFIX } from '@/lib/data/localMigration';
 import {
   type BackupFile, type RestoreSummary,
-  LAST_BACKUP_KEY, backupFileName, countRows, createBackup, downloadBackup, parseBackup, rememberBackupTime, restoreBackup,
+  LAST_BACKUP_KEY, backupAge, backupDue, backupFileName, countRows, createBackup, downloadBackup, parseBackup, restoreBackup,
 } from '@/lib/backup';
-
-/** A backup older than this gets a reminder. */
-const REMIND_DAYS = 30;
 
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -33,7 +31,9 @@ function download(name: string, text: string, type: string) {
 export function BackupPanel() {
   const { t, locale } = useI18n();
   const toast = useToast();
-  const [busy, setBusy] = useState<'backup' | 'restore' | null>(null);
+  const { run, busy: backingUp } = useBackup();
+  const [restoring, setRestoring] = useState(false);
+  const busy = backingUp || restoring;
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [pending, setPending] = useState<{ name: string; file: BackupFile } | null>(null);
   const [summary, setSummary] = useState<RestoreSummary | null>(null);
@@ -46,24 +46,13 @@ export function BackupPanel() {
     setDeviceCopies(Object.keys(window.localStorage).filter((k) => k.startsWith(LOCAL_BACKUP_PREFIX)).sort().reverse());
   }, []);
 
-  const age = lastBackup ? diffDays(toISODate(new Date(lastBackup)), todayISO()) : null;
+  const age = backupAge(lastBackup, todayISO());
 
   const backup = async () => {
-    setBusy('backup');
     setError('');
-    try {
-      const file = await createBackup();
-      downloadBackup(file);
-      rememberBackupTime();
-      setLastBackup(new Date().toISOString());
-      const failed = file.errors ? Object.keys(file.errors) : [];
-      if (failed.length) setError(t('st_backup_partial', { tables: failed.join(', ') }));
-      else toast.success(t('st_backup_done', { rows: countRows(file), keys: Object.keys(file.local).length }));
-    } catch (e) {
-      setError(t('st_backup_failed', { message: e instanceof Error ? e.message : String(e) }));
-    } finally {
-      setBusy(null);
-    }
+    const { saved, problem } = await run();
+    if (saved) setLastBackup(new Date().toISOString());
+    if (problem) setError(problem);
   };
 
   const pick = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -84,7 +73,7 @@ export function BackupPanel() {
 
   const restore = async () => {
     if (!pending) return;
-    setBusy('restore');
+    setRestoring(true);
     setError('');
     try {
       // Safety net: a copy of the current data is downloaded before anything is merged in.
@@ -98,7 +87,7 @@ export function BackupPanel() {
     } catch (e) {
       setError(t('st_restore_failed', { message: e instanceof Error ? e.message : String(e) }));
     } finally {
-      setBusy(null);
+      setRestoring(false);
     }
   };
 
@@ -107,14 +96,14 @@ export function BackupPanel() {
       <CardHeader title={t('st_backup')} />
       <p className="text-sm text-fg-muted">{t('st_backup_desc')}</p>
       <p className="text-sm text-fg-muted">{t('st_backup_excluded')}</p>
-      <p className={age !== null && age < REMIND_DAYS ? 'text-sm text-fg-muted' : 'text-sm text-warning'}>
+      <p className={!backupDue(lastBackup, todayISO()) ? 'text-sm text-fg-muted' : 'text-sm text-warning'}>
         {lastBackup
           ? t('st_backup_last', { when: formatTimestamp(lastBackup, locale), days: age ?? 0 })
           : t('st_backup_never')}
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button variant="primary" icon="download" onClick={backup} loading={busy === 'backup'} disabled={busy !== null}>{t('st_backup_now')}</Button>
-        <Button icon="upload" onClick={() => inputRef.current?.click()} disabled={busy !== null}>{t('st_restore_from_file')}</Button>
+        <Button variant="primary" icon="download" onClick={backup} loading={backingUp} disabled={busy}>{t('st_backup_now')}</Button>
+        <Button icon="upload" onClick={() => inputRef.current?.click()} disabled={busy}>{t('st_restore_from_file')}</Button>
         <input ref={inputRef} type="file" accept="application/json,.json" className="sr-only" aria-label={t('st_pick_backup')} tabIndex={-1} onChange={pick} />
       </div>
 
@@ -132,8 +121,8 @@ export function BackupPanel() {
           </ul>
           <p className="text-sm text-fg-muted">{t('st_restore_explain')}</p>
           <div className="flex gap-2">
-            <Button variant="primary" onClick={restore} loading={busy === 'restore'} disabled={busy !== null}>{t('st_restore')}</Button>
-            <Button variant="ghost" onClick={() => setPending(null)} disabled={busy !== null}>{t('ui_cancel')}</Button>
+            <Button variant="primary" onClick={restore} loading={restoring} disabled={busy}>{t('st_restore')}</Button>
+            <Button variant="ghost" onClick={() => setPending(null)} disabled={busy}>{t('ui_cancel')}</Button>
           </div>
         </div>
       )}

@@ -16,7 +16,15 @@ import {
   type ProfileItem, type ProfileKind,
 } from '@/lib/data/tables/self';
 
-export function ProfileItemSheet({ open, onClose, item, kind: initialKind }: { open: boolean; onClose: () => void; item?: ProfileItem | null; kind?: ProfileKind }) {
+export function ProfileItemSheet({ open, onClose, item, kind: initialKind, initial, onSaved }: {
+  open: boolean;
+  onClose: () => void;
+  item?: ProfileItem | null;
+  kind?: ProfileKind;
+  /** Prefilled text for a new item, e.g. from an Inbox note. */
+  initial?: { title?: string; description?: string };
+  onSaved?: (item: ProfileItem) => void;
+}) {
   const t = useT();
   const toast = useToast();
   const [kind, setKind] = useState<ProfileKind>('strength');
@@ -31,8 +39,8 @@ export function ProfileItemSheet({ open, onClose, item, kind: initialKind }: { o
   useEffect(() => {
     if (!open) return;
     setKind(item ? kindOf(item) : initialKind ?? 'strength');
-    setTitle(item?.title ?? '');
-    setDescription(item?.description ?? '');
+    setTitle(item?.title ?? initial?.title ?? '');
+    setDescription(item?.description ?? initial?.description ?? '');
     setEvidence(item?.evidence ?? '');
     setRating(item?.rating ?? null);
     setDomain(item?.domain_key ?? '');
@@ -50,8 +58,9 @@ export function ProfileItemSheet({ open, onClose, item, kind: initialKind }: { o
     try {
       const values = { kind, title: title.trim(), description: description.trim() || null, evidence: evidence.trim() || null, rating, domain_key: domain || null };
       if (item) await profileItemsStore.update(item.id, values);
-      else await profileItemsStore.add(values);
+      const added = item ? null : await profileItemsStore.add(values);
       toast.success(t('sf_item_saved'));
+      if (added) onSaved?.(added);
       onClose();
     } catch {
       toast.error(t('ui_save_failed'));

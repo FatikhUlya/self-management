@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Select } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
@@ -42,7 +41,7 @@ export default function TasksPage() {
   const [view, setView] = usePersistentState<View>('tasks:view', 'today', VIEWS);
   const [projectFilter, setProjectFilter] = usePersistentState<string>('tasks:project', '');
   const [query, setQuery] = useState('');
-  const [sheet, setSheet] = useState<{ open: boolean; task: Task | null }>({ open: false, task: null });
+  const [sheet, setSheet] = useState<{ open: boolean; task: Task | null; title?: string; onSaved?: () => void }>({ open: false, task: null });
 
   const projectName = useMemo(() => new Map(projects.map((p) => [p.id, p.name])), [projects]);
   const projectExists = !projectFilter || projectFilter === 'none' || projectName.has(projectFilter);
@@ -103,7 +102,6 @@ export default function TasksPage() {
     due: view === 'today' ? today : undefined,
     project_id: activeProject && activeProject !== 'none' ? activeProject : undefined,
   };
-  const openNew = () => setSheet({ open: true, task: null });
   const openTask = (task: Task) => setSheet({ open: true, task });
 
   const empty = (() => {
@@ -118,14 +116,7 @@ export default function TasksPage() {
 
   return (
     <div className="mx-auto max-w-content space-y-5 pb-24">
-      <PageHeader
-        title={t('mod_tasks')}
-        actions={
-          <Button variant="primary" icon="plus" onClick={openNew}>
-            {t('task_add')}
-          </Button>
-        }
-      />
+      <PageHeader title={t('mod_tasks')} />
       <TasksNav />
 
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
@@ -165,19 +156,16 @@ export default function TasksPage() {
         </div>
       </div>
 
-      {view !== 'done' && <QuickTaskInput actions={actions} defaults={defaults} />}
+      {view !== 'done' && (
+        <QuickTaskInput actions={actions} defaults={defaults} onDetail={(title, onSaved) => setSheet({ open: true, task: null, title, onSaved })} />
+      )}
 
       {status === 'error' ? (
         <ErrorState description={error?.message} onRetry={() => void tasksStore.reload()} />
       ) : status !== 'ready' ? (
         <SkeletonList rows={5} label={t('ui_loading')} />
       ) : visible.length === 0 ? (
-        <EmptyState
-          icon="checkSquare"
-          title={empty.title}
-          description={empty.description}
-          action={view === 'done' || query ? undefined : { label: t('task_add'), onClick: openNew, icon: 'plus' }}
-        />
+        <EmptyState icon="checkSquare" title={empty.title} description={empty.description} />
       ) : (
         <div className="space-y-5">
           {visible.map((g) => (
@@ -200,7 +188,13 @@ export default function TasksPage() {
         </div>
       )}
 
-      <TaskSheet open={sheet.open} task={sheet.task} defaults={defaults} onClose={() => setSheet((s) => ({ ...s, open: false }))} />
+      <TaskSheet
+        open={sheet.open}
+        task={sheet.task}
+        defaults={{ ...defaults, title: sheet.title }}
+        onSaved={() => sheet.onSaved?.()}
+        onClose={() => setSheet((s) => ({ ...s, open: false }))}
+      />
     </div>
   );
 }

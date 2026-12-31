@@ -8,7 +8,7 @@ import { DateNavigator } from '@/components/ui/DateNavigator';
 import { List, ListItem } from '@/components/ui/ListItem';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SkeletonList } from '@/components/ui/Skeleton';
-import { DailyChecksCard } from '@/components/journal/DailyChecksCard';
+import { DayChecks } from '@/components/habits/DayChecks';
 import { HealthNav } from '@/components/health/HealthNav';
 import { MealSheet } from '@/components/health/MealSheet';
 import { WeightSheet } from '@/components/health/WeightSheet';
@@ -109,7 +109,9 @@ export default function HealthTodayPage() {
             )}
           </Card>
 
-          <DailyChecksCard date={date} waterOnly className="lg:col-span-2" />
+          <Card as="section" aria-label={t('jr_water')} className="lg:col-span-2">
+            <DayChecks date={date} only="water" />
+          </Card>
         </div>
       )}
 

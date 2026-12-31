@@ -6,12 +6,13 @@ import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { areaOptions } from '@/lib/areas';
 import { useT } from '@/lib/i18n/context';
 import { useTable } from '@/lib/data/store';
 import { useTableActions } from '@/lib/data/useTableActions';
 import {
   projectsStore, type Project, type ProjectStatus,
-  PROJECT_AREAS, PROJECT_AREA_LABEL, PROJECT_STATUSES, PROJECT_STATUS_LABEL,
+  PROJECT_AREAS, PROJECT_STATUSES, PROJECT_STATUS_LABEL,
 } from '@/lib/data/tables/projects';
 import { lifeGoalsStore, linkableGoals } from '@/lib/data/tables/lifeGoals';
 
@@ -21,11 +22,12 @@ interface ProjectSheetProps {
   project?: Project | null;
   /** Prefilled name, e.g. from an inbox note. */
   initialName?: string;
+  initialDescription?: string;
   onSaved?: (project: Project) => void;
   onDelete?: (project: Project) => void;
 }
 
-export function ProjectSheet({ open, onClose, project, initialName, onSaved, onDelete }: ProjectSheetProps) {
+export function ProjectSheet({ open, onClose, project, initialName, initialDescription, onSaved, onDelete }: ProjectSheetProps) {
   const t = useT();
   const actions = useTableActions(projectsStore);
   const goals = useTable(lifeGoalsStore).items;
@@ -43,16 +45,12 @@ export function ProjectSheet({ open, onClose, project, initialName, onSaved, onD
     setArea(project?.area ?? '');
     setStatus((PROJECT_STATUSES as readonly string[]).includes(project?.status ?? '') ? (project!.status as ProjectStatus) : 'active');
     setGoalId(project?.life_goal_id ?? '');
-    setDescription(project?.description ?? '');
+    setDescription(project?.description ?? initialDescription ?? '');
     setNameError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, project?.id]);
 
-  const areaOptions = useMemo(() => {
-    const known = PROJECT_AREAS.map((a) => ({ value: a, label: t(PROJECT_AREA_LABEL[a]) }));
-    const custom = area && !(PROJECT_AREAS as readonly string[]).includes(area) ? [{ value: area, label: area }] : [];
-    return [{ value: '', label: t('ui_none') }, ...known, ...custom];
-  }, [area, t]);
+  const areas = useMemo(() => [{ value: '', label: t('ui_none') }, ...areaOptions(area, PROJECT_AREAS, t)], [area, t]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,7 +111,7 @@ export function ProjectSheet({ open, onClose, project, initialName, onSaved, onD
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t('proj_area')}>
-            <Select value={area} onChange={(e) => setArea(e.target.value)} options={areaOptions} />
+            <Select value={area} onChange={(e) => setArea(e.target.value)} options={areas} />
           </Field>
           <Field label={t('proj_status')}>
             <Select

@@ -22,6 +22,7 @@ This is a personal life-management app built with Next.js 14 (App Router), TypeS
 | `npm run test:shortcut` | Tests migration 031 (iPhone Shortcut token and habit functions) on PGlite. |
 | `npm run test:automation` | Tests migration 032 (automatic finance recording) and the parser on PGlite. |
 | `npm run test:google` | Tests migration 034 (Google Calendar connection kept on the server) on PGlite. |
+| `npm run test:principles` | Tests migration 035 (schedule of a principle) and its undo on PGlite. |
 | `npm run test:logic` | Tests the numbers shown on more than one page (budget, habits, finished tasks, what needs attention). |
 | `npm run test:backup` | Tests backup and restore on PGlite, and that every table is backed up or left out on purpose. |
 | `npm run gen:types` | Regenerates `src/lib/supabase/types.ts` from the migrations. |
@@ -46,6 +47,7 @@ src/lib/data/useTableActions  add/update/remove with toasts; remove has Undo (6 
 src/lib/i18n/{id,en}.ts       All UI text; TranslationKey is checked by the compiler
 src/lib/date.ts, format.ts    Local dates (never toISOString().slice), numbers, money
 src/lib/navigation.ts         Modules, groups, bottom bar
+src/lib/areas.ts              Label and icon of each life area, shared by habits, projects and goals (stored values differ)
 supabase/migrations/          SQL, run in numeric order
 ```
 

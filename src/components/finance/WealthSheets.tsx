@@ -90,7 +90,11 @@ export function AssetSheet({ open, onClose, item }: SheetProps<Asset>) {
   );
 }
 
-export function DebtSheet({ open, onClose, item }: SheetProps<Debt>) {
+export function DebtSheet({ open, onClose, item, initial, onSaved }: SheetProps<Debt> & {
+  /** Prefilled for a new debt, e.g. from an Inbox note. */
+  initial?: { name?: string; total?: number | null };
+  onSaved?: (debt: Debt) => void;
+}) {
   const t = useT();
   const actions = useTableActions(debtsStore);
   const [name, setName] = useState('');
@@ -104,8 +108,8 @@ export function DebtSheet({ open, onClose, item }: SheetProps<Debt>) {
 
   useEffect(() => {
     if (!open) return;
-    setName(item?.name ?? '');
-    setTotal(item ? Number(item.total_amount) : null);
+    setName(item?.name ?? initial?.name ?? '');
+    setTotal(item ? Number(item.total_amount) : initial?.total ?? null);
     setRemaining(item ? Number(item.remaining_amount) : null);
     setInstallment(item ? Number(item.monthly_installment) || null : null);
     setDueDate(item?.due_date ?? '');
@@ -131,9 +135,12 @@ export function DebtSheet({ open, onClose, item }: SheetProps<Debt>) {
       due_date: dueDate || null,
       next_due_date: nextDue || null,
     };
-    const ok = item ? await actions.update(item.id, values) : Boolean(await actions.add(values));
+    const added = item ? null : await actions.add(values);
+    const ok = item ? await actions.update(item.id, values) : Boolean(added);
     setSaving(false);
-    if (ok) onClose();
+    if (!ok) return;
+    if (added) onSaved?.(added);
+    onClose();
   };
 
   return (

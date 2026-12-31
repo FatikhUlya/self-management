@@ -18,10 +18,11 @@ import { ProjectSheet } from '@/components/tasks/ProjectSheet';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
 import { todayISO } from '@/lib/date';
+import { areaLabel } from '@/lib/areas';
 import { useTable } from '@/lib/data/store';
 import { tasksStore, isOpen } from '@/lib/data/tables/tasks';
 import {
-  projectsStore, PROJECT_AREA_LABEL, PROJECT_STATUSES, PROJECT_STATUS_LABEL, type ProjectStatus,
+  projectsStore, PROJECT_STATUSES, PROJECT_STATUS_LABEL, type ProjectStatus,
 } from '@/lib/data/tables/projects';
 import { lifeGoalsStore } from '@/lib/data/tables/lifeGoals';
 
@@ -95,7 +96,7 @@ export default function ProjectsPage() {
           {shown.map((p) => {
             const s = stats.get(p.id) ?? { open: 0, done: 0, overdue: 0 };
             const total = s.open + s.done;
-            const area = p.area && p.area in PROJECT_AREA_LABEL ? t(PROJECT_AREA_LABEL[p.area as keyof typeof PROJECT_AREA_LABEL]) : p.area;
+            const area = areaLabel(p.area, t);
             return (
               <li key={p.id}>
                 {/* The title link covers the card; the buttons sit above it. */}

@@ -14,9 +14,12 @@ interface NoteSheetProps {
   open: boolean;
   onClose: () => void;
   note?: Note | null;
+  /** Processing: the note is checked before it is kept, so there is no delete here. */
+  keep?: boolean;
+  onSaved?: () => void;
 }
 
-export function NoteSheet({ open, onClose, note }: NoteSheetProps) {
+export function NoteSheet({ open, onClose, note, keep, onSaved }: NoteSheetProps) {
   const t = useT();
   const actions = useTableActions(notesStore);
   const [title, setTitle] = useState('');
@@ -42,18 +45,20 @@ export function NoteSheet({ open, onClose, note }: NoteSheetProps) {
     const values = { title: title.trim(), notes: body.trim() || null };
     const ok = note ? await actions.update(note.id, values) : Boolean(await actions.add({ ...values, status: 'active' }));
     setSaving(false);
-    if (ok) onClose();
+    if (!ok) return;
+    onSaved?.();
+    onClose();
   };
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title={note ? t('inbox_edit') : t('inbox_add')}
+      title={keep ? t('inbox_as_note') : note ? t('inbox_edit') : t('inbox_add')}
       onSubmit={submit}
       footer={
         <>
-          {note && (
+          {note && !keep && (
             <Button
               type="button"
               variant="ghost"

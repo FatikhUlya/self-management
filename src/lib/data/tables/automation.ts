@@ -27,6 +27,11 @@ export const sourceKindLabel = (kind: string) => (kind === 'gmail' ? 'Gmail' : k
 /** Events waiting for the owner. */
 export const needsReview = (e: FinanceEvent) => e.state === 'review' || e.state === 'failed';
 
+/** Whether the parser read an amount. Those without one are listed apart and left out of the "Perlu dicek" count. */
+export const hasAmount = (e: Pick<FinanceEvent, 'amount'>) => e.amount !== null && e.amount !== undefined;
+/** Waiting and ready to be checked: the number shown on Keuangan and Otomatis. */
+export const readyToCheck = (e: FinanceEvent) => needsReview(e) && hasAmount(e);
+
 /** Money in (+1) or out (−1) by kind, like finance_direction() in SQL. */
 export function directionOf(kind: string): 1 | -1 | 0 {
   if (['income', 'transfer_in', 'topup_in', 'refund', 'cashback', 'interest'].includes(kind)) return 1;
@@ -148,9 +153,17 @@ export const pairOf = (e: FinanceEvent, events: FinanceEvent[]) =>
   events.find((x) => x.id !== e.id && (x.id === e.linked_event_id || x.linked_event_id === e.id)
     && (needsReview(x) || (e.reason === 'possible_transfer' && x.id === e.linked_event_id && x.state === 'recorded'))) ?? null;
 
-export async function ignoreEvent(e: FinanceEvent): Promise<void> {
-  await financeEventsStore.update(e.id, { state: 'ignored', reason: 'manual' });
+/** Writes a few at a time and returns the events that could not be saved. */
+async function updateEvents(events: FinanceEvent[], patch: (e: FinanceEvent) => Pick<FinanceEvent, 'state' | 'reason'>): Promise<FinanceEvent[]> {
+  const failed: FinanceEvent[] = [];
+  for (let i = 0; i < events.length; i += 8) {
+    await Promise.all(events.slice(i, i + 8).map((e) => financeEventsStore.update(e.id, patch(e)).catch(() => void failed.push(e))));
+  }
+  return failed;
 }
+export const ignoreEvents = (events: FinanceEvent[]) => updateEvents(events, () => ({ state: 'ignored', reason: 'manual' }));
+/** Undo: each event gets back the state and reason it had. */
+export const restoreEvents = (events: FinanceEvent[]) => updateEvents(events, (e) => ({ state: e.state, reason: e.reason }));
 
 // ── Reconciliation ───────────────────────────────────────────────────
 export interface ReportedBalance {

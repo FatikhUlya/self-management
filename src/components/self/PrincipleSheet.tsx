@@ -6,10 +6,11 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input, Textarea } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { useToast } from '@/components/ui/Toast';
 import { useT } from '@/lib/i18n/context';
-import { principlesStore, principleText, isActivePrinciple, DEFAULT_SECTIONS, type Principle } from '@/lib/data/tables/principles';
+import { principlesStore, principleText, isActivePrinciple, cadenceOf, CADENCES, CADENCE_LABEL, DEFAULT_SECTIONS, type Cadence, type Principle } from '@/lib/data/tables/principles';
 
 export function PrincipleSheet({ open, onClose, principle, sections, section: initialSection, nextOrder }: {
   open: boolean;
@@ -26,6 +27,7 @@ export function PrincipleSheet({ open, onClose, principle, sections, section: in
   const [text, setText] = useState('');
   const [section, setSection] = useState('');
   const [reason, setReason] = useState('');
+  const [cadence, setCadence] = useState<Cadence | ''>('');
   const [active, setActive] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -35,6 +37,7 @@ export function PrincipleSheet({ open, onClose, principle, sections, section: in
     setText(principle ? principleText(principle) : '');
     setSection(principle ? (principle.section ?? '') : initialSection ?? '');
     setReason(principle?.description ?? '');
+    setCadence(principle ? cadenceOf(principle) ?? '' : 'daily');
     setActive(principle ? isActivePrinciple(principle) : true);
     setError('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -49,7 +52,9 @@ export function PrincipleSheet({ open, onClose, principle, sections, section: in
     }
     setSaving(true);
     try {
-      const values = { rule_text: value, section: section.trim() || null, description: reason.trim() || null, is_active: active };
+      // Sent only when chosen or changed, so a principle can still be saved before migration 035 ran.
+      const schedule = cadence === (principle ? cadenceOf(principle) ?? '' : 'daily') ? {} : { cadence: cadence || null };
+      const values = { rule_text: value, section: section.trim() || null, description: reason.trim() || null, is_active: active, ...schedule };
       if (principle) {
         // Old rows may show `title` instead of the text; keep both in step.
         await principlesStore.update(principle.id, { ...values, ...(principle.title ? { title: value } : {}) });
@@ -90,6 +95,13 @@ export function PrincipleSheet({ open, onClose, principle, sections, section: in
         <datalist id="principle-sections">
           {suggestions.map((s) => <option key={s} value={s} />)}
         </datalist>
+        <Field label={t('pr_cadence')} hint={t(cadence === 'reminder' ? 'pr_cad_reminder_hint' : cadence === '' || cadence === 'daily' ? 'pr_cad_daily_hint' : 'pr_cad_period_hint')}>
+          <Select
+            value={cadence}
+            onChange={(e) => setCadence(e.target.value as Cadence | '')}
+            options={[...(cadence === '' ? [{ value: '', label: t('pr_cad_none') }] : []), ...CADENCES.map((c) => ({ value: c, label: t(CADENCE_LABEL[c]) }))]}
+          />
+        </Field>
         <Field label={t('sf_principle_reason')}>
           <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
         </Field>
