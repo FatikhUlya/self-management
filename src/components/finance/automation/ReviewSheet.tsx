@@ -18,8 +18,9 @@ import { formatMoney } from '@/lib/format';
 import { formatTimestamp } from '@/lib/date';
 import { useTable } from '@/lib/data/store';
 import { transactionsStore, categoriesFor, categoryLabel, TX_TYPES, TX_TYPE_LABEL, type TxType } from '@/lib/data/tables/money';
-import { directionOf, ignoreEvent, learnPattern, reasonLabel, recordEvent, type FinanceEvent } from '@/lib/data/tables/automation';
+import { directionOf, learnPattern, reasonLabel, recordEvent, type FinanceEvent } from '@/lib/data/tables/automation';
 import { providerLabel } from '@/lib/finance-automation/parse';
+import { useIgnoreEvents } from './useIgnoreEvents';
 import { useAccounts } from '../useAccounts';
 import { CategoryPicker } from '../CategoryPicker';
 
@@ -33,6 +34,7 @@ export function ReviewSheet({ event, pair, onClose }: ReviewSheetProps) {
   const { t, locale } = useI18n();
   const toast = useToast();
   const accounts = useAccounts();
+  const { ignore: ignoreEvents } = useIgnoreEvents();
   const txs = useTable(transactionsStore);
   const [type, setType] = useState<TxType>('expense');
   const [amount, setAmount] = useState<number | null>(null);
@@ -104,15 +106,8 @@ export function ReviewSheet({ event, pair, onClose }: ReviewSheetProps) {
 
   const ignore = async () => {
     setSaving(true);
-    try {
-      await ignoreEvent(event);
-      toast.success(t('auto_ignored'));
-      onClose();
-    } catch {
-      toast.error(t('ui_save_failed'));
-    } finally {
-      setSaving(false);
-    }
+    if (await ignoreEvents([event])) onClose();
+    setSaving(false);
   };
 
   return (

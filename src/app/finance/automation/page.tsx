@@ -17,6 +17,7 @@ import { useToast } from '@/components/ui/Toast';
 import { FinanceNav } from '@/components/finance/FinanceNav';
 import { useAccounts } from '@/components/finance/useAccounts';
 import { ReviewSheet } from '@/components/finance/automation/ReviewSheet';
+import { ReviewList } from '@/components/finance/automation/ReviewList';
 import { SourceSheet } from '@/components/finance/automation/SourceSheet';
 import { LinkSheet, RuleSheet } from '@/components/finance/automation/AutomationSheets';
 import { useI18n } from '@/lib/i18n/context';
@@ -29,7 +30,7 @@ import { useTableActions } from '@/lib/data/useTableActions';
 import { transactionsStore, balances, categoryLabel, type Account } from '@/lib/data/tables/money';
 import {
   financeEventsStore, financeSourcesStore, financeLinksStore, financeRulesStore, syncLogStore,
-  needsReview, directionOf, pairOf, reasonLabel, reportedBalances, adjustBalance, sourceLive, STATE_LABEL,
+  hasAmount, needsReview, directionOf, pairOf, reasonLabel, reportedBalances, adjustBalance, sourceLive, STATE_LABEL,
   type FinanceEvent, type FinanceLink, type FinanceRule, type FinanceSource, type SourceKind, sourceKindLabel,
 } from '@/lib/data/tables/automation';
 import { providerLabel } from '@/lib/finance-automation/parse';
@@ -66,6 +67,7 @@ export default function AutomationPage() {
 
   const month = todayISO().slice(0, 7);
   const inbox = useMemo(() => events.items.filter(needsReview), [events.items]);
+  const ready = inbox.filter(hasAmount).length;
   const autoThisMonth = events.items.filter((e) => e.state === 'recorded' && e.channel !== 'manual' && e.local_date.startsWith(month)).length;
   const failedSources = sources.items.filter((s) => s.last_error_at && (!s.last_seen_at || s.last_error_at > s.last_seen_at));
   const lastSync = sources.items.map((s) => s.last_seen_at).filter(Boolean).sort().at(-1) ?? null;
@@ -118,20 +120,7 @@ export default function AutomationPage() {
   const inboxTab = inbox.length === 0 ? (
     <EmptyState icon="check" title={t('auto_inbox_empty')} description={sources.items.length ? t('auto_inbox_empty_desc') : t('auto_inbox_start')} action={sources.items.length ? undefined : { label: t('auto_tab_sources'), onClick: () => setTab('sources') }} />
   ) : (
-    <List label={t('auto_tab_inbox')}>
-      {inbox.map((e) => (
-        <ListItem
-          key={e.id}
-          title={eventTitle(e)}
-          meta={[
-            <span key="p">{providerLabel(e.provider)} · {formatDate(e.local_date, locale, 'medium')}</span>,
-            <Badge key="r" tone={e.state === 'failed' ? 'danger' : 'warning'}>{e.state === 'failed' ? t('auto_state_failed') : reasonLabel(e, t)}</Badge>,
-          ]}
-          trailing={signed(e)}
-          onClick={() => setReviewing(e)}
-        />
-      ))}
-    </List>
+    <ReviewList events={inbox} title={eventTitle} amount={signed} onOpen={setReviewing} />
   );
 
   const accountsTab = (
@@ -359,7 +348,7 @@ export default function AutomationPage() {
               </div>
               <div>
                 <dt className="text-fg-muted">{t('auto_stat_review')}</dt>
-                <dd className={inbox.length ? 'font-display text-xl tabular-nums text-warning' : 'font-display text-xl tabular-nums text-fg'}>{inbox.length}</dd>
+                <dd className={ready ? 'font-display text-xl tabular-nums text-warning' : 'font-display text-xl tabular-nums text-fg'}>{ready}</dd>
               </div>
               <div>
                 <dt className="text-fg-muted">{t('auto_stat_rules')}</dt>
@@ -373,7 +362,7 @@ export default function AutomationPage() {
             label={t('auto_title')}
             value={tab}
             onChange={setTab}
-            options={TABS.map((v) => ({ value: v, label: v === 'inbox' && inbox.length ? `${t('auto_tab_inbox')} · ${inbox.length}` : t(`auto_tab_${v}` as const) }))}
+            options={TABS.map((v) => ({ value: v, label: v === 'inbox' && ready ? `${t('auto_tab_inbox')} · ${ready}` : t(`auto_tab_${v}` as const) }))}
           />
 
           {tab === 'inbox' && inboxTab}

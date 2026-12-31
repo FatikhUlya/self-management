@@ -24,7 +24,7 @@ import { DueList } from '@/components/finance/DueList';
 import { useAccounts } from '@/components/finance/useAccounts';
 import { usePayInstallment } from '@/components/finance/usePayInstallment';
 import { Icon } from '@/components/ui/Icon';
-import { financeEventsStore, needsReview } from '@/lib/data/tables/automation';
+import { financeEventsStore, readyToCheck } from '@/lib/data/tables/automation';
 import { useI18n } from '@/lib/i18n/context';
 import { usePersistentState } from '@/lib/hooks/usePersistentState';
 import { endOfMonth, formatDate, todayISO } from '@/lib/date';
@@ -46,7 +46,7 @@ export default function FinanceOverviewPage() {
   const txs = useTable(transactionsStore);
   // Automatic transactions waiting for a look: one calm row, only when there are some.
   const events = useTable(financeEventsStore);
-  const toCheck = events.items.filter(needsReview).length;
+  const toCheck = events.items.filter(readyToCheck).length;
   const assets = useTable(assetsStore);
   const debts = useTable(debtsStore);
   const budgets = useTable(budgetsStore);
